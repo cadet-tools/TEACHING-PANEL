@@ -4,7 +4,7 @@
 
 Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raksti Word, bet panelī seko progresam, pārbaudi darbu un avotus. Strādā pārlūkā datorā, planšetē un telefonā, gaišajā un tumšajā režīmā. Var to instalēt kā lietotni.
 
-**Atvērt:** https://cadet-tools.github.io/WriteVibe/ *(kad ir ieslēgts GitHub Pages, sk. zemāk)*
+**Atvērt:** https://cadet-tools.github.io/TEACHING-PANEL/ *(kad ir ieslēgts GitHub Pages, sk. zemāk)*
 
 ## Ko tas dara
 
@@ -60,11 +60,11 @@ Kamēr `config.js` ir tukšs, panelis strādā bez pieslēgšanās, un dati glab
    - *App name*: `WriteVibe`, *User support email*: tavs e-pasts;
    - *Audience*: **External**;
    - *Contact information*: tavs e-pasts → **Create**.
-4. **Branding**: *Application home page* `https://cadet-tools.github.io/WriteVibe/`, *Privacy policy* `https://cadet-tools.github.io/WriteVibe/privacy.html`. Logo neliec (citādi Google prasīs zīmola pārbaudi).
+4. **Branding**: *Application home page* `https://cadet-tools.github.io/TEACHING-PANEL/`, *Privacy policy* `https://cadet-tools.github.io/TEACHING-PANEL/privacy.html`. Logo neliec (citādi Google prasīs zīmola pārbaudi).
 5. **Data access → Add or remove scopes** → atzīmē `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`, `.../auth/drive.appdata`, `.../auth/drive.file` → **Update → Save**. Visas šīs atļaujas pēc Google klasifikācijas ir *nesensitīvas*, tāpēc ilga pārbaude nav vajadzīga.
 6. **Audience → Publish app** (statuss **In production**). Testēšanas režīmā var pieslēgties tikai pievienotie testētāji, un pieslēgšanās beidzas pēc 7 dienām.
 7. **Clients → Create client** → *Application type* **Web application** → *Authorized JavaScript origins*: `https://cadet-tools.github.io` (testiem arī `http://localhost:8000`) → **Create** → nokopē **Client ID**.
-8. *(Analītika)* **https://analytics.google.com** → **Admin → Create → Property** `WriteVibe` → **Web** stream ar adresi `cadet-tools.github.io/WriteVibe` → nokopē **Measurement ID** (`G-…`). Ieteicams: *Data retention* → 14 mēneši, *Google signals* izslēgts.
+8. *(Analītika)* **https://analytics.google.com** → **Admin → Create → Property** `WriteVibe` → **Web** stream ar adresi `cadet-tools.github.io/TEACHING-PANEL` → nokopē **Measurement ID** (`G-…`). Ieteicams: *Data retention* → 14 mēneši, *Google signals* izslēgts.
 9. GitHub repozitorijā atver **config.js** → zīmulītis (Edit) → ielīmē abus ID → **Commit changes**. Pēc 1–2 minūtēm pieslēgšanās darbojas.
 
 > GA4 tiek ielādēts **tikai pēc lietotāja piekrišanas** (ES prasība). Lietotāju skaitam tiek izmantots pseidonīms ID (SHA-256 no Google konta ID), nevis e-pasts.
@@ -74,7 +74,7 @@ Kamēr `config.js` ir tukšs, panelis strādā bez pieslēgšanās, un dati glab
 1. Repozitorijā atver **Settings → Pages**.
 2. Sadaļā *Build and deployment*, laukā **Source**, izvēlies **Deploy from a branch**.
 3. Kā **Branch** izvēlies `main` un mapi `/ (root)`, tad spied **Save**.
-4. Pēc 1–2 minūtēm panelis būs pieejams adresē `https://cadet-tools.github.io/WriteVibe/`.
+4. Pēc 1–2 minūtēm panelis būs pieejams adresē `https://cadet-tools.github.io/TEACHING-PANEL/`.
 
 Lokāli var vienkārši atvērt `index.html` pārlūkā. Tad nedarbosies tikai bezsaistes režīms un instalēšana kā lietotnei.
 

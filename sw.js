@@ -1,5 +1,5 @@
 // WriteVibe — bezsaistes kešatmiņa. Dati glabājas pārlūkā, ne šeit.
-const CACHE = 'writevibe-v6.5.3';
+const CACHE = 'writevibe-v6.6';
 const CORE = ['./', './index.html', './config.js', './privacy.html', './logo.svg', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -8,10 +8,12 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // API pieprasījumi (Crossref, Open Library) — vienmēr tīklā
   if (/crossref\.org|openlibrary\.org|googleapis\.com|google\.com|googletagmanager\.com|google-analytics\.com|googleusercontent\.com/.test(url.hostname)) return;
+  // Versijas pārbaude — vienmēr no tīkla
+  if (url.pathname.endsWith('version.json')) return;
   // Lapa: vispirms tīkls (lai saņemtu jauno versiju), bezsaistē — kešs
   if (req.mode === 'navigate' || /(index|privacy)\.html$|config\.js$/.test(url.pathname)) {
     const key = url.pathname.endsWith('config.js') ? './config.js' : url.pathname.endsWith('privacy.html') ? './privacy.html' : './index.html';
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); return r; }).catch(() => caches.match(key)));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); return r; }).catch(() => caches.match(key)));
     return;
   }
   // Pārējais (ikonas, PDF/DOCX bibliotēkas no cdnjs): kešs, tad tīkls
@@ -21,3 +23,4 @@ self.addEventListener('fetch', e => {
   })));
 });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => 'focus' in x); return c ? c.focus() : self.clients.openWindow('./#fokuss'); })); });
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
