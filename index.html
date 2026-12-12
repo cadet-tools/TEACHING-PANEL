@@ -593,6 +593,12 @@ body.gated{overflow:hidden}
 }
 @media (max-width:760px){.row>.spacer{display:none}.row:has(> .spacer)>.btn{flex:1 1 auto;justify-content:center}}
 
+.brand[data-act]{cursor:pointer;border-radius:12px;transition:background .15s}.brand[data-act]:hover{background:var(--surface-2)}
+.brand[data-act]:active .brand-mark{transform:rotate(-12deg) scale(.94)}.brand-mark{transition:transform .2s}
+.top-logo{all:unset;cursor:pointer;display:grid;place-items:center;border-radius:9px;flex:none}.top-logo img{width:30px;height:30px;border-radius:8px;display:block}
+.top-logo:active img{transform:scale(.9)}
+body.reloading .brand-mark,body.reloading .top-logo img{animation:spin .8s linear infinite}
+
 </style>
 </head>
 <body>
@@ -610,7 +616,7 @@ body.gated{overflow:hidden}
 </div>
 <div class="app">
   <aside class="sidebar" id="sidebar" aria-label="Galvenā navigācija">
-    <div class="brand">
+    <div class="brand" data-act="appReload" role="button" tabindex="0" title="Pārlādēt WriteVibe">
       <div class="brand-mark"><svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="wvb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#wvb)"/><path d="M112 178 L176 344 L256 218 L336 344 L380 230" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M366 190 l50 -42 l18 18 l-42 50 z" fill="#fff"/><circle cx="401" cy="183" r="7" fill="#0f766e"/>
 <rect class="cursor" x="300" y="384" width="84" height="20" rx="10" fill="#fbbf24"/></svg></div>
@@ -632,6 +638,7 @@ body.gated{overflow:hidden}
     <div class="conn-head conn-desk" data-connection="pending"><button class="conn-text" data-act="connClick">Savienojas…</button></div>
     <header class="topbar conn-head" data-connection="pending">
       <button class="btn icon ghost" data-act="openNav" aria-label="Atvērt izvēlni" id="menu-btn"></button>
+      <button class="top-logo" data-act="appReload" title="Pārlādēt WriteVibe" aria-label="Pārlādēt WriteVibe"><img src="icons/icon-192.png" alt="" width="30" height="30"></button>
       <b id="top-title">WriteVibe</b>
       <button class="mini-timer" id="mini-timer-top" data-go="fokuss"></button>
       <button class="conn-text conn-mob" data-act="connClick"></button>
@@ -1461,7 +1468,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.7.3';
+const APP_VERSION = '6.7.4';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -4346,6 +4353,14 @@ PAGES.instalet = {
 };
 function updateInstallBtn() { const b = $('#install-btn'); if (b) b.hidden = isStandalone(); }
 Object.assign(ACT_EXTRA, {
+  async appReload() {
+    document.body.classList.add('reloading');
+    try { localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); } catch (e) { }
+    if (S.account && typeof tokenValid === 'function' && tokenValid()) { try { await Promise.race([syncNow(), new Promise(r => setTimeout(r, 2500))]); } catch (e) { } }
+    try { (await navigator.serviceWorker?.getRegistration())?.update(); } catch (e) { }
+    sessionStorage.setItem('terminalis_switched', 'reload');
+    location.reload();
+  },
   saveDeadline() { const v = $('#dl-in')?.value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); setDeadlineValue(v); save(); toast('Termiņš saglabāts'); refresh(); },
   setDeadline() { openModal({ narrow: true, title: 'Iesniegšanas termiņš', body: `<label class="f">Datums un laiks<input type="datetime-local" id="dl-in" value="${esc(S.settings.deadline || '')}"></label><p class="help">Termiņš katram darbam ir savs.</p>`, foot: `<button class="btn danger" data-act="clearDeadline">Noņemt termiņu</button><button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="saveDeadlineModal">Saglabāt</button>` }); },
   saveDeadlineModal() { const v = $('#dl-in').value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); setDeadlineValue(v); closeModal(); save(); refresh(); },
@@ -4770,6 +4785,7 @@ $('#file-import').addEventListener('change', e => { if (e.target.files[0]) impor
 $('#file-guide').addEventListener('change', e => { addGuideFiles([...e.target.files]); e.target.value = ''; });
 $('#file-work').addEventListener('change', e => { if (e.target.files[0]) addWorkFile(e.target.files[0]); e.target.value = ''; });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target?.matches?.('.brand[data-act]')) { ACT.appReload(); return; }
   if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) ACT.closeModal(); else ACT.closeNav(); }
   if (e.altKey && /^[1-9]$/.test(e.key)) { const ids = NAV.flatMap(g => g.items.map(i => i[0])); if (ids[+e.key - 1]) { e.preventDefault(); go(ids[+e.key - 1]); } }
 });
@@ -4790,7 +4806,7 @@ async function init() {
   S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && !String(g.id).startsWith('__work'));
   renderProjSwitch(); updateInstallBtn(); paintConn(); render();
   setTimeout(() => refreshAnalysis(false), 1500); updateSavePill(); checkAch(); initCloud();
-  const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(`Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
+  const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(sw0 === 'reload' ? 'WriteVibe pārlādēts ✓' : `Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
     // adresē nepaliek ?q= (citādi “Pievienot sākuma ekrānam” saglabātu meklējumu)
   if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   try { navigator.storage?.persist?.(); } catch (e) { }
