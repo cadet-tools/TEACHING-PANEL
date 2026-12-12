@@ -26,7 +26,7 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raks
 
 ## Izstrādātājs
 
-**Jānis Eglis** · [CADET.LV](https://cadet.lv)
+**Jānis Eglis**
 
 Rīkā skaties arī sadaļas **Par rīku** un **Privātuma politika**. Saites uz tām ir kājenē katrā lapā.
 
@@ -66,4 +66,4 @@ icons/                 lietotnes ikonas
 `Esc` aizver logu vai izvēlni · `Alt+1…9` pāriet uz sadaļu
 
 ---
-Terminālis v5.2 · Izstrādātājs **Jānis Eglis** · [CADET.LV](https://cadet.lv) · © 2026
+Terminālis v5.2 · Izstrādātājs **Jānis Eglis** · © 2026

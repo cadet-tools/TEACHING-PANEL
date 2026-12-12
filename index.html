@@ -342,7 +342,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
 .sp-steps{position:relative;height:22px;margin-top:14px;width:260px;font-size:13.5px;color:#9cc7c0}
 .sp-steps span{position:absolute;inset:0;opacity:0;animation:sp-step .9s both}
 .sp-steps span:nth-child(1){animation-delay:.5s}.sp-steps span:nth-child(2){animation-delay:1.35s}.sp-steps span:nth-child(3){animation-delay:2.2s;animation-fill-mode:forwards;animation-name:sp-step-last}
-.sp-foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:3px;color:#5f8f88;font-weight:700}
+.sp-foot{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:11.5px;color:#4e6f6a;font-weight:400;opacity:.75;animation:sp-up .7s .8s both}
 @keyframes sp-pop{0%{transform:scale(.4) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes sp-up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-fill{to{width:100%}}
@@ -387,7 +387,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
     <div class="sp-bar"><i></i></div>
     <div class="sp-steps"><span>Ielādē melnrakstu…</span><span>Sakārto avotus…</span><span>Gatavo darba vidi…</span></div>
   </div>
-  <div class="sp-foot">IZSTRĀDĀTĀJS JĀNIS EGLIS · CADET.LV</div>
+  <div class="sp-foot">Izstrādātājs Jānis Eglis</div>
 </div>
 <div class="app">
   <aside class="sidebar" id="sidebar" aria-label="Galvenā navigācija">
@@ -447,7 +447,6 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
    Pārbauda: apjomu pa nodaļām, struktūru, atsauces tekstā ↔ avotu sarakstu,
    avotu saraksta kvalitāti, tabulu/attēlu numerāciju, noformējuma sīkumus.
    Viss notiek pārlūkā. Rezultāts ir norāde, kur skatīties, — nevis spriedums.
-   CADET.LV
    ========================================================= */
 (function (global) {
   'use strict';
@@ -1101,7 +1100,7 @@ const APP_VERSION = '5.2';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
-    <div class="foot-dev">Izstrādātājs: <b>Jānis Eglis</b> · <a href="https://cadet.lv" target="_blank" rel="noopener">CADET.LV</a></div>
+    <div class="foot-dev">Izstrādātājs: <b>Jānis Eglis</b></div>
     <nav class="foot-links"><a href="#par" data-go="par">Par rīku</a><a href="#privatums" data-go="privatums">Privātuma politika</a><a href="#palidziba" data-go="palidziba">Palīdzība</a><a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">GitHub</a></nav>
     <div class="foot-copy muted small">© ${new Date().getFullYear()} Jānis Eglis · Dati glabājas tikai tavā pārlūkā</div>
   </footer>`;
@@ -1995,7 +1994,7 @@ PAGES.iestatijumi = {
         <p class="help">Ja tavas vadlīnijas prasa citu stilu, ģenerētais teksts būs jāpielāgo manuāli.</p></div></section>
       <section class="card"><div class="card-head"><h2>${ico('shield')} CHEAKER savienojums</h2></div><div class="stack">
         <label class="f">CHEAKER adrese<input data-bind="settings.cheakerUrl" value="${esc(s.cheakerUrl || '')}" placeholder="https://cadet-tools.github.io/cheaker/"></label>
-        <p class="help">Uz šo adresi “Mans darbs → Pārbaudīt CHEAKER” nosūta tavu darba failu (pārlūka ietvaros, bez servera). Noklusējums — CADET.LV CHEAKER.</p></div></section>
+        <p class="help">Uz šo adresi “Mans darbs → Pārbaudīt CHEAKER” nosūta tavu darba failu (pārlūka ietvaros, bez servera). Noklusējums — cadet-tools.github.io/cheaker.</p></div></section>
       <section class="card"><div class="card-head"><h2>${ico('sparkle')} Motivācija</h2></div><div class="stack">
         <label class="row nowrap"><input type="checkbox" data-bind="settings.showQuotes" ${s.showQuotes ? 'checked' : ''}> Rādīt motivējošas domas pārskatā</label>
         <label class="f">Mani citāti (katrs savā rindā)<textarea rows="4" data-bind="settings.customQuotes" placeholder="Pēc aizstāvēšanas — atvaļinājums!">${esc(s.customQuotes)}</textarea></label></div></section>
@@ -2086,7 +2085,7 @@ PAGES.palidziba = {
         <details><summary><b>Atvēru paneli citā datorā — kur ir mani dati?</b></summary><p style="margin-top:6px">Dati glabājas tajā pārlūkā, kurā tos ievadīji. Pārnes tos ar “Lejupielādēt pilnu kopiju” → “Ielādēt kopiju no faila”.</p></details>
         <details><summary><b>Vai izvilkumam no vadlīnijām var pilnībā uzticēties?</b></summary><p style="margin-top:6px">Nē. Tas palīdz ātri atrast vietas dokumentā, bet var kļūdīties. Tāpēc pie katra fragmenta ir lappuse un poga “Pārbaudīt oriģinālā”.</p></details>
         <details><summary><b>Kāpēc vārdu vai lappušu skaits atšķiras no Word?</b></summary><p style="margin-top:6px">Panelis skaita pamatteksta vārdus (no Ievada līdz avotu sarakstam, bez satura, anotācijas un pielikumiem). Lappuses ir aptuvenas (300 vārdi/lpp.) — precīzo skaitu skaties Word.</p></details>
-        <details><summary><b>Kas ir CHEAKER?</b></summary><p style="margin-top:6px">CADET.LV rīks, ar ko instruktori un pasniedzēji pārbauda iesniegtos darbus (metadati, AI pazīmes, stils, atsauces). Pārbaudot savu darbu pirms iesniegšanas, redzi to pašu, ko redzēs pārbaudītājs, un vari laikus izlabot kļūdas.</p></details>
+        <details><summary><b>Kas ir CHEAKER?</b></summary><p style="margin-top:6px">Rīks, ar ko instruktori un pasniedzēji pārbauda iesniegtos darbus (metadati, AI pazīmes, stils, atsauces). Pārbaudot savu darbu pirms iesniegšanas, redzi to pašu, ko redzēs pārbaudītājs, un vari laikus izlabot kļūdas.</p></details>
         <details><summary><b>Vai var lietot telefonā?</b></summary><p style="margin-top:6px">Jā — izkārtojums pielāgojas jebkuram ekrānam. Pārlūka izvēlnē “Pievienot sākuma ekrānam” to var instalēt kā lietotni. Dati telefonā ir atsevišķi no datora.</p></details>
       </div></section>
     </div>
@@ -2107,11 +2106,11 @@ PAGES.par = {
         <p style="margin-top:10px">Panelis <b>neraksta darbu tavā vietā</b> un neaizstāj darba vadītāja, recenzenta vai augstskolas vadlīniju norādes. Automātiskās pārbaudes rāda, kur ir vērts paskatīties. Gala lēmumu pieņem cilvēks.</p></section>
       <section class="card"><div class="card-head"><h2>${ico('pen')} Izstrādātājs</h2></div>
         <div class="row nowrap" style="gap:14px;align-items:center"><div class="brand-mark" style="width:56px;height:56px;flex:none">${$('.brand-mark')?.innerHTML || ''}</div>
-          <div><b style="font-size:18px">Jānis Eglis</b><div class="muted">Izstrāde, dizains un saturs</div><a href="https://cadet.lv" target="_blank" rel="noopener">CADET.LV</a></div></div>
+          <div><b style="font-size:18px">Jānis Eglis</b><div class="muted">Izstrāde, dizains un saturs</div></div></div>
         <hr class="sep"><div class="stack small">
           <div>Pirmkods: <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">github.com/cadet-tools/TEACHING-PANEL</a></div>
           <div>Saistītais rīks: <a href="https://github.com/cadet-tools/cheaker" target="_blank" rel="noopener">CHEAKER</a> — darbu pārbaude instruktoriem un pasniedzējiem</div>
-          <div>Ieteikumi un kļūdu ziņojumi: caur cadet.lv vai GitHub repozitoriju</div></div></section>
+          <div>Ieteikumi un kļūdu ziņojumi: GitHub repozitorijā (Issues)</div></div></section>
       <section class="card"><div class="card-head"><h2>${ico('list')} Iespējas</h2></div><ul style="padding-left:18px" class="stack small">
         <li><b>Mans darbs</b>: Word/PDF pārbaude (apjoms, struktūra, atsauces ↔ avotu saraksts, tabulas un attēli, noformējums), versiju vēsture, nodaļu statuss un vadītāja piezīmes</li>
         <li><b>CHEAKER savienojums</b>: darbu var pārbaudīt tāpat, kā to redzēs pārbaudītājs</li>
@@ -2122,7 +2121,7 @@ PAGES.par = {
       <section class="card"><div class="card-head"><h2>${ico('book')} Izmantotās bibliotēkas</h2></div><div class="table-wrap"><table><thead><tr><th>Bibliotēka</th><th>Lietojums</th><th>Licence</th></tr></thead><tbody>
         <tr><td>pdf.js 3.11 (Mozilla)</td><td>PDF teksta nolasīšana</td><td>Apache 2.0</td></tr>
         <tr><td>mammoth.js 1.6</td><td>Word (.docx) teksta nolasīšana</td><td>BSD-2-Clause</td></tr>
-        <tr><td>academic.js</td><td>Akadēmiskā pārbaude (kopīga ar CHEAKER)</td><td>CADET.LV</td></tr>
+        <tr><td>academic.js</td><td>Akadēmiskā pārbaude (kopīga ar CHEAKER)</td><td>Jānis Eglis</td></tr>
         <tr><td>Crossref REST API, Open Library API</td><td>Avotu dati pēc DOI / ISBN</td><td>Publiski API</td></tr></tbody></table></div>
         <p class="help" style="margin-top:8px">Bibliotēkas tiek ielādētas no cdnjs.cloudflare.com tikai tad, kad tās vajadzīgas.</p></section>
       <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('alert')} Atbildības ierobežojums</h2></div>
@@ -2137,7 +2136,7 @@ PAGES.privatums = {
     <div class="page-head"><div><h1>Privātuma politika</h1><p>Spēkā no 2026. gada 12. decembra · Terminālis v${APP_VERSION}</p></div></div>
     <div class="warn-box" style="background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)">${ico('shield')}<div><b>Īsumā:</b> Terminālis nevāc personas datus. Viss, ko ievadi vai ieliec (darba fails, avoti, piezīmes, vadlīnijas), glabājas <b>tikai tavā pārlūkā tavā ierīcē</b>. Rīkam nav servera daļas, kontu, sīkdatņu, reklāmu vai analītikas.</div></div>
     <div class="grid cols-2">
-      ${sec('1. Pārzinis un saziņa', `<p>Rīka izstrādātājs: <b>Jānis Eglis</b> (CADET.LV, <a href="https://cadet.lv" target="_blank" rel="noopener">cadet.lv</a>). Jautājumus par privātumu var uzdot caur cadet.lv vai GitHub repozitorijā <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">cadet-tools/TEACHING-PANEL</a>.</p><p>Izstrādātājam nav piekļuves taviem datiem. Tie netiek nosūtīti izstrādātājam vai citām personām.</p>`)}
+      ${sec('1. Pārzinis un saziņa', `<p>Rīka izstrādātājs: <b>Jānis Eglis</b>. Jautājumus par privātumu var uzdot GitHub repozitorijā <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">cadet-tools/TEACHING-PANEL</a>.</p><p>Izstrādātājam nav piekļuves taviem datiem. Tie netiek nosūtīti izstrādātājam vai citām personām.</p>`)}
       ${sec('2. Kādi dati tiek glabāti un kur', `<ul style="padding-left:18px"><li><b>localStorage</b>: iestatījumi, profils (vārds, darba nosaukums, ja to ieraksti), uzdevumi, avoti, prasību saraksts, versiju kopsavilkumi, statistika.</li><li><b>IndexedDB</b>: ieliktais darba fails un tā nolasītais teksts, vadlīniju dokumenti, kopijas, piesaistītā faila atļauja.</li><li><b>Kešatmiņa (service worker)</b>: tikai paša rīka faili (lapa, ikonas, bibliotēkas) darbam bezsaistē. Tavi dati tajā netiek glabāti.</li></ul><p>Dati paliek ierīcē, līdz tos izdzēs pats vai notīrīsi pārlūka datus.</p>`)}
       ${sec('3. Ārējie pieprasījumi', `<p>Rīks sazinās ar ārējiem pakalpojumiem tikai šādos gadījumos:</p><ul style="padding-left:18px"><li><b>GitHub Pages</b>: rīka ielāde. GitHub kā mitinātājs var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privātuma paziņojumu</a>).</li><li><b>cdnjs.cloudflare.com</b>: PDF un Word lasīšanas bibliotēku ielāde, kad pirmo reizi ieliec šādu failu. Tavs fails netiek sūtīts.</li><li><b>Crossref</b> un <b>Open Library</b>: tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li><li>Saites, ko atver pats (datu bāzes, mūzika, likumi.lv u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgās vietnes noteikumi.</li></ul>`)}
       ${sec('4. Savienojums ar CHEAKER', `<p>Spiežot “Pārbaudīt CHEAKER”, tavs darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> ar <code>postMessage</code>. Fails netiek augšupielādēts serverī. Panelis failu nosūta tikai uz adresi, kas norādīta iestatījumos (noklusējums: cadet-tools.github.io/cheaker).</p><p>CHEAKER atpakaļ nosūta tikai rezultāta kopsavilkumu (pazīmju līmenis, stila indekss, skaitļi). Uz pašu CHEAKER attiecas tā privātuma politika (cilne “Privātums”).</p>`)}
@@ -2253,7 +2252,7 @@ PAGES.darbs = {
     ${hint('darbs', 'Kā strādā “Mans darbs”', `<ol>
       <li>Raksti darbu <b>Word</b> (vai citā programmā). Kad gribi redzēt progresu vai pārbaudīt — <b>ieliec failu</b> (.docx ieteicams, der arī .pdf). Katra reize saglabājas kā <b>versija</b>.</li>
       <li>Panelis saskaita vārdus pamattekstā un pa nodaļām, pārbauda <b>struktūru</b>, <b>atsauces tekstā ↔ avotu sarakstu</b>, tabulu/attēlu numerāciju un noformējuma sīkumus. Nodaļas tiek atpazītas pēc Word <b>virsrakstu stiliem</b> (Virsraksts 1–3).</li>
-      <li><b>Pārbaudīt CHEAKER</b> atver CADET.LV pārbaudes rīku jaunā cilnē un nodod tam failu — redzēsi to pašu, ko pārbaudītājs: metadatus, AI pazīmes, stila analīzi un jautājumus. Rezultāta kopsavilkums atgriežas šeit.</li>
+      <li><b>Pārbaudīt CHEAKER</b> atver CHEAKER pārbaudes rīku jaunā cilnē un nodod tam failu — redzēsi to pašu, ko pārbaudītājs: metadatus, AI pazīmes, stila analīzi un jautājumus. Rezultāta kopsavilkums atgriežas šeit.</li>
       <li>Fails glabājas tikai tavā pārlūkā. Tas, ko rāda automātika, ir norāde, kur paskatīties — <b>pārbaudi pats</b>.</li></ol>`)}
     ${!v ? `<div class="drop" id="work-drop" data-act="pickWork" style="padding:48px 20px">${ico('upload', 'style="width:36px;height:36px"')}<div style="margin-top:10px;font-size:17px"><b>Ievelc savu darbu šeit</b> vai uzspied, lai izvēlētos</div><div class="small" style="margin-top:4px">Word (.docx) · PDF · TXT — fails paliek tikai tavā datorā</div></div>` : `
     <div class="drop" id="work-drop" data-act="pickWork" style="padding:12px;margin-bottom:16px">${ico('upload')} <b>Ievelc jaunu versiju šeit</b> <span class="small">vai uzspied</span></div>
