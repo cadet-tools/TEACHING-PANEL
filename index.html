@@ -566,6 +566,11 @@ body.gated{overflow:hidden}
 .toast.update .t-msg b{display:block}.toast.update .t-msg small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
 .toast .t-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
 @media (min-width:761px){.toasts{top:46px}}
+#ck-frame{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}
+#ck-frame .ck-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--border);background:var(--surface)}
+#ck-frame .ck-head b{display:flex;align-items:center;gap:7px}#ck-frame .ck-head svg{width:17px;height:17px}
+#ck-frame .ck-head .btn{margin-left:auto}
+#ck-frame iframe{flex:1;width:100%;border:0;background:#fff}
 
 </style>
 </head>
@@ -1435,7 +1440,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.6.4';
+const APP_VERSION = '6.6.5';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2744,31 +2749,53 @@ async function addWorkFile(file) {
 
 /* --- CHEAKER savienojums --- */
 let cheakerJob = null;
+function cheakerFrame(url) {
+  closeCheakerFrame();
+  const o = document.createElement('div'); o.id = 'ck-frame';
+  o.innerHTML = `<div class="ck-head"><b>${ico('shield')} CHEAKER</b><span class="muted small" id="ck-status">ielādē…</span><button class="btn sm" data-act="closeCheaker">${ico('x')} Aizvērt</button></div><iframe src="${esc(url)}" title="CHEAKER" allow="clipboard-write"></iframe>`;
+  document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  return o.querySelector('iframe').contentWindow;
+}
+function closeCheakerFrame() { const o = $('#ck-frame'); if (o) { o.remove(); document.body.style.overflow = ''; } }
 async function sendToCheaker() {
-  let f = await idb.get('files', workFileId()); const v = lastVersion();
-  if (!f?.blob && v && S.work.synced && S.account) { if (await cloudWorkDown()) f = await idb.get('files', workFileId()); }
-  if (!f?.blob && v) return toast(S.account ? 'Darba fails ir tikai tajā ierīcē, kur to ieliki. Tur atver “Mans darbs” un nospied “☁ Saglabāt Google Drive” — tad tas būs pieejams arī šeit.' : 'Darba fails ir citā ierīcē — ieliec to šeit vēlreiz.', 'err');
-  if (!f?.blob || !v) return toast('Vispirms ieliec darba failu', 'err');
+  const v = lastVersion(); if (!v) return toast('Vispirms ieliec darba failu', 'err');
   if (location.protocol === 'file:') return toast('Savienojums ar CHEAKER darbojas, kad WriteVibe atvērts no interneta adreses, nevis no faila datorā.', 'err');
   let target; try { target = new URL(S.settings.cheakerUrl || 'https://cadet-tools.github.io/cheaker/', location.href); } catch (e) { return toast('Nepareiza CHEAKER adrese iestatījumos', 'err'); }
-  const win = window.open(target.href, 'cheaker');
-  if (!win) return toast('Pārlūks bloķēja jaunu cilni — atļauj uznirstošos logus šai lapai', 'err');
-  cheakerJob = { win, origin: target.origin, blob: f.blob, name: f.name, vid: v.id, sent: false };
-  toast('Atver CHEAKER…'); track('cheaker_send');
-  setTimeout(() => { if (cheakerJob && !cheakerJob.sent && cheakerJob.vid === v.id) toast('CHEAKER neatbildēja. Ja tas atvērās, ievelc failu tajā pats.', 'err'); }, 15000);
+  // Logs jāatver uzreiz pēc pieskāriena — citādi pārlūks (īpaši iPhone) to bloķē. Telefonā un instalētā lietotnē — iegultā logā.
+  const embed = isStandalone() || matchMedia('(max-width:760px)').matches;
+  let win = null, framed = false;
+  if (!embed) win = window.open(target.href, 'cheaker');
+  if (!win) { win = cheakerFrame(target.href); framed = true; }
+  const job = cheakerJob = { win, framed, origin: target.origin, blob: null, name: '', vid: v.id, sent: false, ready: false };
+  toast('Atver CHEAKER…', 'info'); track('cheaker_send', { mode: framed ? 'frame' : 'tab' });
+  let f = await idb.get('files', workFileId());
+  if (!f?.blob && S.work.synced && S.account) { if (await cloudWorkDown()) f = await idb.get('files', workFileId()); }
+  if (!f?.blob) {
+    if (framed) closeCheakerFrame(); else try { win.close(); } catch (e) { }
+    cheakerJob = null;
+    return toast(S.account ? 'Darba fails ir tikai tajā ierīcē, kur to ieliki. Tur atver “Mans darbs” un nospied “☁ Saglabāt Google Drive” — tad tas būs pieejams arī šeit.' : 'Darba fails ir citā ierīcē — ieliec to šeit vēlreiz.', 'err');
+  }
+  job.blob = f.blob; job.name = f.name;
+  if (job.ready) cheakerSend(job);
+  setTimeout(() => { if (cheakerJob === job && !job.sent) toast('CHEAKER neatbildēja. Ja tas atvērās, ievelc failu tajā pats.', 'err'); }, 20000);
+}
+async function cheakerSend(j) {
+  if (j.sent || !j.blob) return; j.sent = true;
+  const buf = await j.blob.arrayBuffer();
+  j.win.postMessage({ type: 'cheaker:file', id: j.vid, name: j.name, mime: j.blob.type, lastModified: Date.now(), buffer: buf }, j.origin, [buf]);
+  const s = $('#ck-status'); if (s) s.textContent = 'pārbauda darbu…';
 }
 window.addEventListener('message', async ev => {
   const j = cheakerJob, d = ev.data; if (!j || !d || typeof d !== 'object' || ev.origin !== j.origin) return;
-  if (d.type === 'cheaker:ready' && !j.sent) {
-    j.sent = true; const buf = await j.blob.arrayBuffer();
-    j.win.postMessage({ type: 'cheaker:file', id: j.vid, name: j.name, mime: j.blob.type, lastModified: Date.now(), buffer: buf }, j.origin, [buf]);
-  }
+  if (d.type === 'cheaker:ready') { j.ready = true; cheakerSend(j); }
   if (d.type === 'cheaker:result') {
     const v = S.work.versions.find(x => x.id === d.id) || lastVersion(); if (!v) return;
     v.cheaker = { at: d.at, level: d.level, score: d.score, style: d.style, signals: (d.signals || []).slice(0, 12), okSignals: d.okSignals || 0, acad: d.acad || null };
-    save(); toast('CHEAKER rezultāts saņemts'); if (current === 'darbs') refresh();
+    save(); toast('CHEAKER rezultāts saņemts'); const s = $('#ck-status'); if (s) s.textContent = 'rezultāts saglabāts WriteVibe ✓';
+    if (current === 'darbs') refresh();
   }
 });
+
 
 /* --- Lapa --- */
 const LEVEL = { AUGSTA: ['err', 'Augsts pazīmju līmenis'], 'VIDĒJA': ['warn', 'Vidējs pazīmju līmenis'], ZEMA: ['ok', 'Zems pazīmju līmenis'], NAV: ['', 'Nav vērtēts'] };
@@ -4477,6 +4504,7 @@ const ACT = {
   /* Mans darbs */
   pickWork() { $('#file-work').click(); },
   toCheaker() { sendToCheaker(); },
+  closeCheaker() { closeCheakerFrame(); cheakerJob = null; },
   addPhrase() { const v = $('#new-phrase').value; if (!v.trim()) return; S.phrases.push(v.endsWith(' ') ? v : v + ' '); save(); refresh(); },
   delPhrase(el) { S.phrases.splice(+el.dataset.i, 1); save(); refresh(); },
   fbAdd() { const t = $('#fb-text').value.trim(); if (!t) return $('#fb-text').focus(); S.work.feedback.unshift({ id: uid(), text: t, at: Date.now(), done: false }); save(); refresh(); },
