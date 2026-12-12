@@ -5087,25 +5087,25 @@ Object.assign(ACT_EXTRA, {
 /* ---------- Word sānu panelis: instrukcijas pa Word versijām ---------- */
 const WORD_GUIDES = [
   { id: 'web', title: 'Word tīmekļa versijā', note: 'office.com, der arī bezmaksas Microsoft konts', steps: [
-    'Lejupielādē failu <b>writevibe-word.xml</b> (poga augšā).',
+    "<a class=\"btn sm primary\" href=\"writevibe-word.xml\" download=\"writevibe-word.xml\" style=\"margin:4px 0\">⬇ Lejupielādēt writevibe-word.xml</a>",
     'Atver <b>office.com</b> → Word → jebkuru dokumentu (arī no OneDrive).',
     '<b>Sākums → Pievienojumprogrammas → Vairāk pievienojumprogrammu</b> <span class="muted">(Home → Add-ins → More Add-ins; dažās versijās — Ievietot → Pievienojumprogrammas)</span>.',
     '<b>Manas pievienojumprogrammas → Augšupielādēt manu pievienojumprogrammu</b> <span class="muted">(My Add-ins → Upload My Add-in)</span> → izvēlies failu → <b>Augšupielādēt</b>.',
     'Cilnē <b>Sākums</b> parādās poga <b>WriteVibe</b>. Ja pēc pārlūka tīrīšanas tā pazūd — augšupielādē failu vēlreiz.'] },
   { id: 'win', title: 'Word Windows datorā', note: 'Microsoft 365 / Office 2016 un jaunāks', steps: [
-    'Izveido mapi, piem., <b>C:\\WriteVibe</b>, un ieliec tajā <b>writevibe-word.xml</b>.',
+    "<a class=\"btn sm primary\" href=\"writevibe-word.xml\" download=\"writevibe-word.xml\" style=\"margin:4px 0\">⬇ Lejupielādēt writevibe-word.xml</a><br>Izveido mapi, piem., <b>C:\\\\WriteVibe</b>, un pārvieto lejupielādēto failu (no mapes Downloads) uz to.",
     'Mapei: labais klikšķis → <b>Rekvizīti</b> → cilne <b>Koplietošana</b> → <b>Koplietot…</b> → <b>Koplietot</b> → Gatavs <span class="muted">(angliski: Properties → Sharing → Share… → Share → Done)</span>. Cilnē Koplietošana redzams tīkla ceļš, piem., <b>\\\\DATORS\\WriteVibe</b>.',
     'Word: <b>Fails → Opcijas → Drošības kontroles centrs → Drošības kontroles centra iestatījumi → Uzticamie pievienojumprogrammu katalogi</b> <span class="muted">(Trust Center → Trusted Add-in Catalogs)</span>.',
     'Laukā <b>Kataloga URL</b> ielīmē tīkla ceļu → <b>Pievienot katalogu</b> → atzīmē <b>Rādīt izvēlnē</b> → Labi. Aizver Word.',
     'Atver Word → <b>Sākums → Pievienojumprogrammas → Papildu</b> → cilne <b>KOPLIETOTĀ MAPE</b> → <b>WriteVibe</b> → Pievienot.'] },
   { id: 'mac', title: 'Word Mac datorā', note: 'Microsoft 365 / Office 2016 un jaunāks', steps: [
     'Finder: <b>Cmd + Shift + G</b> → ielīmē <b>~/Library/Containers/com.microsoft.Word/Data/Documents/</b>',
-    'Izveido tur mapi <b>wef</b> (ja tās nav) un ieliec tajā <b>writevibe-word.xml</b>.',
+    "<a class=\"btn sm primary\" href=\"writevibe-word.xml\" download=\"writevibe-word.xml\" style=\"margin:4px 0\">⬇ Lejupielādēt writevibe-word.xml</a><br>Izveido tur mapi <b>wef</b> (ja tās nav) un pārvieto lejupielādēto failu uz to.",
     'Pilnībā aizver Word (Cmd + Q) un atver no jauna.',
     '<b>Sākums → Pievienojumprogrammas</b> (vai Ievietot → Manas pievienojumprogrammas) → <b>WriteVibe</b>.'] },
   { id: 'ipad', title: 'Word iPad', note: 'vajag Microsoft 365 abonementu', steps: [
     'Pieslēdz iPad ar vadu pie Mac (Finder) vai Windows datora (iTunes).',
-    'Atver iPad → <b>Faili</b> → <b>Word</b> un ievelc tur <b>writevibe-word.xml</b>.',
+    "<a class=\"btn sm primary\" href=\"writevibe-word.xml\" download=\"writevibe-word.xml\" style=\"margin:4px 0\">⬇ Lejupielādēt writevibe-word.xml</a><br>Datorā atver iPad → <b>Faili</b> → <b>Word</b> un ievelc tur lejupielādēto failu.",
     'iPad pilnībā aizver Word un atver no jauna.',
     '<b>Sākums → Pievienojumprogrammas</b> → <b>WriteVibe</b>.'] },
 ];
