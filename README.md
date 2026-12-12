@@ -20,7 +20,7 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raks
 | **Datu bāzes** | Pievieno vai noņem datu bāzes, ātrā meklēšana, meklēšanas žurnāls metodoloģijas aprakstam |
 | **Vadlīniju izvilkums** | Augšupielādē metodiskos norādījumus (PDF/DOCX/TXT). Panelis sakārto prasības pa tēmām ar norādi uz dokumentu un lappusi, un poga **Pārbaudīt oriģinālā** atver tieši to vietu |
 | **Prasību saraksts** | Pārbaudes saraksts pirms iesniegšanas, ar saitēm uz vadlīniju lappusēm |
-| **Iestatījumi un dati** | Profils, termiņš, mērķi, stils, izskats, pilna kopija (eksports/imports), automātiska saglabāšana failā datorā |
+| **Iestatījumi un dati** | Profils, termiņš, mērķi, avotu stils, **pilna krāsu pielāgošana** (11 krāsas katram režīmam ar pilna spektra krāsu logu, 9 gatavas tēmas, kontrasta pārbaude, stūru noapaļojums, tēmas kopēšana), pilna kopija (eksports/imports), automātiska saglabāšana failā datorā |
 
 > ⚠️ Vadlīniju izvilkumu un avotu pārbaudi veic automātika, tāpēc tās var kļūdīties. Vienmēr salīdzini ar oriģinālo dokumentu un ar sava vadītāja norādēm.
 
@@ -66,4 +66,4 @@ icons/                 lietotnes ikonas
 `Esc` aizver logu vai izvēlni · `Alt+1…9` pāriet uz sadaļu
 
 ---
-Terminālis v5.2 · Izstrādātājs **Jānis Eglis** · © 2026
+Terminālis v5.3 · Izstrādātājs **Jānis Eglis** · © 2026
