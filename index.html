@@ -4189,14 +4189,15 @@ function deviceInfo() {
 }
 const INSTALL_GUIDES = [
   { id: 'ios', title: 'iPhone', icon: '📱', match: d => d.os === 'ios', steps: [
-    'Atver šo lapu <b>Safari</b> (iOS 16.4+ der arī Chrome vai Edge).',
-    'Apakšā (vai augšā adreses joslā) spied <b>Kopīgot</b> — kvadrāts ar bultiņu uz augšu.',
-    'Ritini uz leju un izvēlies <b>Pievienot sākuma ekrānam</b> (“Add to Home Screen”).',
-    'Pārliecinies, ka nosaukums ir <b>WriteVibe</b>, un spied <b>Pievienot</b>.',
+    'Atver šo lapu <b>Safari</b>.',
+    '<b>iOS 26 un jaunākā:</b> spied <b>•••</b> (trīs punkti pie adreses joslas) → <b>Kopīgot</b>. <b>Vecākā iOS:</b> spied <b>Kopīgot</b> — kvadrāts ar bultiņu uz augšu.',
+    'Kopīgošanas sarakstā ritini uz leju un izvēlies <b>Pievienot sākuma ekrānam</b> (“Add to Home Screen”). Ja to neredzi — saraksta beigās spied <b>Rediģēt darbības</b> un pievieno.',
+    'Atstāj ieslēgtu <b>Atvērt kā tīmekļa lietotni</b> (“Open as Web App”), pārliecinies, ka nosaukums ir <b>WriteVibe</b>, un spied <b>Pievienot</b>.',
+    '<b>Chrome vai Edge</b> iPhone: adreses joslā spied <b>Kopīgot</b> ikonu (vai <b>•••</b> → <b>Kopīgot</b>) → <b>Pievienot sākuma ekrānam</b>.',
     'Atver WriteVibe no sākuma ekrāna un <b>pieslēdzies ar to pašu Google kontu</b> — dati parādīsies paši.'] },
   { id: 'ipad', title: 'iPad', icon: '📱', match: d => d.os === 'ipad', steps: [
-    'Atver šo lapu <b>Safari</b>.', 'Augšā labajā pusē spied <b>Kopīgot</b> (kvadrāts ar bultiņu).',
-    'Izvēlies <b>Pievienot sākuma ekrānam</b> → <b>Pievienot</b>.', 'Atver WriteVibe no sākuma ekrāna un pieslēdzies ar savu Google kontu.'] },
+    'Atver šo lapu <b>Safari</b>.', '<b>iPadOS 26:</b> spied <b>•••</b> → <b>Kopīgot</b>. Vecākā versijā — <b>Kopīgot</b> ikonu augšā labajā pusē.',
+    'Izvēlies <b>Pievienot sākuma ekrānam</b>, atstāj ieslēgtu <b>Atvērt kā tīmekļa lietotni</b> → <b>Pievienot</b>.', 'Atver WriteVibe no sākuma ekrāna un pieslēdzies ar savu Google kontu.'] },
   { id: 'android', title: 'Android telefons vai planšete', icon: '🤖', match: d => d.os === 'android', steps: [
     'Atver šo lapu <b>Chrome</b> (der arī Samsung Internet vai Edge).',
     'Ja apakšā parādās <b>Instalēt WriteVibe</b> — spied to. Vai arī spied pogu <b>Instalēt</b> šajā lapā augšā.',
