@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lv" data-theme="light">
 <head>
-<script>/* vecā adrese → WriteVibe */(function(){var p=location.pathname.toLowerCase();if(p.indexOf('/teaching-panel')!==0)return;fetch('/WriteVibe/manifest.webmanifest',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('/WriteVibe/'+(p.indexOf('privacy')>=0?'privacy.html':'')+location.search+location.hash)}).catch(function(){})})();</script>
+<script>/* vecā adrese → WriteVibe */(function(){var p=location.pathname.toLowerCase();if(p.indexOf('/teaching-panel')!==0)return;fetch('/WriteVibe/manifest.webmanifest',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('/WriteVibe/'+(p.split('/').pop()||'')+location.search+location.hash)}).catch(function(){})})();</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -43,7 +43,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--surface);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 ::selection{background:var(--accent-soft)}
@@ -566,7 +566,7 @@ body.gated{overflow:hidden}
 .toast.update .t-msg b{display:block}.toast.update .t-msg small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
 .toast .t-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
 @media (min-width:761px){.toasts{top:46px}}
-#ck-frame{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}
+#ck-frame{position:fixed;inset:0;z-index:150;background:var(--surface);display:flex;flex-direction:column}
 #ck-frame .ck-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--border);background:var(--surface)}
 #ck-frame .ck-head b{display:flex;align-items:center;gap:7px}#ck-frame .ck-head svg{width:17px;height:17px}
 #ck-frame .ck-head .btn{margin-left:auto}
@@ -620,6 +620,18 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 #main .ac-ex,#main .ac-row{cursor:pointer;border-radius:6px;transition:background .15s}
 #main .ac-ex:hover,#main .ac-row:hover{background:var(--accent-soft)}
 #main .ac-ex:hover::after,#main .ac-row:hover::after{content:" ↗ atvērt darbā";color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+
+/* Word sānu panelis */
+#word-bar{display:none}
+.in-word #word-bar{display:flex;align-items:center;gap:6px;padding:6px 12px;border-bottom:1px solid var(--border);background:var(--surface);font-size:13px;position:sticky;top:0;z-index:30}
+.in-word #word-bar .wb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.wb-dot.on{background:var(--green)}.wb-dot.busy{background:var(--amber);animation:flash 1s infinite}
+.in-word .bottom-nav{position:sticky}
+.fmt-heads{display:grid;gap:4px;max-height:46vh;overflow:auto;margin-top:6px;padding:6px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.fmt-h select{width:auto;padding:2px 4px;min-height:0}.fmt-h span:not(.chip){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fmt-h.l2{padding-left:14px}.fmt-h.l3{padding-left:28px}
+.in-word #main .drop,.in-word #main .head-actions [data-act=pickWork]{display:none}
 
 </style>
 </head>
@@ -1124,6 +1136,7 @@ function download(content, name, type = 'text/plain') {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 async function copyText(plain, html) {
+  if (typeof wordPutMode !== 'undefined' && wordPutMode) return wordInsert(plain, html, wordPutMode);
   try {
     if (html && window.ClipboardItem) {
       await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]);
@@ -1492,7 +1505,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.10';
+const APP_VERSION = '6.11';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2821,7 +2834,8 @@ async function sendToCheaker() {
   // Atsevišķa sesija: CHEAKER nerāda instruktora saglabātos darbus un nesaglabā šo
   target.searchParams.set('from', 'writevibe'); target.searchParams.set('s', uid().slice(0, 8));
   // Logs jāatver uzreiz pēc pieskāriena — citādi pārlūks (īpaši iPhone) to bloķē. Telefonā un instalētā lietotnē — iegultā logā.
-  const embed = isStandalone() || matchMedia('(max-width:760px)').matches;
+  const embed = isStandalone() || matchMedia('(max-width:760px)').matches || WORD_MODE;
+  if (WORD_MODE && wordReady) await wordRefresh(false);
   let win = null, framed = false;
   if (!embed) win = window.open(target.href, 'cheaker-' + target.searchParams.get('s'));
   if (!win) { win = cheakerFrame(target.href); framed = true; }
@@ -3732,6 +3746,7 @@ function persistRaw() { if (noPersist) return; try { localStorage.setItem(KEY, J
 /* ---------- Google pieteikšanās ---------- */
 async function ensureGis() { if (!window.google?.accounts?.oauth2) await loadScript('https://accounts.google.com/gsi/client'); }
 function requestToken() {
+  if (window.WV_HOST === 'word' && window.Office?.context?.ui) return wordAuth();
   return new Promise(async (resolve, reject) => {
     try { await ensureGis(); } catch (e) { return reject(new Error('Neizdevās sazināties ar Google. Pārbaudi interneta savienojumu.')); }
     if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CFG.googleClientId, scope: SCOPES, callback: () => { } });
@@ -4548,6 +4563,7 @@ function findUnit(d, loc, quote) {
   return 1;
 }
 async function openWorkAt(loc, quote) {
+  if (WORD_MODE && wordReady) return wordGoto(loc, quote);
   if (!WORK?.units) {
     if (lastVersion() && S.work.synced && S.account) { if (!(await cloudWorkDown())) return; }
     else return toast('Darba fails nav šajā ierīcē — ieliec to sadaļā “Mans darbs”', 'err');
@@ -4567,6 +4583,297 @@ document.addEventListener('click', e => {
   let quote = (it?.getAttribute('title') || it?.textContent || '').replace(/^—\s*/, '').replace(/^…|…$/g, '').trim();
   if (!loc && !quote) return;
   openWorkAt(loc, quote);
+});
+
+/* =========================================================
+   WORD SĀNU PANELIS (Office Add-in)
+   Darbojas tikai, kad WriteVibe atvērts Word iekšā (word.html).
+   - dzīvā analīze tieši no atvērtā dokumenta (bez jaunas versijas ielikšanas)
+   - meklēšana / analīzes norādes → atlasa vietu Word
+   - teksts no rīka → Word pie kursora; atlasītais teksts no Word → rīkā
+   - versijas automātiski (ik 30 min, ja mainījies) + Google Drive
+   ========================================================= */
+const WORD_MODE = window.WV_HOST === 'word';
+let wordReady = false, wordBusy = false, wordLastSig = '', wordLastFull = 0, wordLastUp = 0, wordState = 'gaida', wordTimer = null, wordName = '';
+const WORD_FULL_MIN = 12000, WORD_VER_MS = 30 * 60000, WORD_UP_MS = 10 * 60000;
+
+function wordInit() {
+  if (!WORD_MODE) return;
+  document.documentElement.classList.add('in-word');
+  if (!window.Office) { wordState = 'Office.js nav ielādēts'; return wordPaint(); }
+  Office.onReady(info => {
+    if (info.host !== Office.HostType.Word) { wordState = 'nav Word'; return wordPaint(); }
+    wordReady = true; wordState = 'savienots';
+    const url = Office.context.document.url || '';
+    wordName = decodeURIComponent(url.split(/[\\/]/).pop() || '').replace(/\?.*$/, '') || 'Word dokuments.docx';
+    if (!/\.docx$/i.test(wordName)) wordName = wordName.replace(/\.[a-z0-9]+$/i, '') + '.docx';
+    wordPaint();
+    try { Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, () => wordSchedule()); } catch (e) { }
+    wordTimer = setInterval(() => { if (!document.hidden) wordCheck(); }, 5000);
+    setTimeout(() => wordRefresh(true), 600);
+    track('word_panel_open');
+  });
+}
+const wordSchedule = debounce(() => wordCheck(), 2500);
+
+/* --- izmaiņu pārbaude: lēti nolasa tekstu, pilna analīze tikai pēc izmaiņām --- */
+async function wordCheck() {
+  if (!wordReady || wordBusy) return;
+  try {
+    const sig = await wordSig();
+    if (sig !== wordLastSig && Date.now() - wordLastFull > WORD_FULL_MIN) { wordLastSig = sig; await wordRefresh(false); }
+    else if (sig !== wordLastSig) { wordState = 'izmaiņas…'; wordPaint(); }
+  } catch (e) { console.warn('word check', e); }
+}
+
+const wordSig = () => Word.run(async ctx => { const b = ctx.document.body; b.load('text'); await ctx.sync(); const t = b.text || ''; let h = 0; for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; });
+/* --- dokuments kā .docx fails (tas pats ceļš, kā ieliekot failu) --- */
+function wordFile() {
+  return new Promise((res, rej) => Office.context.document.getFileAsync(Office.FileType.Compressed, { sliceSize: 4194304 }, r => {
+    if (r.status !== Office.AsyncResultStatus.Succeeded) return rej(new Error(r.error?.message || 'neizdevās nolasīt dokumentu'));
+    const f = r.value, n = f.sliceCount, parts = []; let i = 0;
+    const next = () => f.getSliceAsync(i, s => {
+      if (s.status !== Office.AsyncResultStatus.Succeeded) { f.closeAsync(); return rej(new Error(s.error?.message || 'kļūda lasot')); }
+      parts.push(new Uint8Array(s.value.data)); if (++i < n) next(); else { f.closeAsync(); res(new File(parts, wordName, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })); }
+    });
+    next();
+  }));
+}
+async function wordRefresh(newVersion) {
+  if (!wordReady || wordBusy) return; wordBusy = true; wordState = 'analizē…'; wordPaint();
+  try {
+    try { wordLastSig = await wordSig(); } catch (e) { }
+    const file = await wordFile(); wordLastFull = Date.now();
+    const { units, headings, kind } = await extractUnits(file);
+    const acad = ACAD.analyze(units, { glossary: S.terms }); const mainText = acad.mainText; delete acad.mainText;
+    WORK = { id: workDocId(), name: file.name, units, acad, mainText, headings, addedAt: Date.now(), acadVer: ANALYSIS_VER, word: true };
+    await idb.put('docs', WORK); await idb.put('files', { id: workFileId(), name: file.name, blob: file });
+    const prev = lastVersion();
+    const data = { at: Date.now(), name: file.name, kind, size: file.size, words: acad.words, mainWords: acad.mainWords, pagesEst: acad.pagesEst, cites: acad.cites, refs: acad.refsCount, orphan: acad.orphan.length, uncited: acad.uncited.length, counts: acad.counts, headings };
+    const sameSession = prev?.source === 'word' && Date.now() - (prev.started || prev.at) < WORD_VER_MS;
+    let created = false;
+    if (newVersion === 'force' || !sameSession) {
+      if (!prev || newVersion === 'force' || prev.words !== data.words) { S.work.versions.unshift({ id: uid(), started: Date.now(), source: 'word', cheaker: null, ...data }); S.work.versions = S.work.versions.slice(0, 100); created = true; if (!prev) { const d = today(); d.start = data.mainWords || data.words || 0; } }
+    } else Object.assign(prev, data);
+    trackWords(); save(); checkAch();
+    wordState = 'atjaunots ' + new Date().toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
+    if (created && newVersion === 'force') toast(`Versija saglabāta: ${nf(data.mainWords)} vārdi`, 'ok');
+    if (S.account && GOOGLE_ON && (created || Date.now() - wordLastUp > WORD_UP_MS)) { wordLastUp = Date.now(); setTimeout(() => cloudWorkUp(true), 400); }
+    if (['darbs', 'parskats', 'parbaude'].includes(current) && !document.querySelector('#main :focus')) refresh();
+  } catch (e) { console.error(e); wordState = 'kļūda: ' + e.message; }
+  wordBusy = false; wordPaint();
+}
+
+/* --- vieta darbā → atlasa Word --- */
+function wordQueries(q) {
+  q = String(q || '').replace(/[…]/g, ' ').replace(/[\^*?<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  const w = q.split(' ');
+  return [...new Set([q.slice(0, 200), w.slice(0, 12).join(' '), w.slice(0, 6).join(' '), w.slice(0, 3).join(' ')])].filter(x => x.length > 3);
+}
+async function wordGoto(loc, quote) {
+  if (!wordReady) return false;
+  const tries = [...wordQueries(quote), ...(loc && !/^lapp|^\d/i.test(loc) ? wordQueries(loc) : [])];
+  try {
+    const ok = await Word.run(async ctx => {
+      for (const q of tries) {
+        const r = ctx.document.body.search(q, { matchCase: false, ignorePunct: true, ignoreSpace: true }); r.load('items'); await ctx.sync();
+        if (r.items.length) { r.items[0].select(); await ctx.sync(); return true; }
+      }
+      return false;
+    });
+    toast(ok ? 'Atrasts un atlasīts Word' : 'Šo vietu Word neatradu — varbūt teksts jau izlabots', ok ? 'ok' : 'err');
+    return ok;
+  } catch (e) { toast('Word: ' + e.message, 'err'); return false; }
+}
+
+/* --- teksts rīks ⇄ Word --- */
+const mdPlain = t => String(t || '').replace(/^#{1,6}\s+/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1$2').replace(/^\s*[-*]\s+/gm, '– ').replace(/\n{3,}/g, '\n\n').trim();
+async function wordInsert(plain, html, mode) {
+  if (!wordReady) return false;
+  try {
+    await Word.run(async ctx => {
+      const sel = ctx.document.getSelection(); sel.load('text'); await ctx.sync();
+      const loc = mode === 'replace' ? 'Replace' : (sel.text ? 'After' : 'Replace');
+      const r = html ? sel.insertHtml(html, loc) : sel.insertText(mdPlain(plain), loc);
+      r.select('End'); await ctx.sync();
+    });
+    toast(mode === 'replace' ? 'Atlasītais teksts Word aizstāts' : 'Ielikts Word pie kursora', 'ok'); track('word_insert'); wordSchedule();
+    return true;
+  } catch (e) { toast('Word: ' + e.message, 'err'); return false; }
+}
+async function wordSelection() {
+  return Word.run(async ctx => {
+    let r = ctx.document.getSelection(); r.load('text'); await ctx.sync();
+    if (!r.text.trim()) { const p = r.paragraphs.getFirst(); p.load('text'); await ctx.sync(); return p.text; }
+    return r.text;
+  });
+}
+
+/* --- statusa josla un pogas panelī --- */
+function wordPaint() {
+  if (!WORD_MODE) return;
+  let b = $('#word-bar');
+  if (!b) { b = document.createElement('div'); b.id = 'word-bar'; const m = $('#main'); m?.parentElement.insertBefore(b, m); }
+  b.innerHTML = `<span class="wb-dot ${wordReady ? (wordBusy ? 'busy' : 'on') : ''}"></span><span class="wb-t"><b>Word</b> · ${esc(wordState)}</span><button class="btn sm ghost" data-act="wordNow" title="Analizēt tagad">${ico('refresh')}</button><button class="btn sm" data-act="wordVersion">${ico('save')} Versija</button>`;
+}
+// Word režīmā pie kopēšanas pogām — “Ielikt Word”; pie ievades laukiem — “Paņemt no Word”
+let wordPutMode = null;
+function wordDecorate(root = document) {
+  if (!WORD_MODE) return;
+  root.querySelectorAll('[data-act=copyPlain],[data-act=copyRef],[data-act=copyCite],[data-act=copyRefs]').forEach(b => {
+    if (b.nextElementSibling?.dataset?.act === 'wordPut') return;
+    const w = document.createElement('button'); w.className = 'btn sm primary'; w.dataset.act = 'wordPut'; w.title = 'Ielikt Word pie kursora';
+    w.innerHTML = `${ico('download')} Word`; b.after(w);
+    if (b.closest('.ai-out') && b.dataset.act === 'copyPlain') { const r = document.createElement('button'); r.className = 'btn sm'; r.dataset.act = 'wordPut'; r.dataset.mode = 'replace'; r.title = 'Aizstāt Word atlasīto tekstu'; r.textContent = 'Aizstāt atlasīto'; w.after(r); }
+  });
+  if (current === 'darbs' && !root.querySelector('#word-fmt')) { const first = $('#main .card'); if (first) first.insertAdjacentHTML('beforebegin', wordFmtHTML()); }
+  [['#ws-in', 'writeIn'], ['#notes-ta', 'notes']].forEach(([sel, k]) => {
+    const ta = root.querySelector(sel); if (!ta || ta.previousElementSibling?.dataset?.act === 'wordTake') return;
+    const b = document.createElement('button'); b.className = 'btn sm'; b.dataset.act = 'wordTake'; b.dataset.target = sel; b.style.margin = '8px 0 -2px';
+    b.innerHTML = `${ico('upload')} Paņemt atlasīto no Word`; ta.before(b);
+  });
+}
+if (WORD_MODE) new MutationObserver(() => wordDecorate()).observe(document.documentElement, { childList: true, subtree: true });
+
+Object.assign(ACT_EXTRA, {
+  wordNow() { wordLastSig = ''; wordRefresh(false); },
+  wordVersion() { wordRefresh('force'); },
+  async wordPut(el) {
+    const src = el.previousElementSibling?.dataset?.act === 'wordPut' ? el.previousElementSibling.previousElementSibling : el.previousElementSibling;
+    if (!src || !ACT[src.dataset.act]) return;
+    wordPutMode = el.dataset.mode || 'insert';
+    try { await ACT[src.dataset.act](src); } finally { setTimeout(() => wordPutMode = null, 50); }
+  },
+  async wordTake(el) {
+    try {
+      const t = (await wordSelection() || '').trim(); if (!t) return toast('Word nav atlasīts teksts', 'err');
+      const ta = $(el.dataset.target); if (!ta) return;
+      ta.value = ta.value.trim() ? ta.value.replace(/\s*$/, '\n\n') + t : t; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus();
+      toast('Paņemts no Word', 'ok');
+    } catch (e) { toast('Word: ' + e.message, 'err'); }
+  },
+});
+
+/* --- Google pieteikšanās Word iekšā: Office dialoglogs (uznirstošie logi Word nestrādā) --- */
+function wordAuth() {
+  return new Promise((resolve, reject) => {
+    const u = new URL('word-auth.html', location.href);
+    u.searchParams.set('cid', CFG.googleClientId); u.searchParams.set('scope', SCOPES);
+    if (S.account?.email) u.searchParams.set('hint', S.account.email); else u.searchParams.set('pick', '1');
+    Office.context.ui.displayDialogAsync(u.href, { height: 70, width: 35, promptBeforeOpen: false }, r => {
+      if (r.status !== Office.AsyncResultStatus.Succeeded) return reject(new Error('Neizdevās atvērt Google logu (' + (r.error?.message || r.error?.code) + ')'));
+      const d = r.value; let done = false;
+      d.addEventHandler(Office.EventType.DialogMessageReceived, m => {
+        done = true; try { d.close(); } catch (e) { }
+        let x = null; try { x = JSON.parse(m.message); } catch (e) { }
+        if (!x || x.error) return reject(new Error(x?.error === 'access_denied' ? 'Pieslēgšanās tika atcelta.' : 'Google: ' + (x?.error || 'nezināma kļūda')));
+        if (!/drive\.appdata/.test(x.scope || '')) return reject(new Error('Netika atļauta piekļuve Google Drive. Mēģini vēlreiz un atstāj atzīmētas visas atļaujas.'));
+        gTok = x.access_token; gExp = Date.now() + ((+x.expires_in || 3600) - 120) * 1000; resolve(gTok);
+      });
+      d.addEventHandler(Office.EventType.DialogEventReceived, () => { if (!done) reject(new Error('Google logs tika aizvērts. Mēģini vēlreiz.')); });
+    });
+  });
+}
+
+/* --- Formatējuma sakārtošana Word (jaunam vai nesakārtotam dokumentam) --- */
+const FMT_DEF = { font: 'Times New Roman', size: 12, spacing: 1.5, indent: 1.27, align: 'Justified', h1: 14, h2: 12, h3: 12, h1Caps: true, h1Center: true, body: true, heads: true, toc: false, pages: true };
+const fmtCfg = () => ({ ...FMT_DEF, ...(S.settings.fmt || {}) });
+const H1_WORDS = /^(ievads|saturs|anotācija|annotation|abstract|kopsavilkums|summary|secinājumi( un (priekšlikumi|ieteikumi))?|priekšlikumi|ieteikumi|izmantot(ā|ās|ie) (literatūra|literatūras saraksts|avoti|avotu saraksts)|literatūras saraksts|avotu saraksts|pielikumi|galvojums|apzīmējumu saraksts|terminu skaidrojums|tabulu saraksts|attēlu saraksts)$/i;
+function headLevel(t) {
+  t = t.trim(); if (!t || t.length > 140 || /[;:,]$/.test(t) || t.split(/\s+/).length > 18) return 0;
+  const bare = t.replace(/\.$/, '');
+  if (H1_WORDS.test(bare)) return 1;
+  if (/^\d+\.\d+\.\d+\.?\s+\p{Lu}/u.test(t)) return 3;
+  if (/^\d+\.\d+\.?\s+\p{Lu}/u.test(t)) return 2;
+  if (/^\d+\.\s+\p{Lu}/u.test(t) && !/[.!?]$/.test(t)) return 1;
+  return 0;
+}
+function wordFmtHTML() {
+  const c = fmtCfg(), ck = (k, l) => `<label class="row nowrap small"><input type="checkbox" data-fmt="${k}" ${c[k] ? 'checked' : ''}> ${l}</label>`;
+  return `<section class="card span-12" id="word-fmt"><div class="card-head"><h2>${ico('pen')} Formatējums Word</h2></div>
+    <div class="grid cols-2" style="gap:8px">
+      <label class="f">Fonts<input data-fmtv="font" value="${esc(c.font)}"></label>
+      <label class="f">Izmērs, pt<input data-fmtv="size" type="number" step="0.5" value="${c.size}"></label>
+      <label class="f">Rindstarpa<input data-fmtv="spacing" type="number" step="0.1" value="${c.spacing}"></label>
+      <label class="f">Pirmās rindas atkāpe, cm<input data-fmtv="indent" type="number" step="0.01" value="${c.indent}"></label>
+      <label class="f">1. līmeņa virsraksts, pt<input data-fmtv="h1" type="number" step="1" value="${c.h1}"></label>
+      <label class="f">2.–3. līmeņa virsraksts, pt<input data-fmtv="h2" type="number" step="1" value="${c.h2}"></label>
+    </div>
+    <div style="display:grid;gap:4px;margin-top:8px">${ck('body', 'Pamatteksts: fonts, izmērs, rindstarpa, atkāpe, abpusēja līdzināšana')}${ck('heads', 'Virsraksti: atpazīt (IEVADS, 1., 1.1. …) un piešķirt Word virsrakstu stilus')}${ck('h1Caps', '1. līmeņa virsraksti ar lielajiem burtiem un centrēti')}${ck('pages', 'Lappušu numuri apakšā centrā')}${ck('toc', 'Ievietot satura rādītāju pie kursora')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" data-act="wordFmtCheck">${ico('search')} Pārbaudīt un sakārtot</button></div>
+    <p class="help" style="margin-top:6px">Pirms izmaiņām saglabājas versija. Word izmaiņas var atsaukt ar Ctrl+Z. Lapas malas: Izkārtojums → Piemales → Pielāgotas.</p>
+  </section>`;
+}
+function fmtRead() {
+  const c = { ...(S.settings.fmt || {}) };
+  $$('[data-fmt]').forEach(i => c[i.dataset.fmt] = i.checked); c.h1Center = c.h1Caps ?? true;
+  $$('[data-fmtv]').forEach(i => c[i.dataset.fmtv] = i.type === 'number' ? (+i.value || FMT_DEF[i.dataset.fmtv]) : i.value.trim() || FMT_DEF[i.dataset.fmtv]);
+  c.h3 = c.h2; S.settings.fmt = c; save(); return fmtCfg();
+}
+let fmtPlan = null;
+async function wordFmtScan() {
+  return Word.run(async ctx => {
+    const ps = ctx.document.body.paragraphs; ps.load('items/text,items/styleBuiltIn,items/tableNestingLevel,items/isListItem'); await ctx.sync();
+    return ps.items.map((p, i) => ({ i, t: p.text, st: p.styleBuiltIn, tbl: p.tableNestingLevel > 0, list: p.isListItem, lvl: (p.tableNestingLevel > 0 || p.isListItem) ? 0 : (/^Heading([1-3])$/.exec(p.styleBuiltIn || '') ? +RegExp.$1 : headLevel(p.text)), had: /^Heading/.test(p.styleBuiltIn || '') }));
+  });
+}
+async function wordFmtApply(c, heads) {
+  const pt = cm => cm * 28.3465, ls = c.spacing * c.size * 1.15;
+  await Word.run(async ctx => {
+    const ps = ctx.document.body.paragraphs; ps.load('items/text,items/tableNestingLevel,items/isListItem,items/styleBuiltIn'); await ctx.sync();
+    const hm = new Map(heads.map(h => [h.i, h.lvl]));
+    ps.items.forEach((p, i) => {
+      const lvl = hm.get(i);
+      if (lvl && c.heads) {
+        p.styleBuiltIn = 'Heading' + lvl;
+        p.font.name = c.font; p.font.size = lvl === 1 ? c.h1 : c.h2; p.font.bold = true; p.font.color = '#000000'; p.font.italic = false;
+        p.firstLineIndent = 0; p.lineSpacing = ls; p.spaceAfter = lvl === 1 ? 12 : 6; p.spaceBefore = lvl === 1 ? 0 : 12;
+        p.alignment = lvl === 1 && c.h1Caps ? 'Centered' : 'Left';
+        if (lvl === 1 && c.h1Caps) p.font.allCaps = true;
+        return;
+      }
+      if (!c.body || !p.text.trim() || /^Heading|^Title|^Caption|^Toc/.test(p.styleBuiltIn || '')) return;
+      p.font.name = c.font; p.font.size = c.size; p.lineSpacing = ls; p.spaceAfter = 0; p.spaceBefore = 0;
+      if (p.tableNestingLevel > 0) return;
+      p.alignment = 'Justified'; if (!p.isListItem) p.firstLineIndent = pt(c.indent);
+    });
+    await ctx.sync();
+    if (c.pages) {
+      const f = ctx.document.sections.getFirst().getFooter('Primary'); f.clear();
+      f.insertOoxml(`<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:rFonts w:ascii="${esc(c.font)}" w:hAnsi="${esc(c.font)}"/><w:sz w:val="${c.size * 2}"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`, 'Replace');
+    }
+    if (c.toc) {
+      ctx.document.getSelection().insertOoxml(`<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:caps/><w:sz w:val="${c.h1 * 2}"/></w:rPr><w:t>Saturs</w:t></w:r></w:p><w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Labais klikšķis → Atjaunināt lauku, lai parādītu saturu.</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`, 'Replace');
+    }
+    await ctx.sync();
+  });
+}
+Object.assign(ACT_EXTRA, {
+  async wordFmtCheck() {
+    if (!wordReady) return toast('Formatēšana darbojas Word sānu panelī', 'err');
+    const c = fmtRead();
+    try {
+      toast('Pārbauda dokumentu…'); const ps = await wordFmtScan();
+      const heads = ps.filter(p => p.lvl);
+      fmtPlan = { c, heads };
+      const body = ps.filter(p => !p.lvl && p.t.trim()).length;
+      openModal({ title: `${ico('pen')} Sakārtot formatējumu`, body: `<p class="small">${c.body ? `Pamatteksts: <b>${body}</b> rindkopas → ${esc(c.font)} ${c.size} pt, rindstarpa ${c.spacing}, atkāpe ${c.indent} cm, abpusēji.` : ''}</p>
+        ${c.heads ? `<p class="small" style="margin-top:6px"><b>Virsraksti (${heads.length})</b> — noņem ķeksi, ja tas nav virsraksts:</p><div class="fmt-heads">${heads.map((h, k) => `<label class="row nowrap small fmt-h l${h.lvl}"><input type="checkbox" data-fh="${k}" checked><select data-fl="${k}">${[1, 2, 3].map(l => `<option ${l === h.lvl ? 'selected' : ''}>${l}</option>`).join('')}</select><span>${esc(h.t.slice(0, 90))}</span>${h.had ? '' : '<span class="chip">jauns</span>'}</label>`).join('') || '<p class="muted small">Virsrakstus neatradu.</p>'}</div>` : ''}
+        <p class="small muted" style="margin-top:8px">${c.pages ? 'Lappušu numuri apakšā centrā. ' : ''}${c.toc ? 'Satura rādītājs tiks ielikts kursora vietā. ' : ''}</p>`,
+        foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="wordFmtGo">${ico('check')} Sakārtot</button>` });
+    } catch (e) { toast('Word: ' + e.message, 'err'); }
+  },
+  async wordFmtGo() {
+    if (!fmtPlan) return;
+    const heads = fmtPlan.heads.map((h, k) => ({ i: h.i, lvl: $(`[data-fh="${k}"]`)?.checked ? +($(`[data-fl="${k}"]`)?.value || h.lvl) : 0 })).filter(h => h.lvl);
+    closeModal();
+    try {
+      await wordRefresh('force');
+      toast('Sakārto formatējumu…'); await wordFmtApply(fmtPlan.c, heads);
+      toast(`Formatējums sakārtots${heads.length ? ` · ${heads.length} virsraksti` : ''}${fmtPlan.c.toc ? ' · saturā: labais klikšķis → Atjaunināt lauku' : ''}`, 'ok');
+      track('word_format', { heads: heads.length }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1500);
+    } catch (e) { toast('Word: ' + e.message, 'err'); }
+  },
 });
 
 /* =========================================================
@@ -4627,6 +4934,7 @@ PAGES.instalet = {
       <div class="head-actions">${st ? `<span class="chip ok" style="font-size:14px;padding:8px 12px">${ico('check')} Tu jau lieto instalēto lietotni</span>` : deferredInstall ? `<button class="btn primary" data-act="installApp">${ico('download')} Instalēt WriteVibe</button>` : ''}</div></div>
       <div class="inst-hero card"><img src="icons/icon-192.png" alt="" width="72" height="72"><div><b>WriteVibe</b><p class="muted small">Pēc instalēšanas atver lietotni un <b>pieslēdzies ar to pašu Google kontu</b>, ar kuru strādā šeit. Darbi, avoti, uzdevumi un progress parādīsies automātiski, jo tie sinhronizējas caur <b>tavu Google Drive</b>. Lietotne aizņem maz vietas un atjaunojas pati.</p></div></div>
       ${installCardsHTML()}
+      ${wordGuideHTML()}
       <section class="card" style="margin-top:16px"><div class="card-head"><h2>${ico('help')} Biežāk uzdotie jautājumi</h2></div><ul class="inst-faq">
         <li><b>Vai jāmaksā vai jāreģistrējas veikalā?</b> Nē. Lietotne tiek uzstādīta tieši no šīs lapas, bez App Store vai Google Play.</li>
         <li><b>Kā noņemt?</b> Kā jebkuru lietotni: telefonā turi ikonu → <i>Noņemt</i>; datorā lietotnes logā <b>⋮</b> → <i>Atinstalēt</i>. Tavi dati paliek tavā Google Drive.</li>
@@ -4776,6 +5084,41 @@ Object.assign(ACT_EXTRA, {
   },
 });
 
+/* ---------- Word sānu panelis: instrukcijas pa Word versijām ---------- */
+const WORD_GUIDES = [
+  { id: 'web', title: 'Word tīmekļa versijā', note: 'office.com, der arī bezmaksas Microsoft konts', steps: [
+    'Lejupielādē failu <b>writevibe-word.xml</b> (poga augšā).',
+    'Atver <b>office.com</b> → Word → jebkuru dokumentu (arī no OneDrive).',
+    '<b>Sākums → Pievienojumprogrammas → Vairāk pievienojumprogrammu</b> <span class="muted">(Home → Add-ins → More Add-ins; dažās versijās — Ievietot → Pievienojumprogrammas)</span>.',
+    '<b>Manas pievienojumprogrammas → Augšupielādēt manu pievienojumprogrammu</b> <span class="muted">(My Add-ins → Upload My Add-in)</span> → izvēlies failu → <b>Augšupielādēt</b>.',
+    'Cilnē <b>Sākums</b> parādās poga <b>WriteVibe</b>. Ja pēc pārlūka tīrīšanas tā pazūd — augšupielādē failu vēlreiz.'] },
+  { id: 'win', title: 'Word Windows datorā', note: 'Microsoft 365 / Office 2016 un jaunāks', steps: [
+    'Izveido mapi, piem., <b>C:\\WriteVibe</b>, un ieliec tajā <b>writevibe-word.xml</b>.',
+    'Mapei: labais klikšķis → <b>Rekvizīti → Koplietošana → Koplietot</b>. Nokopē tīkla ceļu, piem., <b>\\\\DATORS\\WriteVibe</b>.',
+    'Word: <b>Fails → Opcijas → Drošības kontroles centrs → Drošības kontroles centra iestatījumi → Uzticamie pievienojumprogrammu katalogi</b> <span class="muted">(Trust Center → Trusted Add-in Catalogs)</span>.',
+    'Laukā <b>Kataloga URL</b> ielīmē tīkla ceļu → <b>Pievienot katalogu</b> → atzīmē <b>Rādīt izvēlnē</b> → Labi. Aizver Word.',
+    'Atver Word → <b>Sākums → Pievienojumprogrammas → Papildu</b> → cilne <b>KOPLIETOTĀ MAPE</b> → <b>WriteVibe</b> → Pievienot.'] },
+  { id: 'mac', title: 'Word Mac datorā', note: 'Microsoft 365 / Office 2016 un jaunāks', steps: [
+    'Finder: <b>Cmd + Shift + G</b> → ielīmē <b>~/Library/Containers/com.microsoft.Word/Data/Documents/</b>',
+    'Izveido tur mapi <b>wef</b> (ja tās nav) un ieliec tajā <b>writevibe-word.xml</b>.',
+    'Pilnībā aizver Word (Cmd + Q) un atver no jauna.',
+    '<b>Sākums → Pievienojumprogrammas</b> (vai Ievietot → Manas pievienojumprogrammas) → <b>WriteVibe</b>.'] },
+  { id: 'ipad', title: 'Word iPad', note: 'vajag Microsoft 365 abonementu', steps: [
+    'Pieslēdz iPad ar vadu pie Mac (Finder) vai Windows datora (iTunes).',
+    'Atver iPad → <b>Faili</b> → <b>Word</b> un ievelc tur <b>writevibe-word.xml</b>.',
+    'iPad pilnībā aizver Word un atver no jauna.',
+    '<b>Sākums → Pievienojumprogrammas</b> → <b>WriteVibe</b>.'] },
+];
+function wordGuideHTML() {
+  const d = deviceInfo(), mine = d.os === 'ipad' ? 'ipad' : d.os === 'mac' || d.os === 'macos' ? 'mac' : d.os === 'windows' ? 'win' : 'web';
+  return `<section class="card" id="word-guide" style="margin-top:16px"><div class="card-head"><h2>${ico('file')} Word sānu panelis</h2><a class="btn sm primary" href="writevibe-word.xml" download="writevibe-word.xml">${ico('download')} writevibe-word.xml</a></div>
+    <p class="small">WriteVibe atveras Word labajā pusē un strādā ar atvērto dokumentu: analīze atjaunojas pati, meklētājs un norādes atlasa vietu Word, tekstu var likt no rīka uz Word un paņemt no Word rīkā. Versijas saglabājas automātiski un sinhronizējas ar Google.</p>
+    <p class="small muted" style="margin-top:6px">Pēc pievienošanas: <b>Sākums → WriteVibe</b> un pieslēdzies ar to pašu Google kontu. iPhone un Android Word sānu paneļus neatbalsta — tur strādā šeit, liekot darba failu.</p>
+    <div class="inst-grid" style="margin-top:12px">${[...WORD_GUIDES].sort((a, b) => (b.id === mine) - (a.id === mine)).map(g => `<section class="card inst ${g.id === mine ? 'mine' : ''}"><div class="card-head"><h2>${g.title}</h2>${g.id === mine ? '<span class="chip ok">tava ierīce</span>' : ''}</div><p class="small muted" style="margin:-4px 0 8px">${g.note}</p><ol class="inst-steps">${g.steps.map(s => `<li>${s}</li>`).join('')}</ol></section>`).join('')}</div>
+    <p class="help" style="margin-top:10px">Skolā vai uzņēmumā Microsoft 365 administrators var pievienot WriteVibe visiem uzreiz: <b>Microsoft 365 administrēšanas centrs → Iestatījumi → Integrētās programmas → Augšupielādēt pielāgotas programmas</b> → šis pats fails.</p>
+  </section>`;
+}
+
 /* =========================================================
    MEKLĒŠANA: viss panelis vienā logā (Ctrl+K)
    Meklē sadaļās, uzdevumos, avotos, prasībās, vadlīnijās,
@@ -4792,6 +5135,7 @@ const PAGE_WORDS = {
 
 /* Rīka funkcijas — lai meklētājs atrod arī iestatījumus un pogas */
 const FEATURES = [
+  ['Word sānu panelis', 'WriteVibe Word iekšā: dzīvā analīze, atlasīšana Word, teksts uz/no Word', 'instalet', 'word office pievienojumprogramma add-in sānu panelis docx rediģēt'],
   ['Rakstīšanas darbnīca', 'AI melnraksts, stils, pārfrāzēšana, ievads, secinājumi, anotācija', 'darbs', 'rakstīt melnraksts pārfrāzēt uzlabot stils ievads secinājumi anotācija summary ai darbnīca'],
   ['Uzvedņu bibliotēka', 'Gatavas uzvednes ChatGPT, Claude, Gemini, Grok katram darba posmam', 'riki', 'uzvednes prompts prompti chatgpt claude gemini grok bibliotēka'],
   ['Piezīmes', 'Ātras piezīmes ar vēsturi (sinhronizējas ar Google)', 'parskats', 'piezīmes notes idejas vēsture melnraksts', 'openNotes'],
@@ -4829,7 +5173,7 @@ function searchAll(q) {
   const out = [];
   NAV.flatMap(g => g.items).forEach(([id, label, ic]) => { if (hit(label + ' ' + (PAGE_WORDS[id] || ''))) out.push({ g: 'Sadaļas', ic, t: label, s: 'Atvērt sadaļu', go: id }); });
   PROJ.list.forEach(p => { if (hit(p.title)) out.push({ g: 'Mani darbi', ic: 'swap', t: p.title, s: p.id === PROJ.current ? 'Atvērtais darbs' : 'Atvērt šo darbu', go: 'darbi' }); });
-  const FOCUS = { 'Citēšanas stils': 'Avotu stils', 'Vārdu mērķis un apjoms': 'Termiņš un mērķi', 'Darba nosaukums un profils': 'Darbs un profils', 'Tēma un krāsas': 'Krāsas un izskats', 'Google konts un sinhronizācija': '#perms', 'Datu kopija': 'Dati un kopijas', 'AI pieslēgšana': 'AI palīgs', 'Augstskolas īsceļi': 'Mana augstskola', 'Atļaujas': '#perms', 'Paziņojumi': '.notif-box', 'Skaņas signāls': '[data-act=soundTest]', 'Termini un terminoloģija': 'Mani termini', 'Fokusa taimeris (Pomodoro)': '#timer, .timer', 'Uzvedņu bibliotēka': '#prompt-lib', 'Rakstīšanas darbnīca': '#write-shop', 'CHEAKER pārbaude': 'CHEAKER', 'Avotu imports no darba': 'darba avotu saraksts', 'Saišu tīrītājs': 'saites', 'Formatējuma tīrītājs': 'formatējum', 'Word veidne': 'Word', 'Nozares profils': 'Darba uzbūve' };
+  const FOCUS = { 'Word sānu panelis': '#word-guide', 'Citēšanas stils': 'Avotu stils', 'Vārdu mērķis un apjoms': 'Termiņš un mērķi', 'Darba nosaukums un profils': 'Darbs un profils', 'Tēma un krāsas': 'Krāsas un izskats', 'Google konts un sinhronizācija': '#perms', 'Datu kopija': 'Dati un kopijas', 'AI pieslēgšana': 'AI palīgs', 'Augstskolas īsceļi': 'Mana augstskola', 'Atļaujas': '#perms', 'Paziņojumi': '.notif-box', 'Skaņas signāls': '[data-act=soundTest]', 'Termini un terminoloģija': 'Mani termini', 'Fokusa taimeris (Pomodoro)': '#timer, .timer', 'Uzvedņu bibliotēka': '#prompt-lib', 'Rakstīšanas darbnīca': '#write-shop', 'CHEAKER pārbaude': 'CHEAKER', 'Avotu imports no darba': 'darba avotu saraksts', 'Saišu tīrītājs': 'saites', 'Formatējuma tīrītājs': 'formatējum', 'Word veidne': 'Word', 'Nozares profils': 'Darba uzbūve' };
   FEATURES.forEach(([t, s, go, kw, act]) => { if (hit(t + ' ' + s + ' ' + kw)) out.push({ g: 'Funkcijas', ic: 'settings', t, s, go, act: act || '', focus: FOCUS[t] }); });
   S.tasks.forEach(t => { if (hit(t.text)) out.push({ g: 'Uzdevumi', ic: 'check', t: t.text, s: t.done ? 'Paveikts' : 'Aktīvs', go: 'uzdevumi' }); });
   S.work.feedback.forEach(f => { if (hit(f.text)) out.push({ g: 'Vadītāja piezīmes', ic: 'pen', t: f.text, s: fmtDate(f.at), go: 'darbs' }); });
@@ -4838,7 +5182,7 @@ function searchAll(q) {
   (S.terms || []).forEach(t => { if (hit(t.term + ' ' + (t.variants || []).join(' '))) out.push({ g: 'Termini', ic: 'book', t: t.term, s: (t.variants || []).length ? 'Nevēlami: ' + t.variants.join(', ') : 'Mans termins', go: 'darbs' }); });
   if (S.scratch && hit(S.scratch)) out.push({ g: 'Piezīmes', ic: 'pen', t: 'Ideju piezīmes', s: snip(S.scratch), act: 'openNotes' });
   let gc = 0; S.guidelines.forEach(g => { const d = DOCS.get(g.id); if (!d) return; d.pages.forEach((pg, i) => { if (gc < 12 && hit(pg)) { gc++; out.push({ g: 'Vadlīnijas', ic: 'file', t: snip(pg), s: `${d.name} · ${unitLabel(d.kind, i + 1)}`, act: 'openDoc', id: d.id, page: i + 1, q }); } }); });
-  if (WORK?.units) { let wc = 0; WORK.units.forEach(u => (u.text || '').split('\n').forEach(line => { if (wc < 12 && line.length > 20 && hit(line)) { wc++; out.push({ g: 'Mans darbs', ic: 'pen', t: snip(line), s: u.label + ' · atvērt darbā', act: 'openWork', loc: u.label, quote: line.slice(0, 120) }); } })); }
+  if (WORK?.units) { let wc = 0; WORK.units.forEach(u => (u.text || '').split('\n').forEach(line => { if (wc < 12 && line.length > 20 && hit(line)) { wc++; out.push({ g: 'Mans darbs', ic: 'pen', t: snip(line), s: u.label + (WORD_MODE ? ' · atlasīt Word' : ' · atvērt darbā'), act: 'openWork', loc: u.label, quote: line.slice(0, 120) }); } })); }
   TOOLS.concat(S.toolsCustom || []).forEach(t => { if (hit(t.name + ' ' + t.desc + ' ' + (t.feats || []).join(' ') + ' ' + t.cat)) out.push({ g: 'Rīki', ic: 'sparkle', t: t.name, s: t.desc, go: 'riki', url: t.url }); });
   PROFILES.forEach(p => { if (hit(p.name + ' ' + p.parts.map(x => x[0]).join(' ') + ' ' + p.methods.join(' '))) out.push({ g: 'Struktūras paraugi', ic: 'target', t: p.name, s: p.parts.map(x => x[0]).join(' · ').slice(0, 110), go: 'struktura', view: p.id }); });
   S.databases.forEach(d => { if (hit(d.name + ' ' + (d.note || '') + ' ' + (d.cat || ''))) out.push({ g: 'Datu bāzes', ic: 'database', t: d.name, s: d.note, go: 'datubazes' }); });
@@ -5097,7 +5441,7 @@ async function init() {
   // Sinhronizē dokumentu sarakstu ar IndexedDB
   S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && !String(g.id).startsWith('__work'));
   renderProjSwitch(); updateInstallBtn(); paintConn(); render();
-  setTimeout(() => refreshAnalysis(false), 1500); updateSavePill(); checkAch(); initCloud();
+  setTimeout(() => refreshAnalysis(false), 1500); updateSavePill(); checkAch(); initCloud(); wordInit();
   const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(sw0 === 'reload' ? 'WriteVibe pārlādēts ✓' : `Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
     // adresē nepaliek ?q= (citādi “Pievienot sākuma ekrānam” saglabātu meklējumu)
   if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
@@ -5109,7 +5453,7 @@ async function init() {
   const sp = $('#splash'); if (sp) {
     const hide = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); };
     sp.addEventListener('click', hide);
-    setTimeout(hide, Math.max(0, 3000 - (Date.now() - started)));
+    setTimeout(hide, Math.max(0, (WORD_MODE ? 700 : 3000) - (Date.now() - started)));
   }
 }
 init();
