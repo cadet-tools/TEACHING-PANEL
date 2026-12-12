@@ -279,7 +279,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted
 .toast .t-x svg{width:15px;height:15px}
 .toast.err{border-left-color:var(--red)}.toast.err .t-ico{background:var(--red-soft);color:var(--red)}
 .toast.ach{border-left-color:var(--amber)}.toast.ach .t-ico{background:var(--amber-soft);color:var(--amber)}
-.toast.info{border-left-color:var(--blue)}.toast.info .t-ico{background:var(--blue-soft);color:var(--blue)}.toast.info .t-ico svg{animation:spin 1s linear infinite}
+.toast.info{border-left-color:var(--blue)}.toast.info .t-ico{background:var(--blue-soft);color:var(--blue)}.toast.busy .t-ico svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .toast.out{animation:tout .22s ease forwards}
 @keyframes tout{to{opacity:0;transform:translateX(24px)}}
@@ -561,11 +561,11 @@ body.gated{overflow:hidden}
 @media (max-width:760px){.dl-row .btn{width:100%;justify-content:center}}
 .notif-box{border:1px solid var(--border);border-radius:var(--radius-sm,10px);padding:10px 12px;background:var(--surface-2)}
 .flash{animation:flash 1s ease 2}@keyframes flash{50%{box-shadow:0 0 0 4px var(--accent)}}
-#update-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:120;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:10px 12px 10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.25);animation:ub-in .35s cubic-bezier(.2,1.2,.4,1)}
-#update-bar>div{flex:1;min-width:0;display:flex;flex-direction:column}#update-bar small{color:var(--muted);font-size:12.5px}
-#update-bar .ub-ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}#update-bar .ub-ico svg{width:17px;height:17px}
-#update-bar .ub-x{all:unset;cursor:pointer;color:var(--muted);padding:4px;display:grid}#update-bar .ub-x svg{width:16px;height:16px}
-@keyframes ub-in{from{opacity:0;transform:translate(-50%,-14px)}}
+
+.toast.update{border-left-color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.toast.update .t-msg b{display:block}.toast.update .t-msg small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.toast .t-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+@media (min-width:761px){.toasts{top:46px}}
 
 </style>
 </head>
@@ -1310,8 +1310,9 @@ function quota() {
 function toast(msg, type = '') {
   if (!type && /^🏆/.test(msg)) { type = 'ach'; msg = msg.replace(/^🏆\s*/, ''); }
   if (!type && /…$/.test(msg)) type = 'info';
-  const t = document.createElement('div'); t.className = 'toast ' + type; t.setAttribute('role', type === 'err' ? 'alert' : 'status');
-  t.innerHTML = `<span class="t-ico">${ico(type === 'err' ? 'alert' : type === 'ach' ? 'award' : type === 'info' ? 'refresh' : 'check')}</span><span class="t-msg">${esc(msg)}</span><button class="t-x" aria-label="Aizvērt">${ico('x')}</button>`;
+  const busy = type === 'info' && /…$/.test(msg);
+  const t = document.createElement('div'); t.className = 'toast ' + type + (busy ? ' busy' : ''); t.setAttribute('role', type === 'err' ? 'alert' : 'status');
+  t.innerHTML = `<span class="t-ico">${ico(type === 'err' ? 'alert' : type === 'ach' ? 'award' : type === 'info' ? (busy ? 'refresh' : 'info') : 'check')}</span><span class="t-msg">${esc(msg)}</span><button class="t-x" aria-label="Aizvērt">${ico('x')}</button>`;
   const box = $('#toasts'); box.appendChild(t); while (box.children.length > 4) box.firstChild.remove();
   const close = () => { if (!t.isConnected) return; t.classList.add('out'); setTimeout(() => t.remove(), 230); };
   t.addEventListener('click', close); setTimeout(close, type === 'err' ? 6000 : 3200);
@@ -1434,7 +1435,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.6.1';
+const APP_VERSION = '6.6.2';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -4336,9 +4337,9 @@ async function checkUpdate(manual) {
 function showUpdateBar(v) {
   if (updateShown === v) return; updateShown = v;
   $('#update-bar')?.remove();
-  const el = document.createElement('div'); el.id = 'update-bar'; el.setAttribute('role', 'status');
-  el.innerHTML = `<span class="ub-ico">${ico('sparkle')}</span><div><b>Pieejama jauna versija v${esc(v)}</b><small>Tev ir v${APP_VERSION}. Atjaunini — dati saglabāsies.</small></div><button class="btn sm primary" data-act="applyUpdate">${ico('refresh')} Atjaunināt</button><button class="ub-x" data-act="dismissUpdate" aria-label="Vēlāk">${ico('x')}</button>`;
-  document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'update-bar'; el.className = 'toast update'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="t-ico">${ico('sparkle')}</span><div class="t-msg"><b>Jauna versija v${esc(v)}</b><small>Tev ir v${esc(APP_VERSION)}. Tavi dati saglabāsies.</small><div class="t-acts"><button class="btn sm primary" data-act="applyUpdate">${ico('refresh')} Atjaunināt</button><button class="btn sm ghost" data-act="dismissUpdate">Vēlāk</button></div></div><button class="t-x" data-act="dismissUpdate" aria-label="Aizvērt">${ico('x')}</button>`;
+  const box = $('#toasts'); (box || document.body).prepend(el);
 }
 Object.assign(ACT_EXTRA, {
   async applyUpdate() {
