@@ -612,6 +612,15 @@ html,body{overflow-x:clip;max-width:100%}
 .pgroup{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px;background:var(--surface-2)}.pgroup summary{cursor:pointer}
 .err-text{color:var(--red)}
 
+/* iezīmēts mērķa bloks pēc pārejas */
+.focus-flash{animation:focusFlash 2.4s ease;border-radius:var(--radius-sm)}
+@keyframes focusFlash{0%,35%{box-shadow:0 0 0 3px var(--accent),0 0 0 9px color-mix(in srgb,var(--accent) 25%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 35%,transparent)}
+/* analīzes piemēri ir klikšķināmi — atver darbu tajā vietā */
+#main .ac-ex,#main .ac-row{cursor:pointer;border-radius:6px;transition:background .15s}
+#main .ac-ex:hover,#main .ac-row:hover{background:var(--accent-soft)}
+#main .ac-ex:hover::after,#main .ac-row:hover::after{content:" ↗ atvērt darbā";color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1483,7 +1492,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.9.1';
+const APP_VERSION = '6.10';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1507,7 +1516,7 @@ PAGES.parskats = {
     const p = S.profile;
     return `
     <div class="page-head"><div><h1>${greet()}${p.name ? ', ' + esc(p.name.split(' ')[0]) : ''}!</h1>
-      <p>${p.title ? esc(p.workType) + ': <b>' + esc(p.title) + '</b>' : 'Ieraksti darba nosaukumu un termiņu sadaļā <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi</a>.'}</p></div>
+      <p>${p.title ? esc(p.workType) + ': <b>' + esc(p.title) + '</b>' : 'Ieraksti darba nosaukumu un termiņu sadaļā <a href="#iestatijumi" data-go="iestatijumi" data-focus="Darbs un profils">Iestatījumi</a>.'}</p></div>
       <div class="head-actions"><button class="btn primary" data-go="darbs">${ico('upload')} Ielikt darbu</button><button class="btn" data-go="fokuss">${ico('timer')} Sākt fokusu</button><button class="btn" data-act="openNotes">💡 Piezīmes${S.scratch ? '' : ''}</button></div></div>
     ${backupOld ? warnBox(`Tu sen neesi veidojis datu kopiju. Dati glabājas tikai šajā pārlūkā — ja notīrīsi pārlūka datus, tie pazudīs. <button class="btn sm" data-act="exportAll" style="margin-left:6px">${ico('download')} Lejupielādēt kopiju</button>`) : ''}
     <div class="grid dash">
@@ -2349,24 +2358,27 @@ function guideSearch() {
 let viewer = null;
 async function openDoc(id, page = 1, q = '') {
   const d = DOCS.get(id); if (!d) return toast('Dokuments nav atrasts — iespējams, tas ir izdzēsts.', 'err');
-  let url = null; if (d.kind === 'pdf') { const f = await idb.get('files', id); if (f?.blob) url = URL.createObjectURL(f.blob); }
+  let url = null; if (d.kind === 'pdf') { const f = await idb.get('files', d.isWork ? workFileId() : id); if (f?.blob) url = URL.createObjectURL(f.blob); }
   if (viewer?.url) URL.revokeObjectURL(viewer.url);
-  viewer = { id, page: +page, q, url, tab: (d.kind === 'pdf' && !isMobile()) ? 'pdf' : 'text' };
+  viewer = { id, page: +page, q, url, tab: (d.kind === 'pdf' && !isMobile() && !q) ? 'pdf' : 'text' };
   drawViewer();
 }
 function drawViewer() {
   const v = viewer, d = DOCS.get(v.id), n = d.pages.length;
   let txt = esc(d.pages[v.page - 1] || '');
-  if (v.q) { const words = v.q.split(/\s+/).filter(w => w.length > 3).slice(0, 6).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (words.length) txt = txt.replace(new RegExp(`(${words.join('|')})`, 'giu'), '<mark>$1</mark>'); }
+  let marked = false;
+  if (v.q && v.q.length > 12) { const phrase = v.q.replace(/[…]/g, '').trim().split(/\s+/).map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'); const re = new RegExp(`(${phrase})`, 'iu'); if (re.test(txt)) { txt = txt.replace(re, '<mark class="hit-main">$1</mark>'); marked = true; } }
+  if (v.q && !marked) { const words = v.q.split(/\s+/).filter(w => w.length > 3).slice(0, 6).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (words.length) txt = txt.replace(new RegExp(`(${words.join('|')})`, 'giu'), '<mark>$1</mark>'); }
   openModal({
-    title: `${esc(d.name)} · ${unitLabel(d.kind, v.page)}`,
+    title: `${esc(d.name)} · ${esc(d.labels?.[v.page - 1] || unitLabel(d.kind, v.page))}`,
     body: `<div class="row" style="margin-bottom:12px">
       ${d.kind === 'pdf' ? `<div class="seg"><button class="${v.tab === 'pdf' ? 'on' : ''}" data-act="vTab" data-k="pdf">Oriģināls (PDF)</button><button class="${v.tab === 'text' ? 'on' : ''}" data-act="vTab" data-k="text">Nolasītais teksts</button></div>` : ''}
       <span class="spacer"></span><button class="btn sm icon" data-act="vPage" data-d="-1" ${v.page <= 1 ? 'disabled' : ''}>${ico('up', 'style="transform:rotate(-90deg)"')}</button>
       <span class="small"><b>${v.page}</b> / ${n}</span><button class="btn sm icon" data-act="vPage" data-d="1" ${v.page >= n ? 'disabled' : ''}>${ico('up', 'style="transform:rotate(90deg)"')}</button></div>
       ${v.tab === 'pdf' && v.url ? `<iframe class="pdf-frame" src="${v.url}#page=${v.page}" title="PDF"></iframe><p class="help" style="margin-top:6px">Ja PDF neparādās (piem., telefonā), izvēlies “Nolasītais teksts”.</p>` : `<div class="page-text">${txt || '<span class="muted">Šajā lappusē teksts netika nolasīts.</span>'}</div>`}`,
-    foot: `<span class="small muted" style="margin-right:auto">⚠ Pārliecinies, ka prasība oriģinālā skan tieši tā.</span><button class="btn" data-act="closeModal">Aizvērt</button>`,
+    foot: `${d.isWork ? `<span class="small muted" style="margin-right:auto">Iezīmētā vieta tavā darbā. Labo to Word un ieliec jauno versiju.</span>` : `<span class="small muted" style="margin-right:auto">⚠ Pārliecinies, ka prasība oriģinālā skan tieši tā.</span>`}<button class="btn" data-act="closeModal">Aizvērt</button>`,
   });
+  setTimeout(() => { const m = document.querySelector('#modal mark.hit-main, #modal mark'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);
 }
 
 /* =========================================================
@@ -2512,7 +2524,7 @@ PAGES.palidziba = {
     <div class="page-head"><div><h1>Palīdzība</h1><p>Kā ātri sākt un ko var šis panelis</p></div></div>
     <div class="grid cols-2">
       <section class="card"><div class="card-head"><h2>${ico('play')} Ātrais starts (5 minūtes)</h2></div><ol style="padding-left:20px" class="stack">
-        <li><a href="#iestatijumi" data-go="iestatijumi">Iestatījumos</a> ieraksti darba nosaukumu, <b>termiņu</b> un <b>vārdu mērķi</b>.</li>
+        <li><a href="#iestatijumi" data-go="iestatijumi" data-focus="Darbs un profils">Iestatījumos</a> ieraksti darba nosaukumu, <b>termiņu</b> un <b>vārdu mērķi</b>.</li>
         <li><a href="#vadlinijas" data-go="vadlinijas">Vadlīniju izvilkumā</a> pievieno savas augstskolas metodiskos norādījumus (PDF) un pārnes svarīgāko uz <b>Prasību sarakstu</b>.</li>
         <li>Raksti darbu Word kā parasti. Sadaļā <a href="#darbs" data-go="darbs">Mans darbs</a> ieliec failu ik pa laikam: redzēsi vārdu skaitu, nodaļas, atsauču pārbaudi un vari to nosūtīt uz <b>CHEAKER</b>.</li>
         <li>Katru izlasīto avotu uzreiz ieliec <a href="#avoti" data-go="avoti">Avotu bibliotēkā</a> ar piezīmēm un lappusēm.</li>
@@ -2578,7 +2590,7 @@ PAGES.par = {
         <tr><td>Crossref REST API, Open Library API</td><td>Avotu dati pēc DOI / ISBN</td><td>Publiski API</td></tr></tbody></table></div>
         <p class="help" style="margin-top:8px">Bibliotēkas tiek ielādētas no cdnjs.cloudflare.com tikai tad, kad tās vajadzīgas.</p></section>
       <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('alert')} Atbildības ierobežojums</h2></div>
-        <p class="small">Rīks tiek nodrošināts “tāds, kāds tas ir”. Automātiskā analīze (vārdu skaits, atsauču salīdzināšana, prasību izvilkums, CHEAKER pazīmes) var būt neprecīza vai nepilnīga. Pirms iesniegšanas pārbaudi darbu pēc savas augstskolas oficiālajām vadlīnijām un vadītāja norādēm. Izstrādātājs neatbild par datu zudumu pārlūkā. Regulāri veido kopiju (<a href="#iestatijumi" data-go="iestatijumi">Iestatījumi → Dati</a>).</p></section>
+        <p class="small">Rīks tiek nodrošināts “tāds, kāds tas ir”. Automātiskā analīze (vārdu skaits, atsauču salīdzināšana, prasību izvilkums, CHEAKER pazīmes) var būt neprecīza vai nepilnīga. Pirms iesniegšanas pārbaudi darbu pēc savas augstskolas oficiālajām vadlīnijām un vadītāja norādēm. Izstrādātājs neatbild par datu zudumu pārlūkā. Regulāri veido kopiju (<a href="#iestatijumi" data-go="iestatijumi" data-focus="Dati un kopijas">Iestatījumi → Dati</a>).</p></section>
     </div>`;
   },
 };
@@ -2872,7 +2884,7 @@ PAGES.darbs = {
     <div class="grid dash">
       <section class="card span-8">
         <div class="card-head"><h2>${ico('shield')} Darba pārbaude</h2><span class="muted small">${esc(WORK?.name || '')}</span></div>
-        ${a ? ACAD.html(a, { note: 'Avotu bibliotēkas salīdzinājums ar šo darbu — sadaļā <a href="#parbaude" data-go="parbaude">Avotu pārbaude</a>.' }) : empty('Analīzes dati nav atrasti — ieliec failu vēlreiz.')}
+        ${a ? ACAD.html(a, { note: 'Avotu bibliotēkas salīdzinājums ar šo darbu — sadaļā <a href="#parbaude" data-go="parbaude" data-focus="darba avotu saraksts">Avotu pārbaude</a>.' }) : empty('Analīzes dati nav atrasti — ieliec failu vēlreiz.')}
       </section>
       <div class="span-4 stack" style="gap:16px">
         ${v.cheaker ? `<section class="card"><div class="card-head"><h2>${ico('shield')} CHEAKER</h2><span class="muted small">${fmtDT(v.cheaker.at)}</span></div>
@@ -2942,7 +2954,7 @@ function termsCardHTML() {
 function profileCheckHTML() {
   const p = profileOf(), chk = profileCheck();
   return `<section class="card span-6"><div class="card-head"><h2>${ico('target')} Atbilstība nozares struktūrai</h2>${p ? `<span class="chip acc">${esc(p.name.split(' (')[0].split(',')[0])}</span>` : ''}</div>
-    ${!p ? `<p class="small muted">Izvēlies savu zinātņu nozari, lai salīdzinātu darba uzbūvi ar tipisku struktūru.</p><div class="row" style="margin-top:8px"><button class="btn sm primary" data-go="iestatijumi">Izvēlēties nozari</button><button class="btn sm" data-go="struktura">Struktūras paraugi</button></div>`
+    ${!p ? `<p class="small muted">Izvēlies savu zinātņu nozari, lai salīdzinātu darba uzbūvi ar tipisku struktūru.</p><div class="row" style="margin-top:8px"><button class="btn sm primary" data-go="iestatijumi" data-focus="Darba profils">Izvēlēties nozari</button><button class="btn sm" data-go="struktura">Struktūras paraugi</button></div>`
       : chk ? `<div class="ac-pills">${chk.map(c => `<span class="ac-pill ${c.ok ? 'ok' : 'miss'}">${c.ok ? '✓' : '?'} ${esc(c.want)}</span>`).join('')}</div><p class="help" style="margin-top:8px">Salīdzina nodaļu nosaukumus ar tipisku ${esc(p.name.toLowerCase())} darba uzbūvi. Ja tava augstskola prasa citu struktūru — sek vadlīnijām.</p><button class="btn sm" data-go="struktura" style="margin-top:6px">Skatīt paraugu</button>` : '<p class="muted small">Ieliec darbu.</p>'}
   </section>`;
 }
@@ -3309,7 +3321,7 @@ function toolCard(t) {
       <div class="row nowrap" style="gap:2px">${t.custom ? `<button class="btn sm ghost icon danger" data-act="toolDel" data-id="${t.id}" title="Dzēst">${ico('trash')}</button>` : `<button class="btn sm ghost icon" data-act="toolHide" data-id="${t.id}" title="Paslēpt">${ico('x')}</button>`}</div></div>
     ${t.feats?.length ? `<div class="tool-sec">Iespējas</div><ul class="tool-list">${t.feats.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
     ${t.tips?.length ? `<div class="tool-sec">Kā izmantot darbā</div><ul class="tool-list tips">${t.tips.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
-    <div class="row" style="margin-top:auto;padding-top:10px"><a class="btn sm primary" href="${esc(t.url)}" target="_blank" rel="noopener" data-act="toolOpen" data-id="${t.id}">${ico('ext')} Atvērt</a>${t.id === 'chatgpt' ? `<button class="btn sm" data-act="scrollTo" data-target="lc-in">Saišu tīrītājs</button>` : ''}${t.id === 'termini' ? `<button class="btn sm" data-go="darbs">Terminoloģija manā darbā</button>` : ''}${t.id === 'gemini' ? `<button class="btn sm" data-go="iestatijumi">Pieslēgt AI</button>` : ''}</div>
+    <div class="row" style="margin-top:auto;padding-top:10px"><a class="btn sm primary" href="${esc(t.url)}" target="_blank" rel="noopener" data-act="toolOpen" data-id="${t.id}">${ico('ext')} Atvērt</a>${t.id === 'chatgpt' ? `<button class="btn sm" data-act="scrollTo" data-target="lc-in">Saišu tīrītājs</button>` : ''}${t.id === 'termini' ? `<button class="btn sm" data-go="darbs" data-focus="Mani termini">Terminoloģija manā darbā</button>` : ''}${t.id === 'gemini' ? `<button class="btn sm" data-go="iestatijumi" data-focus="AI palīgs">Pieslēgt AI</button>` : ''}</div>
   </section>`;
 }
 function promptsCard() {
@@ -3527,7 +3539,7 @@ function schoolCardHTML() {
 }
 function schoolShortcutsHTML() {
   const sc = S.school; if (!sc || !(sc.links || []).length) return '';
-  return `<section class="card span-12"><div class="card-head"><h2>${ico('home')} ${esc(sc.name || 'Mana augstskola')}</h2><a href="#iestatijumi" data-go="iestatijumi" class="btn sm ghost">Labot</a></div>
+  return `<section class="card span-12"><div class="card-head"><h2>${ico('home')} ${esc(sc.name || 'Mana augstskola')}</h2><a href="#iestatijumi" data-go="iestatijumi" data-focus="Mana augstskola" class="btn sm ghost">Labot</a></div>
     <div class="row">${sc.links.filter(l => l[1]).map(l => `<a class="btn" href="${esc(l[1])}" target="_blank" rel="noopener">${ico(/mailto:/.test(l[1]) ? 'pen' : 'ext')} ${esc(l[0] || l[1])}</a>`).join('')}</div></section>`;
 }
 document.addEventListener('input', e => { const t = e.target; if (t.dataset.schoollink !== undefined) { const i = +t.dataset.schoollink; S.school.links[i][+t.dataset.k] = t.value; save(); } });
@@ -3641,7 +3653,7 @@ function mdLite(s) {
 function aiCardHTML() {
   if (!WORK) return '';
   const ready = aiReady();
-  return `<section class="card span-12" id="ai-card"><div class="card-head"><h2>${ico('sparkle')} AI palīgs</h2>${ready ? `<span class="chip acc">${esc(AI_PROVIDERS[aiCfg().provider].name)} · ${esc(aiCfg().model)}</span>` : `<button class="btn sm" data-go="iestatijumi">Pieslēgt AI</button>`}</div>
+  return `<section class="card span-12" id="ai-card"><div class="card-head"><h2>${ico('sparkle')} AI palīgs</h2>${ready ? `<span class="chip acc">${esc(AI_PROVIDERS[aiCfg().provider].name)} · ${esc(aiCfg().model)}</span>` : `<button class="btn sm" data-go="iestatijumi" data-focus="AI palīgs">Pieslēgt AI</button>`}</div>
     <p class="help" style="margin-bottom:10px">AI analizē tavu darbu un sniedz <b>atgriezenisko saiti</b>. Ko ar to darīt — izlem pats. Rezultāti saglabājas pie darba. ${ready ? '' : 'Lai izmantotu, pieslēdz savu AI iestatījumos (ieteicams bezmaksas Google Gemini).'}</p>
     <div class="ai-tasks">${AI_TASKS.map(t => `<button class="ai-task" data-act="aiRun" data-id="${t.id}" ${ready ? '' : 'disabled'}>${ico(t.ico)}<span><b>${t.name}</b><small>${t.desc}</small></span></button>`).join('')}</div>
     ${Object.entries({ ...aiSaved(), ...aiResults }).map(([id, r]) => { const t = AI_TASKS.find(x => x.id === id); return `<div class="ai-out"><div class="row nowrap"><b style="flex:1">${ico(t.ico)} ${t.name}</b>${r.text ? `<span class="muted small">${esc(r.model || '')} · ${fmtDT(r.at)}</span><button class="btn sm ghost icon" data-act="copyPlain" data-text="${esc(r.text)}" title="Kopēt">${ico('copy')}</button>` : ''}<button class="btn sm ghost icon" data-act="aiClose" data-id="${id}" title="Aizvērt">${ico('x')}</button></div>
@@ -4463,8 +4475,8 @@ let writeOut = null;
 function writeShopHTML() {
   const ready = aiReady(), sel = S.ui?.writeTask || 'draft';
   const t = WRITE_TASKS.find(x => x[0] === sel) || WRITE_TASKS[0];
-  return `<section class="card span-12" id="write-shop"><div class="card-head"><h2>${ico('pen')} Rakstīšanas darbnīca</h2>${ready ? `<span class="chip acc">${esc(AI_PROVIDERS[aiCfg().provider].name)}</span>` : `<button class="btn sm" data-go="iestatijumi">Pieslēgt AI</button>`}</div>
-    <p class="help" style="margin-bottom:10px">Ielīmē fragmentu, piezīmes vai datus, izvēlies uzdevumu — AI sagatavos tekstu, ko vari kopēt uz Word un pielāgot. ${ready ? '' : 'Vispirms pieslēdz savu AI Iestatījumos (bezmaksas Google Gemini).'} Gatavas uzvednes citiem AI — sadaļā <a href="#riki" data-go="riki">Rīki → Uzvedņu bibliotēka</a>.</p>
+  return `<section class="card span-12" id="write-shop"><div class="card-head"><h2>${ico('pen')} Rakstīšanas darbnīca</h2>${ready ? `<span class="chip acc">${esc(AI_PROVIDERS[aiCfg().provider].name)}</span>` : `<button class="btn sm" data-go="iestatijumi" data-focus="AI palīgs">Pieslēgt AI</button>`}</div>
+    <p class="help" style="margin-bottom:10px">Ielīmē fragmentu, piezīmes vai datus, izvēlies uzdevumu — AI sagatavos tekstu, ko vari kopēt uz Word un pielāgot. ${ready ? '' : 'Vispirms pieslēdz savu AI Iestatījumos (bezmaksas Google Gemini).'} Gatavas uzvednes citiem AI — sadaļā <a href="#riki" data-go="riki" data-focus="#prompt-lib">Rīki → Uzvedņu bibliotēka</a>.</p>
     <div class="wshop-tasks">${WRITE_TASKS.map(([id, n]) => `<button class="btn sm ${id === sel ? 'primary' : ''}" data-act="writeTask" data-id="${id}">${esc(n)}</button>`).join('')}</div>
     ${sel === 'free' ? `<label class="f" style="margin-top:10px">Ko AI jāizdara<input id="ws-free" placeholder="Piem., uzraksti 1.2. apakšnodaļas plānu par līdzsvara attīstību" value="${esc(S.ui?.writeFree || '')}"></label>` : `<p class="small muted" style="margin-top:8px">${esc(t[2])}${t[3] ? ' <b>Izmanto arī ielikto darbu.</b>' : ''}</p>`}
     <textarea id="ws-in" rows="7" placeholder="Ielīmē savu tekstu, piezīmes vai datus…" style="margin-top:8px">${esc(S.ui?.writeIn || '')}</textarea>
@@ -4492,6 +4504,69 @@ Object.assign(ACT_EXTRA, {
     if (current === 'darbs') refresh();
   },
   writeToNotes() { if (!writeOut?.text) return; noteSnapshot(S.scratch, 'pirms AI teksta'); S.scratch = (S.scratch ? S.scratch + '\n\n' : '') + writeOut.text; save(); toast('Pievienots piezīmēm', 'ok'); },
+});
+
+/* =========================================================
+   NAVIGĀCIJA UZ KONKRĒTU VIETU
+   - pogas ar data-focus aizved uz sadaļu UN atver/iezīmē vajadzīgo bloku
+   - darba skatītājs: atver ielikto darbu tieši vajadzīgajā vietā ar iezīmi
+     (kā CHEAKER “norādes darbā”)
+   ========================================================= */
+function findBlock(target) {
+  if (!target) return null;
+  if (/^[#.\[]/.test(target)) { try { return document.querySelector(target); } catch (e) { return null; } }
+  const t = norm(target);
+  const heads = [...document.querySelectorAll('#main h1, #main h2, #main h3, #main summary, #main .title, #main b, #main label')];
+  const h = heads.find(x => norm(x.textContent).includes(t));
+  return h ? (h.closest('details, .card, .item, .prompt, .perm, label') || h) : null;
+}
+function focusBlock(target, tries = 8) {
+  const el = findBlock(target);
+  if (!el) { if (tries > 0) setTimeout(() => focusBlock(target, tries - 1), 120); return; }
+  for (let p = el; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+  if (el.tagName === 'DETAILS') el.open = true;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('focus-flash'); void el.offsetWidth; el.classList.add('focus-flash');
+  setTimeout(() => el.classList.remove('focus-flash'), 2600);
+  const inp = el.matches('label') ? el.querySelector('input,select,textarea') : null; if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 400);
+}
+function goFocus(page, target) { if (current !== page) go(page); else refresh(); setTimeout(() => focusBlock(target), 80); }
+
+/* ---------- Darba skatītājs ---------- */
+function workDoc() {
+  if (!WORK?.units) return null;
+  const pdf = /\.pdf$/i.test(WORK.name || '');
+  const d = { id: '__workview', name: WORK.name || 'Mans darbs', kind: pdf ? 'pdf' : 'docx', isWork: true, pages: WORK.units.map(u => u.text || ''), labels: WORK.units.map(u => u.label || '') };
+  DOCS.set('__workview', d); return d;
+}
+function findUnit(d, loc, quote) {
+  if (loc) { const L = norm(loc); const i = d.labels.findIndex(l => norm(l) === L); if (i >= 0) return i + 1; const m = String(loc).match(/(\d+)/); if (m && d.kind === 'pdf') { const n = +m[1]; const j = d.labels.findIndex(l => (l.match(/(\d+)/) || [])[1] == n); if (j >= 0) return j + 1; } }
+  if (quote) {
+    const q = norm(quote).replace(/[…]/g, '').trim(), parts = [q.slice(0, 60), q.slice(0, 30), q.split(/\s+/).slice(0, 4).join(' ')].filter(x => x.length > 6);
+    for (const p of parts) { const i = d.pages.findIndex(t => norm(t).replace(/\s+/g, ' ').includes(p)); if (i >= 0) return i + 1; }
+  }
+  return 1;
+}
+async function openWorkAt(loc, quote) {
+  if (!WORK?.units) {
+    if (lastVersion() && S.work.synced && S.account) { if (!(await cloudWorkDown())) return; }
+    else return toast('Darba fails nav šajā ierīcē — ieliec to sadaļā “Mans darbs”', 'err');
+  }
+  const d = workDoc(); if (!d) return;
+  const page = findUnit(d, loc, quote);
+  await openDoc('__workview', page, quote || '');
+  track('work_open_at');
+}
+// klikšķis uz analīzes piemēra (vieta + citāts) atver darbu tajā vietā
+document.addEventListener('click', e => {
+  const row = e.target.closest('#main .ac-ex, #main .ac-row');
+  if (!row || e.target.closest('a,button,input,select')) return;
+  if (!row.closest('.acad-out, #acad-box, .card')) return;
+  const tag = row.querySelector('.ac-tag'), it = row.querySelector('i');
+  const loc = tag && !/^\d+×$/.test(tag.textContent.trim()) ? tag.textContent.trim() : '';
+  let quote = (it?.getAttribute('title') || it?.textContent || '').replace(/^—\s*/, '').replace(/^…|…$/g, '').trim();
+  if (!loc && !quote) return;
+  openWorkAt(loc, quote);
 });
 
 /* =========================================================
@@ -4754,7 +4829,8 @@ function searchAll(q) {
   const out = [];
   NAV.flatMap(g => g.items).forEach(([id, label, ic]) => { if (hit(label + ' ' + (PAGE_WORDS[id] || ''))) out.push({ g: 'Sadaļas', ic, t: label, s: 'Atvērt sadaļu', go: id }); });
   PROJ.list.forEach(p => { if (hit(p.title)) out.push({ g: 'Mani darbi', ic: 'swap', t: p.title, s: p.id === PROJ.current ? 'Atvērtais darbs' : 'Atvērt šo darbu', go: 'darbi' }); });
-  FEATURES.forEach(([t, s, go, kw, act]) => { if (hit(t + ' ' + s + ' ' + kw)) out.push({ g: 'Funkcijas', ic: 'settings', t, s, go, act: act || '' }); });
+  const FOCUS = { 'Citēšanas stils': 'Avotu stils', 'Vārdu mērķis un apjoms': 'Termiņš un mērķi', 'Darba nosaukums un profils': 'Darbs un profils', 'Tēma un krāsas': 'Krāsas un izskats', 'Google konts un sinhronizācija': '#perms', 'Datu kopija': 'Dati un kopijas', 'AI pieslēgšana': 'AI palīgs', 'Augstskolas īsceļi': 'Mana augstskola', 'Atļaujas': '#perms', 'Paziņojumi': '.notif-box', 'Skaņas signāls': '[data-act=soundTest]', 'Termini un terminoloģija': 'Mani termini', 'Fokusa taimeris (Pomodoro)': '#timer, .timer', 'Uzvedņu bibliotēka': '#prompt-lib', 'Rakstīšanas darbnīca': '#write-shop', 'CHEAKER pārbaude': 'CHEAKER', 'Avotu imports no darba': 'darba avotu saraksts', 'Saišu tīrītājs': 'saites', 'Formatējuma tīrītājs': 'formatējum', 'Word veidne': 'Word', 'Nozares profils': 'Darba uzbūve' };
+  FEATURES.forEach(([t, s, go, kw, act]) => { if (hit(t + ' ' + s + ' ' + kw)) out.push({ g: 'Funkcijas', ic: 'settings', t, s, go, act: act || '', focus: FOCUS[t] }); });
   S.tasks.forEach(t => { if (hit(t.text)) out.push({ g: 'Uzdevumi', ic: 'check', t: t.text, s: t.done ? 'Paveikts' : 'Aktīvs', go: 'uzdevumi' }); });
   S.work.feedback.forEach(f => { if (hit(f.text)) out.push({ g: 'Vadītāja piezīmes', ic: 'pen', t: f.text, s: fmtDate(f.at), go: 'darbs' }); });
   S.sources.forEach(s => { const blob = [s.authors, s.title, s.container, s.year, s.notes, s.tags].join(' '); if (hit(blob)) out.push({ g: 'Avoti', ic: 'book', t: (parseNames(s.authors)[0] ? fam(parseNames(s.authors)[0]) + ', ' : '') + (s.year || '') + ' — ' + (s.title || ''), s: s.notes && hit(s.notes) ? snip(s.notes) : TYPES[s.type]?.label, go: 'avoti', act: 'srcEdit', id: s.id }); });
@@ -4762,7 +4838,7 @@ function searchAll(q) {
   (S.terms || []).forEach(t => { if (hit(t.term + ' ' + (t.variants || []).join(' '))) out.push({ g: 'Termini', ic: 'book', t: t.term, s: (t.variants || []).length ? 'Nevēlami: ' + t.variants.join(', ') : 'Mans termins', go: 'darbs' }); });
   if (S.scratch && hit(S.scratch)) out.push({ g: 'Piezīmes', ic: 'pen', t: 'Ideju piezīmes', s: snip(S.scratch), act: 'openNotes' });
   let gc = 0; S.guidelines.forEach(g => { const d = DOCS.get(g.id); if (!d) return; d.pages.forEach((pg, i) => { if (gc < 12 && hit(pg)) { gc++; out.push({ g: 'Vadlīnijas', ic: 'file', t: snip(pg), s: `${d.name} · ${unitLabel(d.kind, i + 1)}`, act: 'openDoc', id: d.id, page: i + 1, q }); } }); });
-  if (WORK?.units) { let wc = 0; WORK.units.forEach(u => (u.text || '').split('\n').forEach(line => { if (wc < 12 && line.length > 20 && hit(line)) { wc++; out.push({ g: 'Mans darbs', ic: 'pen', t: snip(line), s: u.label, go: 'darbs' }); } })); }
+  if (WORK?.units) { let wc = 0; WORK.units.forEach(u => (u.text || '').split('\n').forEach(line => { if (wc < 12 && line.length > 20 && hit(line)) { wc++; out.push({ g: 'Mans darbs', ic: 'pen', t: snip(line), s: u.label + ' · atvērt darbā', act: 'openWork', loc: u.label, quote: line.slice(0, 120) }); } })); }
   TOOLS.concat(S.toolsCustom || []).forEach(t => { if (hit(t.name + ' ' + t.desc + ' ' + (t.feats || []).join(' ') + ' ' + t.cat)) out.push({ g: 'Rīki', ic: 'sparkle', t: t.name, s: t.desc, go: 'riki', url: t.url }); });
   PROFILES.forEach(p => { if (hit(p.name + ' ' + p.parts.map(x => x[0]).join(' ') + ' ' + p.methods.join(' '))) out.push({ g: 'Struktūras paraugi', ic: 'target', t: p.name, s: p.parts.map(x => x[0]).join(' · ').slice(0, 110), go: 'struktura', view: p.id }); });
   S.databases.forEach(d => { if (hit(d.name + ' ' + (d.note || '') + ' ' + (d.cat || ''))) out.push({ g: 'Datu bāzes', ic: 'database', t: d.name, s: d.note, go: 'datubazes' }); });
@@ -4798,7 +4874,11 @@ function pickSearch(i) {
   if (r.view) S.structView = r.view;
   if (r.act === 'openDoc') return openDoc(r.id, r.page, r.q);
   if (r.act === 'openNotes' && !r.go) return setTimeout(openNotes, 120);
+  if (r.act === 'openWork') return setTimeout(() => openWorkAt(r.loc, r.quote), 120);
   if (r.go) go(r.go);
+  // atrastā vieta lapā tiek atvērta un iezīmēta
+  const modalActs = ['srcEdit', 'setDeadline', 'cloudQR', 'doiImport', 'projNew', 'pickWork', 'openNotes', 'notifPerm', 'soundTest'];
+  if (r.go && !modalActs.includes(r.act) && r.t) setTimeout(() => focusBlock(r.focus || r.t), 120);
   if (r.act === 'srcEdit') setTimeout(() => ACT.srcEdit({ dataset: { id: r.id } }), 120);
   if (['setDeadline', 'cloudQR', 'doiImport', 'projNew', 'pickWork', 'openNotes'].includes(r.act) && ACT[r.act]) setTimeout(() => ACT[r.act]({ dataset: {} }), 150);
   if (['notifPerm', 'soundTest'].includes(r.act)) setTimeout(() => { const b = document.querySelector(`[data-act=${r.act}]`); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 2200); } }, 200);
@@ -4975,7 +5055,7 @@ Object.assign(CHANGE, CHANGE_EXTRA);
 /* ---------- Notikumu deleģēšana ---------- */
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
-  if (g) { e.preventDefault(); ACT.closeNav(); go(g.dataset.go); return; }
+  if (g) { e.preventDefault(); ACT.closeNav(); if (g.dataset.focus) goFocus(g.dataset.go, g.dataset.focus); else go(g.dataset.go); return; }
   const a = e.target.closest('[data-act]');
   if (a && ACT[a.dataset.act] && !a.disabled) { if (a.tagName === 'A') e.preventDefault(); ACT[a.dataset.act](a, e); }
 });
