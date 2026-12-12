@@ -4692,14 +4692,28 @@ function wordQueries(q) {
   const w = q.split(' ');
   return [...new Set([q.slice(0, 200), w.slice(0, 12).join(' '), w.slice(0, 6).join(' '), w.slice(0, 3).join(' ')])].filter(x => x.length > 3);
 }
+let wordHL = null, wordHLTimer = null;
+async function wordClearHL() {
+  clearTimeout(wordHLTimer); const h = wordHL; wordHL = null; if (!h) return;
+  try { await Word.run(h.rg, async ctx => { h.rg.font.highlightColor = h.prev; h.rg.untrack(); await ctx.sync(); }); } catch (e) { }
+}
 async function wordGoto(loc, quote) {
   if (!wordReady) return false;
+  await wordClearHL();
   const tries = [...wordQueries(quote), ...(loc && !/^lapp|^\d/i.test(loc) ? wordQueries(loc) : [])];
   try {
     const ok = await Word.run(async ctx => {
       for (const q of tries) {
         const r = ctx.document.body.search(q, { matchCase: false, ignorePunct: true, ignoreSpace: true }); r.load('items'); await ctx.sync();
-        if (r.items.length) { r.items[0].select(); await ctx.sync(); return true; }
+        if (r.items.length) {
+          const rg = r.items[0]; rg.load('font/highlightColor'); await ctx.sync();
+          const prev = rg.font.highlightColor;
+          // iekrāso vietu dzeltenu (pēc brīža atjauno iepriekšējo) — atlasīts teksts vien ir slikti redzams
+          if (prev !== '') { rg.font.highlightColor = 'Yellow'; rg.track(); wordHL = { rg, prev: prev || null }; }
+          rg.select(); await ctx.sync();
+          if (wordHL?.rg === rg) wordHLTimer = setTimeout(wordClearHL, 6000);
+          return true;
+        }
       }
       return false;
     });
