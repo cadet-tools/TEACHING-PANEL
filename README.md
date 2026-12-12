@@ -15,12 +15,16 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raks
 | **CHEAKER** | Poga **Pārbaudīt CHEAKER** atver [CHEAKER](https://github.com/cadet-tools/cheaker) un nodod tam darbu: redzi to, ko redzēs pārbaudītājs (metadati, AI pazīmes, stils, jautājumi). Rezultāts atgriežas panelī |
 | **Uzdevumi** | Darāmie darbi ar prioritāti, termiņu un nodaļu |
 | **Fokuss** | Pomodoro taimeris (25/50/90 min), statistika, skaņas signāls un paziņojumi, fona mūzikas saites |
+| **Rīki** | Valodas, tulkošanas (Hugo.lv, Tilde, DeepL, Google Translate), terminoloģijas (termini.gov.lv, AkadTerm, Tēzaurs, IATE), avotu (Zotero, Scholar, NotebookLM u. c.) un AI rīki ar iespējām un padomiem darbam; **saišu tīrītājs** (`utm_source=chatgpt.com`), **formatējuma tīrītājs** (“Notepad” metode), gatavas AI uzvednes; savi rīki |
+| **Terminoloģija** | “Mans darbs” → *Mani termini* (termins + nevēlamie varianti), paralēli lietoti līdzīgi jēdzieni (prasme/iemaņa u. c.), valodas ieteikumi (“sekojošs”, “pielietot”, anglicismi), saīsinājumi bez atšifrējuma |
+| **AI palīgs** | Lietotāja paša AI (Google Gemini — bezmaksas atslēga ar Google kontu, OpenAI, Claude, OpenAI-saderīgs): kritiska recenzija, terminoloģija, mērķis ↔ secinājumi, jautājumi aizstāvēšanai, struktūra. Atslēga glabājas tikai ierīcē |
 | **Avotu bibliotēka** | APA 7 / ISO 690 ģenerators (LV vai EN saīsinājumi), 7 avotu tipi, ielāde pēc DOI (Crossref) un ISBN (Open Library), kopēšana ar slīprakstu uz Word |
 | **Avotu pārbaude** | Kļūdas ierakstos (gads, DOI, ISBN kontrolsumma, URL, trūkstoši lauki, dublikāti), necitēti avoti, atsauces tekstā bez avota, % svešvalodā un jaunu avotu īpatsvars |
 | **Datu bāzes** | Pievieno vai noņem datu bāzes, ātrā meklēšana, meklēšanas žurnāls metodoloģijas aprakstam |
+| **Struktūras paraugi** | Darba uzbūve 9 nozarēs (pedagoģija un sports, sociālās, veselības, ekonomika, IT, tiesības, humanitārās, dabaszinātnes, tūrisms un rekreācija) un 5 darba veidiem: nodaļas, apjoms, ievada elementi, metodes, formulējumu paraugi, **Word veidne ar pareiziem virsrakstu stiliem** |
 | **Vadlīniju izvilkums** | Augšupielādē metodiskos norādījumus (PDF/DOCX/TXT). Panelis sakārto prasības pa tēmām ar norādi uz dokumentu un lappusi, un poga **Pārbaudīt oriģinālā** atver tieši to vietu |
 | **Prasību saraksts** | Pārbaudes saraksts pirms iesniegšanas, ar saitēm uz vadlīniju lappusēm |
-| **Iestatījumi un dati** | Profils, termiņš, mērķi, avotu stils, **pilna krāsu pielāgošana** (11 krāsas katram režīmam ar pilna spektra krāsu logu, 9 gatavas tēmas, kontrasta pārbaude, stūru noapaļojums, tēmas kopēšana), pilna kopija (eksports/imports), automātiska saglabāšana failā datorā |
+| **Iestatījumi un dati** | Google konts un sinhronizācija, **darba profils** (nozare + darba veids → mērķi un stils), **mana augstskola** (īsceļi uz e-studijām, bibliotēku u. c.; var pievienot savu), AI pieslēgšana, profils, termiņš, mērķi, avotu stils, **pilna krāsu pielāgošana** (11 krāsas katram režīmam ar pilna spektra krāsu logu, 9 gatavas tēmas, kontrasta pārbaude, stūru noapaļojums, tēmas kopēšana), pilna kopija (eksports/imports), automātiska saglabāšana failā datorā |
 
 > ⚠️ Vadlīniju izvilkumu un avotu pārbaudi veic automātika, tāpēc tās var kļūdīties. Vienmēr salīdzini ar oriģinālo dokumentu un ar sava vadītāja norādēm.
 

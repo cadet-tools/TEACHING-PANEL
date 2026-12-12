@@ -428,6 +428,36 @@ body.gated{overflow:hidden}
 .pp h2{font-size:17px;margin:22px 0 8px}.pp ul{padding-left:20px}.pp li{margin:4px 0}.pp p{margin:6px 0}
 .pp-sum{background:var(--accent-soft);border-radius:var(--radius-sm);padding:12px 14px}.pp-date{color:var(--muted);margin-top:18px}
 
+/* ---------- Rīki ---------- */
+.tool-cat{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:22px 0 10px}
+.card.tool{display:flex;flex-direction:column}
+.tool-name{font-size:16px}
+.tool-sec{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:650;margin:12px 0 4px}
+.tool-list{padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.tool-list.tips li::marker{content:"→ ";color:var(--accent)}
+.fc-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;margin-top:8px}
+.lc-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.lc-row>div{flex:1}
+.prompt{border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface-2)}
+/* ---------- Struktūras paraugi ---------- */
+.struct-list{display:flex;flex-direction:column;gap:6px}
+.struct-row{display:flex;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
+.struct-row.front{background:var(--surface-2);justify-content:space-between;flex-wrap:wrap}
+.struct-main{flex:1;min-width:0}.struct-main p{margin-top:2px}
+.struct-pct{width:140px;flex:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);text-align:right}
+.phrase{text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-sm);padding:7px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.phrase:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:640px){.struct-row{flex-direction:column;align-items:stretch}.struct-pct{width:auto;text-align:left}}
+/* ---------- AI ---------- */
+.ai-tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ai-task{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.ai-task:hover:not([disabled]){border-color:var(--accent);background:var(--accent-soft)}
+.ai-task[disabled]{opacity:.55;cursor:not-allowed}
+.ai-task>svg{color:var(--accent);margin-top:2px}.ai-task b{display:block;font-size:14px}.ai-task small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+.ai-out{margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;background:var(--surface-2)}
+.ai-text{margin-top:10px;font-size:14.5px;line-height:1.6}.ai-text .ai-h{font-size:15.5px;margin:12px 0 4px}.ai-text h4{font-size:14px;margin:10px 0 2px}
+.ai-ul{padding-left:20px;margin:4px 0}.ai-ul li{margin:2px 0}
+
 </style>
 </head>
 <body>
@@ -518,7 +548,7 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
    ========================================================= */
 (function (global) {
   'use strict';
-  const VERSION = '1.3';
+  const VERSION = '1.6';
   const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nrm = s => String(s || '').toLowerCase().replace(/ı/g, 'i').replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const wc = t => { t = String(t || '').trim(); return t ? (t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) || []).length : 0; };
@@ -541,8 +571,10 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
     if (t.length > 90 || t.length < 4 || /[.,;:]$/.test(t) || TOC_LINE.test(t)) return false;
     if (REF_HEAD.test(t) || APP_HEAD.test(t) || TOC_HEAD.test(t) || FRONT_HEAD.test(t) || INTRO_HEAD.test(t) || CONCL_HEAD.test(t)) return true;
     const letters = t.replace(/[^\p{L}]/gu, '');
+    if (!/\p{L}{4,}/u.test(t)) return false;
     if (letters.length >= 5 && letters === letters.toUpperCase() && wc(t) <= 12) return true;
-    return /^\d+(\.\d+){0,2}\.?\s+\p{Lu}/u.test(t) && wc(t) <= 14 && !/\d{4}/.test(t);
+    if (/^\d+\.\s+\p{Lu}\p{Ll}+t\b/u.test(t) || /,/.test(t)) return false; // “1. Analizēt …” — uzdevumu saraksts, nevis virsraksts
+    return /^\d+(\.\d+){0,2}\.?\s+\p{Lu}/u.test(t) && wc(t) <= (/^\d+\.\d/.test(t) ? 14 : 10) && !/\d{4}/.test(t);
   }
   function kindOf(title) {
     const t = String(title || '').trim();
@@ -579,6 +611,8 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
       if (l.head) {
         if (TOC_LINE.test(l.t)) return;
         const k = kindOf(l.t);
+        // PDF: garš virsraksts sadalīts vairākās rindās — apvieno
+        if (cur.kind === 'main' && !cur.lines.length && cur.title !== 'Sākums' && k === 'main' && !/^\d/.test(l.t) && cur.title === cur.title.toUpperCase() && l.t === l.t.toUpperCase() && !INTRO_HEAD.test(cur.title) && !CONCL_HEAD.test(cur.title) && cur.title.length < 120) { cur.title = (cur.title + ' ' + l.t).replace(/\s+/g, ' '); return; }
         // avotu sarakstā lielo burtu ieraksti (ISO: “JANSONE, R.”) nav virsraksti
         if (cur.kind === 'refs' && k === 'main') { cur.lines.push({ ...l, head: false }); return; }
         inToc = k === 'toc';
@@ -702,7 +736,7 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
   function typography(lines, isWord) {
     const rules = [
       ['Dubultas atstarpes', /\S {2,}\S/g, isWord],
-      ['Atstarpe pirms pieturzīmes', / +[,;:!?](?!\d)| +\.(?![\d.])/g, true],
+      ['Atstarpe pirms pieturzīmes', / +[,;:!?](?!\d)| +\.(?![\d.])/g, isWord],
       ['Defise skaitļu diapazonā (jālieto domuzīme “–”)', /\b\d{1,4}-\d{1,4}\b(?!-)/g, true],
       ['Taisnās pēdiņas "…" (latviski lieto „…”)', /"[^"\n]{1,80}"/g, true],
       ['Atkārtots vārds', /\b(\p{L}{3,})\s+\1\b/giu, true],
@@ -715,8 +749,57 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
     }).filter(x => x.n);
   }
 
+  /* ---------- 7. Terminoloģija un valoda ---------- */
+  // Jēdzienu grupas, kuras akadēmiskos darbos bieži jauc vai lieto nekonsekventi (nozīmes var atšķirties!)
+  const CONFUSABLE = [
+    ['prasme', 'iemaņa'], ['metode', 'metodika', 'metodoloģija'], ['respondents', 'aptaujātais', 'dalībnieks'],
+    ['izglītojamais', 'skolēns', 'audzēknis'], ['sporta stunda', 'sporta un veselības stunda', 'fiziskās audzināšanas stunda'],
+    ['vingrinājums', 'vingrojums'], ['kompetence', 'prasme'], ['efektivitāte', 'efektīvums', 'lietderība'],
+    ['aptauja', 'anketēšana'], ['rekreācija', 'atpūta', 'brīvais laiks'], ['motivācija', 'motīvs'],
+    ['spējas', 'īpašības'], ['slodze', 'piepūle'], ['pētījums', 'izpēte'], ['uzņēmums', 'organizācija', 'kompānija'],
+  ];
+  // Valodas ieteikumi (LZA Terminoloģijas komisija, valodas konsultācijas) — nevēlami vārdi akadēmiskā tekstā
+  const AVOID = [
+    [/\bsekojoš(s|ais|ā|ie|ās|o|ajā|ajiem|ām|u|i)\b/giu, '“sekojošs” nozīmē “šāds, turpmāk minētais”', 'šāds, turpmāk minētais, tālāk aprakstītais'],
+    [/\bpielieto(t|ts|ta|ti|jot|šana|šanu|šanas|ja|ju|jam)\b/giu, '“pielietot”', 'lietot, izmantot'],
+    [/\bdot(ais|ajā|ajam|ā|o|ie|ajos)\s+(pētījum|darb|gadījum|nodaļ)/giu, '“dotais pētījums/darbs”', 'šis pētījums, šis darbs'],
+    [/\bpie tam\b/giu, '“pie tam”', 'turklāt'],
+    [/\bkā likums\b/giu, '“kā likums”', 'parasti'],
+    [/\bimplementē/giu, '“implementēt” (anglicisms)', 'ieviest, īstenot'],
+    [/\bfokusē(ties|jas|jies|ts)\b/giu, '“fokusēties” (anglicisms)', 'koncentrēties, pievērsties'],
+    [/\bfīdbek|feedback/giu, '“fīdbeks/feedback”', 'atgriezeniskā saite'],
+    [/\bonline\b/giu, '“online”', 'tiešsaistē'],
+    [/\be-?mail/giu, '“e-mail”', 'e-pasts'],
+    [/\btiek pieņemts, ka\b/giu, '“tiek pieņemts” (pasīvs bez autora)', 'norādi, kurš to pieņem, un atsauci'],
+    [/\b(ļoti|diezgan|baigi|super)\s+(svarīg|liel|daudz|labs)/giu, 'sarunvalodas pastiprinājums', 'precīzs skaitlis vai neitrāls vārds'],
+    [/\bpateicoties\b[^.]{0,60}\b(slim|trauma|kritum|problēm|neveiksm)/giu, '“pateicoties” negatīvā nozīmē', 'dēļ, tāpēc ka'],
+    [/\bun\/vai\b/giu, '“un/vai”', 'vai arī; un'],
+    [/\bvairāk vai mazāk\b/giu, '“vairāk vai mazāk”', 'daļēji, aptuveni'],
+  ];
+  function language(text, glossary) {
+    const lines = text.split('\n'), low = text.toLowerCase();
+    const stem = w => w.split(/\s+/).map((x, i, arr) => i === arr.length - 1 && x.length > 5 ? x.replace(/(šana|šanas|ums|ais|is|ie|as|es|a|e|i|s|u)$/u, '') : x).join('\\s+');
+    const cnt = (w) => { const re = new RegExp(`(^|[^\\p{L}])${stem(w.toLowerCase())}\\p{L}{0,6}(?=[^\\p{L}]|$)`, 'giu'); return (low.match(re) || []).length; };
+    const LB = '(?:(?<![\\p{L}])(?=[\\p{L}])|(?<=[\\p{L}])(?![\\p{L}]))', fixB = re => new RegExp(re.source.replace(/\\b/g, LB), re.flags.includes('u') ? re.flags : re.flags + 'u');
+    const where = (re, max = 3) => { const ex = []; for (let i = 0; i < lines.length && ex.length < max; i++) { const m = lines[i].match(re); if (m) { const k = lines[i].toLowerCase().search(re); ex.push({ t: ctxOf(lines[i], Math.max(0, k), 30) }); } } return ex; };
+    const confusable = CONFUSABLE.map(g => g.map(w => [w, cnt(w)])).filter(g => g.filter(([, n]) => n >= 2).length >= 2).map(g => ({ words: g.filter(([, n]) => n > 0) }));
+    const avoid = AVOID.map(([re0, label, tip]) => { const re = fixB(re0); const n = (text.match(re) || []).length; return n ? { label, tip, n, ex: where(new RegExp(re.source, 'iu')) } : null; }).filter(Boolean);
+    // Saīsinājumi bez atšifrējuma: “PVO” bez “(PVO)” vai “PVO –” pirmajā lietojumā
+    const abbr = {}; for (const m of text.matchAll(/(?<![\p{L}\d])(\p{Lu}{2,6})(?![\p{L}\d])/gu)) { const a = m[1]; if (/^(ES|ASV|PDF|URL|DOI|ISBN|ISSN|LR|MK|IT|VI|II|III|IV|XX|XIX|XXI|APA|ISO|SIA|AS|EUR|USD|PVN|API|CSV|AI|MI|GPT|OECD|PVO|WHO|UNESCO|NATO|ANO|EK|ESF|ERAF|VID|CSP|IKT|DNS|HTML|PNG|JPG|ID|NB|SD|SMS|TV)$/.test(a)) continue; (abbr[a] = abbr[a] || []).push(m.index); }
+    const undefinedAbbr = Object.entries(abbr).filter(([a, pos]) => pos.length >= 2).filter(([a]) => !new RegExp(`\\(\\s*${a}\\s*\\)|${a}\\s*[–—-]\\s*\\p{L}|turpmāk\\s*[–—-]?\\s*${a}|\\(turpmāk[^)]*${a}`, 'u').test(text)).map(([a, pos]) => ({ a, n: pos.length, ex: [{ t: ctxOf(text, pos[0], a.length) }] })).sort((x, y) => y.n - x.n).slice(0, 12);
+    // Lietotāja glosārijs: termins + nevēlamie varianti
+    const gloss = (glossary || []).filter(g => g.term).map(g => {
+      const n = cnt(nrmLv(g.term)), vars = (g.variants || []).map(v => [v, cnt(nrmLv(v))]).filter(([, k]) => k > 0);
+      const first = low.search(new RegExp(nrmLv(g.term).replace(/\s+/g, '\\s+'), 'iu'));
+      const defined = first >= 0 && /\b(ir|tiek definēt|tiek saprast|nozīmē|saprot)\b|[–—]\s|\(\p{Lu}[\p{L}\-]+,?\s.{0,20}\d{4}/iu.test(text.slice(first, first + 260));
+      return { term: g.term, n, variants: vars, defined: first < 0 ? null : defined };
+    });
+    return { confusable, avoid, undefinedAbbr, gloss };
+  }
+  const nrmLv = s => String(s || '').toLowerCase().trim();
+
   /* ---------- Galvenā funkcija ---------- */
-  function analyze(units) {
+  function analyze(units, opts = {}) {
     const { lines, isWord } = toLines(units || []);
     const secs = sectionsOf(lines);
     const words = secs.reduce((a, s) => a + s.lines.reduce((b, l) => b + wc(l.t), 0), 0);
@@ -758,13 +841,16 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
     if (iIntro < 0) structure.forEach(s => { if (s.sub) s.na = true; });
     const cap = captions(lines.filter(l => !refsSecs.some(s => s.lines.includes(l))));
     const typo = typography(mainLines, isWord);
+    const lang = language(mainLines.map(l => l.t).join('\n'), opts.glossary);
     const ri = refIssues(refs);
     const sections = secs.filter(s => s.kind !== 'toc').map(s => ({ title: s.title, kind: mainSecs.includes(s) ? 'main' : (s.kind === 'main' ? 'other' : s.kind), words: s.lines.reduce((a, l) => a + wc(l.t), 0), loc: s.loc }));
+    // Nodaļas: apakšnodaļas (1.1., 2.3.1.) pieskaita to nodaļai
+    const chapters = []; sections.filter(s => s.kind === 'main').forEach(s => { const sub = /^\d+\.\d/.test(s.title), top = chapters[chapters.length - 1]; if (sub && top) { top.words += s.words; top.subs++; } else chapters.push({ title: s.title, words: s.words, subs: 0, loc: s.loc }); });
     const res = {
       version: VERSION, isWord, words, mainWords, pagesEst: Math.round(mainWords / 300 * 10) / 10,
-      sections, cites: ct.list.length, numericCites: ct.numeric, refsCount: refs.length,
+      sections, chapters, cites: ct.list.length, numericCites: ct.numeric, refsCount: refs.length,
       authorYear, orphan: Object.values(og).sort((a, b) => b.n - a.n), uncited: uncited.map(r => ({ t: r.t, loc: r.loc })),
-      refIssues: ri, structure, captions: cap, typo,
+      refIssues: ri, structure, captions: cap, typo, lang,
       mainText: mainLines.map(l => l.t).join('\n'),
     };
     res.counts = {
@@ -798,11 +884,20 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
   let cssDone = false;
   function ensureCss() { if (cssDone || typeof document === 'undefined') return; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); cssDone = true; }
   const LV = { err: ['Kļūda', 'ac-err'], warn: ['Pārbaudi', 'ac-warn'], info: ['Ieteikums', 'ac-info'] };
+  function langHtml(L) {
+    if (!L) return '';
+    const g = (L.gloss || []), parts = [];
+    if (g.length) parts.push(`<div class="ac-it"><b>Mani termini</b><div class="ac-rows">${g.map(x => `<div class="ac-row" style="grid-template-columns:auto auto minmax(0,1fr)"><b>${e(x.term)}</b><span class="ac-n">${x.n}×</span><span class="ac-ex" style="margin:0">${x.n === 0 ? '<span class="ac-tag ac-warn">nav atrasts tekstā</span>' : x.defined === false ? '<span class="ac-tag ac-warn">definīcija pie pirmā lietojuma nav atrasta</span>' : '<span class="ac-tag ac-ok">definēts</span>'}${x.variants.length ? ` <span class="ac-tag ac-err">varianti: ${x.variants.map(([v, k]) => e(v) + ' ' + k + '×').join(', ')}</span>` : ''}</span></div>`).join('')}</div></div>`);
+    if (L.confusable.length) parts.push(`<div class="ac-it"><span class="ac-tag ac-warn">Pārbaudi</span> <b>Līdzīgi jēdzieni lietoti paralēli</b> — izvērtē, vai tie apzīmē dažādus jēdzienus (tad katru definē) vai vienu (tad lieto vienu terminu):<div class="ac-pills" style="margin-top:6px">${L.confusable.map(c => `<span class="ac-pill opt">${c.words.map(([w, n]) => `${e(w)} <b>${n}</b>`).join(' · ')}</span>`).join('')}</div></div>`);
+    if (L.avoid.length) parts.push(`<div class="ac-it"><b>Valodas ieteikumi</b><div class="ac-rows">${L.avoid.map(x => `<div class="ac-row" style="grid-template-columns:auto minmax(0,1fr)"><span class="ac-tag">${x.n}×</span><span>${e(x.label)} → <b>${e(x.tip)}</b>${x.ex[0] ? ` <i title="${e(x.ex[0].t)}">— ${e(x.ex[0].t)}</i>` : ''}</span></div>`).join('')}</div></div>`);
+    if (L.undefinedAbbr.length) parts.push(`<div class="ac-it"><span class="ac-tag ac-info">Ieteikums</span> <b>Saīsinājumi bez atšifrējuma</b> (pirmo reizi raksti pilnu nosaukumu un saīsinājumu iekavās vai pievieno saīsinājumu sarakstu):<div class="ac-pills" style="margin-top:6px">${L.undefinedAbbr.map(x => `<span class="ac-pill opt" title="${e(x.ex[0].t)}">${e(x.a)} <b>${x.n}</b></span>`).join('')}</div></div>`);
+    return parts.length ? `<h4>Terminoloģija un valoda</h4><div class="ac-list">${parts.join('')}</div><p class="ac-note" style="margin-top:6px">Terminus pārbaudi termini.gov.lv vai AkadTerm. Automātiskā meklēšana neizprot kontekstu — tā rāda, kur vērts paskatīties.</p>` : '';
+  }
   const pill = s => `<span class="ac-pill ${s.ok ? 'ok' : s.opt ? 'opt' : 'miss'}" title="${s.ok ? 'Atrasts' : s.opt ? 'Nav atrasts — vajadzīgs, ja prasa vadlīnijas' : 'Nav atrasts — pārbaudi'}">${s.ok ? '✓' : s.opt ? '–' : '?'} ${e(s.label)}</span>`;
   const exHtml = ex => (ex || []).map(x => `<div class="ac-ex">${x.loc ? `<span class="ac-tag">${e(x.loc)}</span>` : ''}<i>${e(String(x.t).slice(0, 220))}</i></div>`).join('');
   function html(a, opt = {}) {
     ensureCss(); if (!a) return '';
-    const main = a.sections.filter(s => s.kind === 'main' && s.words > 0), mx = Math.max(1, ...main.map(s => s.words));
+    const main = (a.chapters || a.sections.filter(s => s.kind === 'main')).filter(s => s.words > 0), mx = Math.max(1, ...main.map(s => s.words));
     const okS = a.structure.filter(s => !s.na);
     return `<div class="ac">
       <div class="ac-grid">
@@ -822,8 +917,9 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
         <div class="ac-it"><span class="ac-tag ${a.uncited.length ? 'ac-warn' : 'ac-ok'}">${a.uncited.length}</span> <b>avoti sarakstā, uz kuriem tekstā nav atrasta atsauce</b>${exHtml(a.uncited.slice(0, 12))}${a.uncited.length > 12 ? `<div class="ac-ex">… un vēl ${a.uncited.length - 12}</div>` : ''}</div>
       </div>`}
       ${a.refIssues.length ? `<h4>Avotu saraksta kvalitāte</h4><div class="ac-list">${a.refIssues.map(x => `<div class="ac-it"><span class="ac-tag ${LV[x.lvl][1]}">${LV[x.lvl][0]}</span> ${e(x.msg)}${exHtml(x.ex)}</div>`).join('')}</div>` : ''}
-      ${main.length > 1 ? `<h4>Apjoms pa nodaļām</h4><table><tr><th>Nodaļa</th><th style="width:90px">Vārdi</th><th style="width:70px">≈ lpp.</th><th style="width:30%"></th></tr>${main.map(s => `<tr><td>${e(s.title)}</td><td>${nf(s.words)}</td><td>${(s.words / 300).toFixed(1).replace('.', ',')}</td><td><div class="ac-bar"><i style="width:${Math.round(s.words / mx * 100)}%"></i></div></td></tr>`).join('')}</table>` : ''}
+      ${main.length > 1 ? `<h4>Apjoms pa nodaļām</h4><table><tr><th>Nodaļa</th><th style="width:90px">Vārdi</th><th style="width:70px">≈ lpp.</th><th style="width:30%"></th></tr>${main.map(s => `<tr><td>${e(s.title)}${s.subs ? ` <span class="ac-n">(${s.subs} apakšnod.)</span>` : ''}</td><td>${nf(s.words)}</td><td>${(s.words / 300).toFixed(1).replace('.', ',')}</td><td><div class="ac-bar"><i style="width:${Math.round(s.words / mx * 100)}%"></i></div></td></tr>`).join('')}</table>` : ''}
       ${a.captions.issues.length ? `<h4>Tabulas un attēli</h4><div class="ac-list">${a.captions.issues.map(x => `<div class="ac-it"><span class="ac-tag ${LV[x.lvl][1]}">${LV[x.lvl][0]}</span> ${e(x.msg)}${exHtml(x.ex)}</div>`).join('')}</div>` : ''}
+      ${langHtml(a.lang)}
       ${a.typo.length ? `<h4>Noformējuma sīkumi</h4><div class="ac-list">${a.typo.map(x => `<div class="ac-it"><span class="ac-tag">${x.n}×</span> ${e(x.label)}${exHtml(x.ex)}</div>`).join('')}</div>` : ''}
       <p class="ac-note">Automātiska pārbaude meklē tipiskas problēmas un var kļūdīties — atsauces neparastā formā, PDF pārnesumi un tabulu teksts var dot kļūdainus rezultātus. Lappušu skaits ir aptuvens; precīzo skaties Word. ${opt.note || ''}</p>
     </div>`;
@@ -992,6 +1088,7 @@ const defaultState = () => ({
     cheakerUrl: 'https://cadet-tools.github.io/cheaker/',
     showQuotes: true, sound: true, customQuotes: '',
     colors: { light: {}, dark: {} }, radius: 14, colorCSS: '',
+    profile: '', workTypeId: 'bakalaura', ai: { provider: '', model: '', models: [] },
   },
   chapters: [], activeChapter: null, scratch: '', phrases: [],
   work: { versions: [], status: {}, feedback: [] },
@@ -1004,6 +1101,7 @@ const defaultState = () => ({
   radios: [{ id: uid(), name: 'Lofi Girl — lofi hip hop radio', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' }],
   hintsSeen: {}, lastBackup: null, fsName: '', ui: { sideHidden: false },
   account: null, meta: { updatedAt: 0, lastRemote: 0, tomb: {} },
+  terms: [], school: null, toolsCustom: [], toolsHidden: [], cleanOpts: null,
 });
 
 /* ---------- Stāvoklis ---------- */
@@ -1117,9 +1215,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 
 /* ---------- Navigācija ---------- */
 const NAV = [
-  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer']] },
+  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer'], ['riki', 'Rīki', 'sparkle']] },
   { group: 'Avoti', items: [['avoti', 'Avotu bibliotēka', 'book'], ['parbaude', 'Avotu pārbaude', 'shield'], ['datubazes', 'Datu bāzes', 'database']] },
-  { group: 'Vadlīnijas', items: [['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
+  { group: 'Vadlīnijas', items: [['struktura', 'Struktūras paraugi', 'target'], ['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
   { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help'], ['par', 'Par rīku', 'info'], ['privatums', 'Privātuma politika', 'shield']] },
 ];
 const PAGE_TITLES = Object.fromEntries(NAV.flatMap(g => g.items.map(i => [i[0], i[1]])));
@@ -1206,7 +1304,8 @@ const checkAch = debounce(() => {
 function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : h < 18 ? 'Labdien' : 'Labvakar'; }
 const PAGES = {};
 const ACT_EXTRA = {};
-const APP_VERSION = '6.0';
+const CHANGE_EXTRA = {};
+const APP_VERSION = '6.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1259,6 +1358,7 @@ PAGES.parskats = {
         <div class="card-head"><h2>${ico('target')} Vārdu pieaugums — 14 dienas</h2><span class="muted small">Kopā: ${nf(days.reduce((a, b) => a + b.w, 0))}</span></div>
         <div class="bars">${days.map((x, i) => `<div class="b ${i === 13 ? 'today' : ''}" title="${x.d.toLocaleDateString('lv-LV')}: ${x.w} vārdi"><i style="height:${Math.round(x.w / maxW * 100)}%"></i><span>${x.d.getDate()}</span></div>`).join('')}</div>
       </section>
+      ${schoolShortcutsHTML()}
       <section class="card span-12">
         <div class="card-head"><h2>${ico('award')} Sasniegumi</h2><span class="muted small">${Object.keys(S.ach).length} / ${ACH.length}</span></div>
         <div class="badges">${ACH.map(([id, name]) => `<span class="badge-ach ${S.ach[id] ? 'on' : ''}" title="${S.ach[id] ? 'Iegūts ' + fmtDate(S.ach[id]) : 'Vēl nav iegūts'}">${ico('award', 'style="width:15px;height:15px"')} ${name}</span>`).join('')}</div>
@@ -2072,6 +2172,9 @@ PAGES.iestatijumi = {
       <li>Lai pārnestu uz citu datoru: “Lejupielādēt pilnu kopiju” → otrā datorā “Ielādēt kopiju no faila”.</li></ul>`)}
     <div class="grid cols-2">
       ${accountCardHTML()}
+      ${profileCardHTML()}
+      ${schoolCardHTML()}
+      ${aiSettingsHTML()}
       <section class="card"><div class="card-head"><h2>${ico('pen')} Darbs un profils</h2></div><div class="form-grid">
         <label class="f">Tavs vārds<input data-bind="profile.name" value="${esc(p.name)}" placeholder="Vārds Uzvārds"></label>
         <label class="f">Darba veids<select data-bind="profile.workType">${['Bakalaura darbs', 'Maģistra darbs', 'Diplomdarbs', 'Kursa darbs', 'Promocijas darbs', 'Cits darbs'].map(x => `<option ${p.workType === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -2179,6 +2282,8 @@ PAGES.palidziba = {
         <tr><td><b>Avotu bibliotēka</b></td><td>APA 7 / ISO 690 ģenerators, DOI/ISBN ielāde, piezīmes</td></tr>
         <tr><td><b>Avotu pārbaude</b></td><td>Kļūdas ierakstos, necitēti avoti, atsauces bez avota, statistika</td></tr>
         <tr><td><b>Datu bāzes</b></td><td>Savs datu bāzu saraksts, ātrā meklēšana, meklēšanas žurnāls</td></tr>
+        <tr><td><b>Rīki</b></td><td>Valodas, tulkošanas, terminoloģijas, avotu un AI rīki ar padomiem; saišu un formatējuma tīrītājs; gatavas AI uzvednes</td></tr>
+        <tr><td><b>Struktūras paraugi</b></td><td>Darba uzbūve 9 nozarēs, apjoms, metodes, formulējumu paraugi, Word veidne ar pareiziem stiliem</td></tr>
         <tr><td><b>Vadlīnijas</b></td><td>Prasību izvilkums no PDF/DOCX ar lappušu norādēm</td></tr></tbody></table></div></section>
       <section class="card"><div class="card-head"><h2>${ico('settings')} Īsinājumtaustiņi</h2></div><div class="stack small">
         <div><kbd>Esc</kbd> — aizvērt logu / izvēlni</div>
@@ -2415,7 +2520,7 @@ let WORK = null; // pēdējā analīze: {name, units, acad, mainText}
 const STATUSES = [['todo', 'Nav sākts', 0], ['draft', 'Melnraksts', 40], ['review', 'Pie vadītāja', 65], ['fix', 'Jālabo', 75], ['done', 'Gatavs', 100]];
 const ST = Object.fromEntries(STATUSES.map(s => [s[0], s]));
 const workTexts = () => WORK ? [{ title: 'Darbs', text: WORK.mainText || '' }] : [];
-const mainSections = () => (WORK?.acad?.sections || []).filter(s => s.kind === 'main' && s.words >= 25);
+const mainSections = () => (WORK?.acad?.chapters || (WORK?.acad?.sections || []).filter(s => s.kind === 'main')).filter(s => s.words >= 25);
 const workChapters = () => mainSections().map(s => s.title);
 async function loadWork() { try { WORK = (await idb.get('docs', '__work')) || null; } catch (e) { WORK = null; } }
 
@@ -2424,7 +2529,7 @@ async function addWorkFile(file) {
   try {
     const { units, headings, approx, kind } = await extractUnits(file);
     if (approx) toast('Vecais .doc formāts nolasīts aptuveni — precīzākai pārbaudei saglabā darbu kā .docx', 'err');
-    const acad = ACAD.analyze(units);
+    const acad = ACAD.analyze(units, { glossary: S.terms });
     if (acad.words < 30) toast('Failā gandrīz nav teksta (skenēts PDF?). Analīze būs nepilnīga.', 'err');
     const mainText = acad.mainText; delete acad.mainText;
     WORK = { id: '__work', name: file.name, units, acad, mainText, headings, addedAt: Date.now() };
@@ -2506,6 +2611,9 @@ PAGES.darbs = {
           <hr class="sep"><div class="row small"><span>Gatavība</span><span class="spacer"></span><b>${readiness()}%</b></div><div class="progress" style="margin-top:6px"><i style="width:${readiness()}%"></i></div>` : '<p class="muted small">Nodaļas parādīsies pēc faila ielikšanas.</p>'}
         </section>
       </div>
+      ${termsCardHTML()}
+      ${profileCheckHTML()}
+      ${aiCardHTML()}
       <section class="card span-6">
         <div class="card-head"><h2>${ico('pen')} Vadītāja piezīmes</h2><span class="muted small">${S.work.feedback.filter(f => !f.done).length} neizpildītas</span></div>
         <div class="row nowrap"><textarea id="fb-text" rows="2" placeholder="Piem., 2. nodaļā pievienot definīcijas ar atsaucēm" style="flex:1"></textarea><button class="btn primary" data-act="fbAdd" style="align-self:stretch">${ico('plus')}</button></div>
@@ -2546,6 +2654,31 @@ function cloudWorkRow() {
   if (WORK) return `<div class="cloud-row">${ico('upload')}<div><b>Vēlies redzēt šo darbu arī telefonā vai citā datorā?</b><div class="small muted">Fails tiks saglabāts tavā Google Drive slēptā mapē. Progress un vēsture sinhronizējas arī bez tā.</div></div><button class="btn sm" data-act="cloudWorkUp">☁ Sinhronizēt failu</button></div>`;
   return '';
 }
+
+function termsCardHTML() {
+  const L = WORK?.acad?.lang, gl = L?.gloss || [];
+  return `<section class="card span-6"><div class="card-head"><h2>${ico('book')} Mani termini</h2><a class="btn sm ghost" href="https://termini.gov.lv/" target="_blank" rel="noopener">termini.gov.lv ${ico('ext', 'style="width:14px;height:14px"')}</a></div>
+    <p class="help" style="margin-bottom:8px">Ieraksti darba galvenos terminus un variantus, kurus <b>nevajadzētu</b> lietot paralēli (piem., <i>kustību prasme</i> → nevēlami: <i>kustību iemaņa</i>). Pārbaude parādīs, kur lietoti varianti un vai termins definēts.</p>
+    <div class="row nowrap"><input id="term-t" placeholder="Termins, piem., kustību prasme" style="flex:2"><input id="term-v" placeholder="Nevēlamie varianti, ar komatu" style="flex:2"><button class="btn primary" data-act="termAdd">${ico('plus')}</button></div>
+    <div class="list" style="margin-top:10px">${(S.terms || []).map(t => { const g = gl.find(x => x.term === t.term); return `<div class="item"><div class="body"><div class="title">${esc(t.term)}${g ? ` <span class="chip">${g.n}×</span>` : ''}${g && g.defined === false ? ' <span class="chip warn">nav definīcijas pie 1. lietojuma</span>' : ''}${g && g.n === 0 ? ' <span class="chip warn">nav atrasts</span>' : ''}</div>${t.variants?.length ? `<div class="meta">Nevēlami: ${t.variants.map(v => { const k = g?.variants.find(x => x[0] === v); return `<span class="chip ${k ? 'err' : ''}">${esc(v)}${k ? ' ' + k[1] + '×' : ''}</span>`; }).join('')}</div>` : ''}</div><div class="acts"><button class="btn sm ghost icon danger" data-act="termDel" data-id="${t.id}" title="Dzēst">${ico('trash')}</button></div></div>`; }).join('') || '<p class="muted small">Vēl nav terminu.</p>'}</div>
+    ${WORK && !WORK.acad?.lang ? '<p class="help">Ieliec darbu vēlreiz, lai redzētu terminoloģijas analīzi.</p>' : ''}
+  </section>`;
+}
+function profileCheckHTML() {
+  const p = profileOf(), chk = profileCheck();
+  return `<section class="card span-6"><div class="card-head"><h2>${ico('target')} Atbilstība nozares struktūrai</h2>${p ? `<span class="chip acc">${esc(p.name.split(' (')[0].split(',')[0])}</span>` : ''}</div>
+    ${!p ? `<p class="small muted">Izvēlies savu zinātņu nozari, lai salīdzinātu darba uzbūvi ar tipisku struktūru.</p><div class="row" style="margin-top:8px"><button class="btn sm primary" data-go="iestatijumi">Izvēlēties nozari</button><button class="btn sm" data-go="struktura">Struktūras paraugi</button></div>`
+      : chk ? `<div class="ac-pills">${chk.map(c => `<span class="ac-pill ${c.ok ? 'ok' : 'miss'}">${c.ok ? '✓' : '?'} ${esc(c.want)}</span>`).join('')}</div><p class="help" style="margin-top:8px">Salīdzina nodaļu nosaukumus ar tipisku ${esc(p.name.toLowerCase())} darba uzbūvi. Ja tava augstskola prasa citu struktūru — sek vadlīnijām.</p><button class="btn sm" data-go="struktura" style="margin-top:6px">Skatīt paraugu</button>` : '<p class="muted small">Ieliec darbu.</p>'}
+  </section>`;
+}
+async function reanalyze() {
+  if (!WORK?.units) return;
+  const a = ACAD.analyze(WORK.units, { glossary: S.terms }); WORK.mainText = a.mainText; delete a.mainText; WORK.acad = a; await idb.put('docs', WORK);
+}
+Object.assign(ACT_EXTRA, {
+  async termAdd() { const t = $('#term-t').value.trim(); if (!t) return $('#term-t').focus(); S.terms = [...(S.terms || []), { id: uid(), term: t, variants: $('#term-v').value.split(',').map(x => x.trim()).filter(Boolean) }]; save(); await reanalyze(); refresh(); $('#term-t')?.focus(); },
+  async termDel(el) { S.terms = S.terms.filter(t => t.id !== el.dataset.id); save(); await reanalyze(); refresh(); },
+});
 
 /* =========================================================
    KRĀSAS: pilna tēmas pielāgošana (gaišajam un tumšajam režīmam)
@@ -2684,6 +2817,562 @@ Object.assign(ACT_EXTRA, {
 });
 
 /* =========================================================
+   LAPA: Rīki — ārējo rīku katalogs + iebūvētie tīrītāji
+   ========================================================= */
+const TOOL_CATS = ['Valoda un stils', 'Tulkošana un vieglā valoda', 'Terminoloģija un vārdnīcas', 'Avoti un literatūra', 'AI palīgi', 'Rakstīšana un noformēšana'];
+const TOOLS = [
+  /* --- Valoda un stils --- */
+  { id: 'grammarly', cat: 'Valoda un stils', name: 'Grammarly', url: 'https://app.grammarly.com/', free: 'Bezmaksas ar limitiem',
+    desc: 'Angļu valodas gramatikas, pieturzīmju un stila pārbaude reāllaikā.',
+    feats: ['Pareizrakstība, gramatika, pieturzīmes', 'Skaidrība, vārdu atkārtojumi, pārāk gari teikumi', 'Mērķa iestatījumi: akadēmisks stils, formāls tonis', 'Premium: teikumu pārrakstīšana, plaģiāta pārbaude'],
+    tips: ['Lieto <b>Summary/Abstract</b> un angļu valodas citātiem — <b>latviešu valodu Grammarly nepārbauda</b>', 'Dokumenta iestatījumos izvēlies “Academic” un vienu angļu variantu (UK vai US)', 'Nepieņem visus ieteikumus automātiski — terminiem un citātiem jāpaliek nemainītiem'] },
+  { id: 'neuralwriter', cat: 'Valoda un stils', name: 'NeuralWriter', url: 'https://neuralwriter.com/lv/', free: 'Bezmaksas ar limitiem',
+    desc: 'Teksta pārfrāzēšana, gramatikas pārbaude un kopsavilkumi daudzās valodās, arī latviski.',
+    feats: ['Pārfrāzēšana vairākos režīmos (formāls, vienkāršs u. c.)', 'Gramatikas un pareizrakstības pārbaude', 'Kopsavilkumu veidošana garam tekstam', 'Tulkošana'],
+    tips: ['Izmanto, lai <b>uzlabotu sava teksta skaidrību</b> — pēc tam vienmēr pārlasi un labo', 'Pārbaudi, vai nav mainījusies nozīme un vai termini palikuši precīzi', 'Pārfrāzēta cita autora doma <b>joprojām prasa atsauci</b> uz avotu', 'Nepārfrāzē tiešos citātus un definīcijas no normatīvajiem aktiem'] },
+  { id: 'valoda', cat: 'Valoda un stils', name: 'Latviešu valodas aģentūra', url: 'https://valoda.lv/', free: 'Bezmaksas',
+    desc: 'Valodas konsultācijas, ieteikumi par pareizrakstību un valodas lietojumu.',
+    feats: ['Atbildes uz biežākajiem valodas jautājumiem', 'Iespēja uzdot savu valodas jautājumu', 'Mācību un metodiskie materiāli'],
+    tips: ['Noder, ja nav skaidrs, kā pareizi rakstīt terminu, saīsinājumu vai skaitli'] },
+  /* --- Tulkošana --- */
+  { id: 'hugo', cat: 'Tulkošana un vieglā valoda', name: 'Hugo.lv', url: 'https://hugo.gov.lv/#/', free: 'Bezmaksas',
+    desc: 'Valsts valodas tehnoloģiju platforma: mašīntulkošana, teksta vienkāršošana un runas tehnoloģijas latviešu valodai.',
+    feats: ['Teksta un dokumentu tulkošana (saglabā formatējumu)', '<b>Teksta pārveide vieglākā valodā</b> — sarežģītu akadēmisku tekstu var padarīt saprotamāku', 'Runas atpazīšana (diktēšana) un teksta nolasīšana balsī'],
+    tips: ['Ja svešvalodas raksts vai akadēmiski termini traucē saprast — pārtulko vai vienkāršo, lai saprastu būtību', 'Darbā raksti pats ar saviem vārdiem un precīziem terminiem; vienkāršotais teksts ir tikai izpratnei'] },
+  { id: 'tilde', cat: 'Tulkošana un vieglā valoda', name: 'Tilde tulkotājs', url: 'https://translate.tilde.com/', free: 'Bezmaksas pamata versija',
+    desc: 'Latviešu valodai pielāgota mašīntulkošana ar labu terminoloģijas un gramatikas kvalitāti.',
+    feats: ['Teksta, dokumentu un tīmekļa lapu tulkošana', 'Labi tiek galā ar latviešu locījumiem', 'Biznesa versijā — savi terminu glosāriji'],
+    tips: ['Salīdzini ar DeepL vai Google, ja tulkojums šķiet neprecīzs', 'Speciālos terminus pārbaudi termini.gov.lv vai AkadTerm'] },
+  { id: 'deepl', cat: 'Tulkošana un vieglā valoda', name: 'DeepL', url: 'https://www.deepl.com/translator', free: 'Bezmaksas ar limitiem',
+    desc: 'Ļoti dabiski tulkojumi Eiropas valodām, arī latviešu ↔ angļu.',
+    feats: ['Teksta un dokumentu (.docx, .pdf) tulkošana', 'Alternatīvi vārdi un formulējumi, uzspiežot uz vārda', 'Glosārijs terminu vienveidībai', 'DeepL Write — angļu teksta stila uzlabošana'],
+    tips: ['Lieto <b>anotācijas tulkojumam angliski</b>, pēc tam pārbaudi Grammarly', 'Pārbaudi, vai termini iztulkoti vienādi visā tekstā'] },
+  { id: 'gtranslate', cat: 'Tulkošana un vieglā valoda', name: 'Google Translate', url: 'https://translate.google.com/', free: 'Bezmaksas',
+    desc: 'Vairāk nekā 100 valodu tulkošana, dokumenti, attēli un balss.',
+    feats: ['Dokumentu tulkošana (.docx, .pdf, .pptx)', 'Tīmekļa lapu tulkošana Chrome pārlūkā', 'Teksta tulkošana no attēla vai grāmatas ar telefona kameru (Google Lens)', 'Vārdnīcas piemēri un izruna'],
+    tips: ['Ātrai svešvalodas avota izpratnei; darbā citē oriģinālu, nevis tulkojumu', 'Retām valodām (piem., krievu, vācu avotiem) salīdzini ar citu tulkotāju'] },
+  /* --- Terminoloģija --- */
+  { id: 'termini', cat: 'Terminoloģija un vārdnīcas', name: 'termini.gov.lv', url: 'https://termini.gov.lv/', free: 'Bezmaksas',
+    desc: 'Latvijas Nacionālais terminoloģijas portāls — apstiprinātie termini ar definīcijām un atbilsmēm citās valodās.',
+    feats: ['LZA Terminoloģijas komisijas apstiprinātie termini', 'Termina definīcija, nozare, sinonīmi', 'Atbilsmes angļu, vācu, krievu u. c. valodās'],
+    tips: ['<b>Pirms lieto terminu darbā, pārbaudi to šeit</b> — tieši par terminoloģiju recenzenti bieži izsaka aizrādījumus', 'Izvēlies vienu terminu un lieto to konsekventi visā darbā (panelī: Mans darbs → Terminoloģija)'] },
+  { id: 'akadterm', cat: 'Terminoloģija un vārdnīcas', name: 'AkadTerm', url: 'https://www.akadterm.lv/', free: 'Bezmaksas',
+    desc: 'Akadēmiskās terminoloģijas datubāze ar terminiem dažādās zinātņu nozarēs.',
+    feats: ['Termini pa zinātņu nozarēm', 'Avots un apstiprināšanas informācija'],
+    tips: ['Noder nozaru terminiem, kuru nav vispārējās vārdnīcās'] },
+  { id: 'tezaurs', cat: 'Terminoloģija un vārdnīcas', name: 'Tēzaurs', url: 'https://tezaurs.lv/', free: 'Bezmaksas',
+    desc: 'Lielākā latviešu valodas skaidrojošā vārdnīca.',
+    feats: ['Vārdu nozīmes un lietojuma piemēri', 'Locīšana un formas', 'Sinonīmi'],
+    tips: ['Ja vārda nozīme nav droša vai meklē sinonīmu, lai neatkārtotos', 'Vārdnīcu kā avotu darbā citē tikai tad, ja to pieļauj vadlīnijas'] },
+  { id: 'iate', cat: 'Terminoloģija un vārdnīcas', name: 'IATE', url: 'https://iate.europa.eu/', free: 'Bezmaksas',
+    desc: 'Eiropas Savienības daudzvalodu terminu datubāze ar latviešu atbilsmēm.',
+    feats: ['Termini visās ES valodās', 'Uzticamības vērtējums un konteksts'],
+    tips: ['Noder, tulkojot angļu valodas terminus no starptautiskiem rakstiem'] },
+  /* --- Avoti --- */
+  { id: 'zotero', cat: 'Avoti un literatūra', name: 'Zotero', url: 'https://www.zotero.org/', free: 'Bezmaksas',
+    desc: 'Avotu pārvaldnieks: saglabā, kārto un citē avotus automātiski.',
+    feats: ['Pārlūka paplašinājums saglabā rakstu ar vienu klikšķi', 'Word un Google Docs spraudnis ievieto atsauces un izveido avotu sarakstu', 'Tūkstošiem stilu, arī APA 7 un ISO 690', 'Sinhronizācija starp datoriem, PDF anotācijas'],
+    tips: ['Ja izmanto Zotero, avotu sarakstu Word veido tas, bet šeit pārbaudi darbu (Mans darbs)', 'Pārbaudi automātiski ielādētos datus — īpaši autoru vārdus un latviešu burtus'] },
+  { id: 'scholar', cat: 'Avoti un literatūra', name: 'Google Scholar', url: 'https://scholar.google.com/', free: 'Bezmaksas',
+    desc: 'Zinātnisko rakstu meklētājs.',
+    feats: ['Poga “Citēt” dod gatavu APA atsauci', '“Citējis” — jaunāki darbi par to pašu tēmu', 'Iestatījumos “Bibliotēkas saites” — piekļuve caur augstskolu'],
+    tips: ['Kārto pēc gada, lai atrastu jaunākos pētījumus', 'Meklē arī angliski'] },
+  { id: 'notebooklm', cat: 'Avoti un literatūra', name: 'NotebookLM', url: 'https://notebooklm.google.com/', free: 'Bezmaksas ar Google kontu',
+    desc: 'Google rīks, kurā ieliec savus avotus (PDF, saites) un uzdod jautājumus — atbildes balstās tikai uz taviem avotiem.',
+    feats: ['Atbildes ar atsaucēm uz konkrētu vietu tavā avotā', 'Avotu kopsavilkumi un salīdzinājumi', 'Audio pārskats par avotiem'],
+    tips: ['Lielisks literatūras apskata sagatavošanai: ātri atrodi, kur avotā kas teikts', 'Citē oriģinālo avotu un lappusi, nevis NotebookLM'] },
+  { id: 'unpaywall', cat: 'Avoti un literatūra', name: 'Unpaywall', url: 'https://unpaywall.org/', free: 'Bezmaksas',
+    desc: 'Pārlūka paplašinājums, kas atrod likumīgu bezmaksas raksta PDF versiju.',
+    feats: ['Zaļa ikona — ir bezmaksas pilnteksts', 'Darbojas uz žurnālu un datubāzu lapām'],
+    tips: ['Pirms pērc rakstu, pārbaudi Unpaywall un augstskolas bibliotēku'] },
+  { id: 'researchrabbit', cat: 'Avoti un literatūra', name: 'ResearchRabbit', url: 'https://www.researchrabbit.ai/', free: 'Bezmaksas',
+    desc: 'Saistīto pētījumu karte: no viena raksta atrod līdzīgus, citējošos un autorus.',
+    feats: ['Vizuāla rakstu saistību karte', 'Kolekcijas un jaunu rakstu brīdinājumi'],
+    tips: ['Sāc ar 2–3 labākajiem rakstiem par savu tēmu'] },
+  { id: 'consensus', cat: 'Avoti un literatūra', name: 'Consensus', url: 'https://consensus.app/', free: 'Bezmaksas ar limitiem',
+    desc: 'AI meklētājs, kas atbild uz jautājumu, balstoties uz recenzētiem zinātniskiem rakstiem.',
+    feats: ['Atbilde ar saitēm uz rakstiem', 'Rāda, cik pētījumu atbalsta apgalvojumu'],
+    tips: ['Katru rakstu atver un pārbaudi pats, pirms citē'] },
+  /* --- AI --- */
+  { id: 'claude', cat: 'AI palīgi', name: 'Claude', url: 'https://claude.ai/', free: 'Bezmaksas ar limitiem',
+    desc: 'AI asistents garu tekstu analīzei, kritiskai atgriezeniskajai saitei un paraugu veidošanai.',
+    feats: ['Analizē garus dokumentus (visu darbu vienā reizē)', 'Kritiska recenzija pēc taviem kritērijiem', 'Struktūras, loģikas un argumentācijas pārbaude', 'Parauga vai plāna ģenerēšana kā piemērs'],
+    tips: ['Lūdz: <b>“Esi kritisks recenzents”</b> — iegūsi konkrētus trūkumus, nevis uzslavas (sk. gatavās uzvednes zemāk)', 'Paraugu izmanto kā piemēru struktūrai — darbu raksti pats', 'Neaugšupielādē pētījuma dalībnieku personas datus'] },
+  { id: 'chatgpt', cat: 'AI palīgi', name: 'ChatGPT', url: 'https://chatgpt.com/', free: 'Bezmaksas ar limitiem',
+    desc: 'AI asistents ar meklēšanu tīmeklī — noder avotu atrašanai par tēmu.',
+    feats: ['Meklē avotus tīmeklī un dod saites', 'Skaidro jēdzienus un teorijas', 'Palīdz izveidot meklēšanas atslēgvārdus'],
+    tips: ['<b>Katru saiti un avotu pārbaudi</b> — AI mēdz izdomāt neeksistējošus rakstus un DOI', 'No saitēm <b>izdzēs <code>utm_source=chatgpt.com</code></b> — to dara “Saišu tīrītājs” šajā lapā', 'Pārbaudi, vai lapa joprojām ielādējas pēc parametra noņemšanas'] },
+  { id: 'gemini', cat: 'AI palīgi', name: 'Gemini', url: 'https://gemini.google.com/', free: 'Bezmaksas ar Google kontu',
+    desc: 'Google AI asistents, saistīts ar tavu Google kontu, Docs un Drive.',
+    feats: ['Darbs ar Google Docs un Drive failiem', 'Garu dokumentu analīze', 'Iespēja iegūt API atslēgu un pieslēgt panelim (Iestatījumi → AI)'],
+    tips: ['Ar to pašu Google kontu vari izveidot bezmaksas atslēgu Google AI Studio un pieslēgt Terminālim'] },
+  /* --- Rakstīšana --- */
+  { id: 'word', cat: 'Rakstīšana un noformēšana', name: 'Microsoft Word', url: 'https://www.office.com/', free: 'Bieži bezmaksas caur augstskolu',
+    desc: 'Galvenais rīks darba rakstīšanai un noformēšanai.',
+    feats: ['Stili “Virsraksts 1–3” — automātisks saturs un pareiza nodaļu atpazīšana Terminālī', 'Atsauces → Paraksti tabulām un attēliem ar automātisku numerāciju', 'Ielīmēt kā tekstu: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (noņem svešu formatējumu)', 'Pārskatīšana → Izsekot izmaiņas, darbam ar vadītāju'],
+    tips: ['Nodaļu virsrakstiem lieto stilus, nevis tikai treknrakstu', 'Saturu atjauno pirms iesniegšanas (labais klikšķis → Atjaunināt lauku)'] },
+  { id: 'gdocs', cat: 'Rakstīšana un noformēšana', name: 'Google Docs', url: 'https://docs.google.com/', free: 'Bezmaksas',
+    desc: 'Rakstīšana tiešsaistē, kopīga rediģēšana ar vadītāju.',
+    feats: ['Komentāri un ieteikumu režīms', 'Versiju vēsture', 'Lejupielāde kā .docx vai PDF Terminālim'],
+    tips: ['Ieliekot darbu Terminālī: Fails → Lejupielādēt → Microsoft Word (.docx)'] },
+  { id: 'overleaf', cat: 'Rakstīšana un noformēšana', name: 'Overleaf (LaTeX)', url: 'https://www.overleaf.com/', free: 'Bezmaksas',
+    desc: 'LaTeX redaktors tiešsaistē — standarts inženierzinātnēs, IT, matemātikā un fizikā.',
+    feats: ['Formulas, automātiska numerācija un atsauces', 'Augstskolu veidnes', 'Kopīga rediģēšana'],
+    tips: ['Terminālī ieliec gatavo PDF'] },
+];
+const AI_PROMPTS = [
+  ['Kritisks recenzents', 'Tu esi kritisks recenzents [bakalaura/maģistra] darbiem [nozarē]. Novērtē pievienoto darbu (vai nodaļu) pēc kritērijiem: mērķa un uzdevumu atbilstība secinājumiem, metodoloģijas pamatotība, literatūras apskata kvalitāte un aktualitāte, terminoloģijas precizitāte un konsekvence, argumentācijas loģika, noformējums. Katram kritērijam norādi konkrētas vietas (nodaļa, rindkopa), kas jāuzlabo, un kāpēc. Neuzslavē — koncentrējies uz trūkumiem. Beigās uzraksti 5 jautājumus, ko recenzents varētu uzdot aizstāvēšanā.'],
+  ['Terminoloģijas pārbaude', 'Izanalizē pievienoto tekstu un atrodi: 1) terminus, kas lietoti nekonsekventi (viens jēdziens — dažādi vārdi), 2) terminus bez definīcijas pirmajā lietojumā, 3) sarunvalodas vārdus vai anglicismus, ko akadēmiskā tekstā aizstāt ar latviešu terminu. Katram gadījumam norādi vietu un ieteikumu. Ieteikumus pārbaudīšu termini.gov.lv.'],
+  ['Struktūras paraugs', 'Izveido [bakalaura/maģistra] darba struktūras paraugu tēmai “[tēma]” [nozarē]: nodaļu un apakšnodaļu nosaukumi, katras daļas mērķis un aptuvenais apjoms lappusēs, kā arī pētījuma mērķa, uzdevumu un hipotēzes piemērs. Tas būs tikai paraugs, ko pielāgošu pats.'],
+  ['Mērķis ↔ secinājumi', 'Salīdzini darba mērķi, uzdevumus un hipotēzi ar secinājumiem. Vai katram uzdevumam ir secinājums? Vai secinājumi izriet no rezultātiem? Vai hipotēze ir pārbaudīta? Norādi neatbilstības.'],
+];
+
+/* --- Saišu tīrītājs --- */
+const TRACK_PARAMS = /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|_hsenc|_hsmi|igshid|ref_src|yclid|oly_[a-z_]+|vero_[a-z_]+|spm)$/i;
+function cleanUrl(u) {
+  try {
+    const url = new URL(u); let changed = false;
+    [...url.searchParams.keys()].forEach(k => { if (TRACK_PARAMS.test(k)) { url.searchParams.delete(k); changed = true; } });
+    if (url.hash && /utm_|chatgpt/i.test(url.hash)) { url.hash = ''; changed = true; }
+    let out = url.toString(); if (!url.search) out = out.replace('?#', '#').replace(/\?$/, '');
+    return { out, changed };
+  } catch (e) { return { out: u, changed: false }; }
+}
+function cleanLinksIn(text) {
+  const found = [];
+  const res = text.replace(/https?:\/\/[^\s<>"'”“)\]]+/g, m => {
+    const tail = (m.match(/[.,;:]+$/) || [''])[0], core = tail ? m.slice(0, -tail.length) : m;
+    const r = cleanUrl(core); if (r.changed) found.push([core, r.out]); return r.out + tail;
+  });
+  return { text: res, found };
+}
+/* --- Formatējuma tīrītājs (“Notepad” metode) --- */
+function cleanFormatting(t, o) {
+  if (o.invisible) t = t.replace(/[​-‍⁠﻿­]/g, '').replace(/[   ]/g, ' ');
+  if (o.markdown) t = t.replace(/^\s{0,3}#{1,6}\s+/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|[.,;:!?]|$)/g, '$1$2').replace(/`([^`]+)`/g, '$1').replace(/^\s*>\s?/gm, '').replace(/^\s*[-*_]{3,}\s*$/gm, '').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)');
+  if (o.bullets) t = t.replace(/^\s*(?:[-*•▪◦●]|\d+[.)])\s+/gm, '');
+  if (o.dashes) t = t.replace(/\s*—\s*/g, ' – ').replace(/ - /g, ' – ');
+  if (o.quotes) t = t.replace(/"([^"\n]+)"/g, '„$1”').replace(/“([^”\n]+)”/g, '„$1”');
+  if (o.lines) t = t.replace(/([^\n])\n(?!\n)(?=[^\n])/g, '$1 ');
+  if (o.spaces) t = t.replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').replace(/ +([,.;:!?])/g, '$1');
+  return t.trim();
+}
+
+PAGES.riki = {
+  render() {
+    const hidden = new Set(S.toolsHidden || []), all = TOOLS.concat((S.toolsCustom || []).map(t => ({ ...t, custom: true })));
+    const q = norm(S.toolQuery || ''), cat = S.toolCat || '';
+    const list = all.filter(t => !hidden.has(t.id) && (!cat || t.cat === cat) && (!q || norm(t.name + ' ' + t.desc + ' ' + (t.feats || []).join(' ')).includes(q)));
+    const fo = S.cleanOpts || { invisible: true, markdown: true, bullets: false, dashes: true, quotes: false, lines: false, spaces: true };
+    return `
+    <div class="page-head"><div><h1>Rīki</h1><p>Noderīgi palīgrīki darba izstrādei un divi iebūvēti tīrītāji</p></div>
+      <div class="head-actions"><button class="btn primary" data-act="toolNew">${ico('plus')} Pievienot savu rīku</button></div></div>
+    ${hint('riki', 'Kā izmantot rīkus godīgi un gudri', `<ul><li>Rīki palīdz <b>saprast, pārbaudīt un uzlabot</b> tavu tekstu. Darbu raksti pats — daudzās augstskolās AI ģenerēta teksta iesniegšana kā sava ir akadēmiskā godīguma pārkāpums. <b>Iepazīsties ar savas augstskolas AI noteikumiem.</b></li>
+      <li>Visu, ko dod AI vai tulkotājs, <b>pārbaudi</b>: faktus, avotus, terminus un nozīmi.</li>
+      <li>Neaugšupielādē ārējos rīkos pētījuma dalībnieku personas datus.</li>
+      <li>Rīku sarakstu vari papildināt ar saviem vai paslēpt nevajadzīgos.</li></ul>`)}
+    <div class="grid cols-2" style="margin-bottom:18px">
+      <section class="card">
+        <div class="card-head"><h2>${ico('link')} Saišu tīrītājs</h2><span class="muted small">noņem utm_source=chatgpt.com u. c.</span></div>
+        <textarea id="lc-in" rows="5" placeholder="Ielīmē saites vai tekstu ar saitēm, piem.: https://example.com/raksts?utm_source=chatgpt.com"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn primary sm" data-act="linkClean">${ico('refresh')} Notīrīt</button><button class="btn sm" data-act="linkCleanSources" title="Notīrīt saites visos Avotu bibliotēkas ierakstos">Notīrīt avotu bibliotēkā</button><span class="spacer"></span><span class="help">Noņem izsekošanas parametrus un atlikušo “?” vai “&”.</span></div>
+        <div id="lc-out"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>${ico('file')} Formatējuma tīrītājs</h2><span class="muted small">“Notepad” metode</span></div>
+        <textarea id="fc-in" rows="5" placeholder="Ielīmē tekstu (piem., no AI vai tīmekļa lapas), lai noņemtu slēpto formatējumu, ** zvaigznītes, # virsrakstus u. c."></textarea>
+        <div class="fc-opts">${[['invisible', 'Neredzamās rakstzīmes'], ['markdown', 'Markdown (**, #, `)'], ['spaces', 'Liekās atstarpes'], ['dashes', 'Domuzīmes “—” → “–”'], ['quotes', 'Pēdiņas → „…”'], ['bullets', 'Saraksta zīmes'], ['lines', 'Apvienot pārnestas rindas']].map(([k, l]) => `<label class="row nowrap small"><input type="checkbox" data-cleanopt="${k}" ${fo[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+        <div class="row" style="margin-top:8px"><button class="btn primary sm" data-act="fmtClean">${ico('refresh')} Notīrīt un kopēt</button><span class="help">Nokopē tīru tekstu — ielīmē Word ar <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.</span></div>
+        <div id="fc-out"></div>
+      </section>
+    </div>
+    <div class="card" style="margin-bottom:14px"><div class="row">
+      <input id="tool-q" placeholder="Meklēt rīku…" value="${esc(S.toolQuery || '')}" style="flex:1;min-width:200px">
+      <div class="seg">${[['', 'Visi'], ...TOOL_CATS.map(c => [c, c.split(' ')[0]])].map(([k, l]) => `<button class="${cat === k ? 'on' : ''}" data-act="toolCat" data-k="${esc(k)}" title="${esc(k || 'Visi')}">${esc(l)}</button>`).join('')}</div>
+      ${hidden.size ? `<button class="btn sm ghost" data-act="toolUnhide">Rādīt paslēptos (${hidden.size})</button>` : ''}</div></div>
+    ${TOOL_CATS.concat([...new Set(list.map(t => t.cat))].filter(c => !TOOL_CATS.includes(c))).filter(c => list.some(t => t.cat === c)).map(c => `<h3 class="tool-cat">${esc(c)}</h3>
+      <div class="grid cols-2">${list.filter(t => t.cat === c).map(toolCard).join('')}</div>
+      ${c === 'AI palīgi' ? promptsCard() : ''}`).join('') || empty('Nekas netika atrasts.')}`;
+  },
+  mount() {
+    const q = $('#tool-q'); if (q) q.addEventListener('input', debounce(() => { S.toolQuery = q.value; save(); refresh(); const n = $('#tool-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300));
+    $$('[data-cleanopt]').forEach(c => c.addEventListener('change', () => { S.cleanOpts = Object.fromEntries($$('[data-cleanopt]').map(x => [x.dataset.cleanopt, x.checked])); save(); }));
+  },
+};
+function toolCard(t) {
+  return `<section class="card tool">
+    <div class="row nowrap" style="align-items:flex-start"><div style="flex:1;min-width:0"><b class="tool-name">${esc(t.name)}</b>${t.free ? `<span class="chip" style="margin-left:6px">${esc(t.free)}</span>` : ''}<p class="small muted" style="margin-top:4px">${esc(t.desc || '')}</p></div>
+      <div class="row nowrap" style="gap:2px">${t.custom ? `<button class="btn sm ghost icon danger" data-act="toolDel" data-id="${t.id}" title="Dzēst">${ico('trash')}</button>` : `<button class="btn sm ghost icon" data-act="toolHide" data-id="${t.id}" title="Paslēpt">${ico('x')}</button>`}</div></div>
+    ${t.feats?.length ? `<div class="tool-sec">Iespējas</div><ul class="tool-list">${t.feats.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
+    ${t.tips?.length ? `<div class="tool-sec">Kā izmantot darbā</div><ul class="tool-list tips">${t.tips.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
+    <div class="row" style="margin-top:auto;padding-top:10px"><a class="btn sm primary" href="${esc(t.url)}" target="_blank" rel="noopener" data-act="toolOpen" data-id="${t.id}">${ico('ext')} Atvērt</a>${t.id === 'chatgpt' ? `<button class="btn sm" data-act="scrollTo" data-target="lc-in">Saišu tīrītājs</button>` : ''}${t.id === 'termini' ? `<button class="btn sm" data-go="darbs">Terminoloģija manā darbā</button>` : ''}${t.id === 'gemini' ? `<button class="btn sm" data-go="iestatijumi">Pieslēgt AI</button>` : ''}</div>
+  </section>`;
+}
+function promptsCard() {
+  return `<section class="card" style="margin-top:16px"><div class="card-head"><h2>${ico('copy')} Gatavas uzvednes (prompts) AI palīgiem</h2><span class="muted small">aizstāj [iekavās] un kopē</span></div>
+    <div class="grid cols-2">${AI_PROMPTS.map(([n, p]) => `<div class="prompt"><div class="row nowrap"><b style="flex:1">${esc(n)}</b><button class="btn sm" data-act="copyPlain" data-text="${esc(p)}">${ico('copy')} Kopēt</button></div><p class="small muted">${esc(p)}</p></div>`).join('')}</div></section>`;
+}
+Object.assign(ACT_EXTRA, {
+  linkClean() {
+    const r = cleanLinksIn($('#lc-in').value); $('#lc-in').value = r.text;
+    $('#lc-out').innerHTML = r.found.length ? `<div class="stack" style="gap:6px;margin-top:10px"><span class="chip ok" style="align-self:flex-start">Notīrītas ${r.found.length} saites</span>${r.found.map(([a, b]) => `<div class="lc-row"><div class="small" style="min-width:0;overflow-wrap:anywhere"><s class="muted">${esc(a)}</s><br><b>${esc(b)}</b></div><a class="btn sm" href="${esc(b)}" target="_blank" rel="noopener">Pārbaudīt</a></div>`).join('')}<button class="btn sm" data-act="copyPlain" data-text="${esc(r.text)}" style="align-self:flex-start">${ico('copy')} Kopēt rezultātu</button><p class="help">Atver katru saiti un pārliecinies, ka lapa ielādējas pareizi un ir īstais avots.</p></div>` : '<p class="help" style="margin-top:8px">Izsekošanas parametri netika atrasti.</p>';
+    track('tool_linkclean', { n: r.found.length });
+  },
+  linkCleanSources() {
+    let n = 0; S.sources.forEach(s => { if (s.url) { const r = cleanUrl(s.url.trim()); if (r.changed) { s.url = r.out; n++; } } });
+    if (n) save(); toast(n ? `Notīrītas ${n} saites avotu bibliotēkā` : 'Avotu bibliotēkā izsekošanas parametru nav');
+  },
+  fmtClean() {
+    const o = Object.fromEntries($$('[data-cleanopt]').map(x => [x.dataset.cleanopt, x.checked])), src = $('#fc-in').value;
+    if (!src.trim()) return $('#fc-in').focus();
+    const out = cleanFormatting(src, o); $('#fc-in').value = out;
+    navigator.clipboard?.writeText(out).then(() => toast('Tīrs teksts nokopēts'), () => toast('Notīrīts — nokopē manuāli'));
+    $('#fc-out').innerHTML = `<p class="help" style="margin-top:8px">Rakstzīmes: ${nf(src.length)} → ${nf(out.length)}. Tas noņem tikai formatējumu — teksta saturu un stilu pārskati pats.</p>`;
+    track('tool_fmtclean');
+  },
+  toolCat(el) { S.toolCat = el.dataset.k; save(); refresh(); },
+  toolHide(el) { S.toolsHidden = [...new Set([...(S.toolsHidden || []), el.dataset.id])]; save(); refresh(); },
+  toolUnhide() { S.toolsHidden = []; save(); refresh(); },
+  toolDel(el) { S.toolsCustom = (S.toolsCustom || []).filter(t => t.id !== el.dataset.id); save(); refresh(); },
+  toolOpen(el) { track('tool_open', { tool: el.dataset.id }); },
+  scrollTo(el) { const t = document.getElementById(el.dataset.target); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus(); } },
+  toolNew() {
+    openModal({ narrow: true, title: 'Pievienot savu rīku', body: `<div class="form-grid" style="grid-template-columns:1fr">
+      <label class="f">Nosaukums<input id="tn-name" placeholder="Piem., Augstskolas e-studijas"></label>
+      <label class="f">Saite<input id="tn-url" placeholder="https://"></label>
+      <label class="f">Kategorija<select id="tn-cat">${TOOL_CATS.map(c => `<option>${c}</option>`).join('')}<option>Mani rīki</option></select></label>
+      <label class="f">Apraksts<textarea id="tn-desc" rows="2" placeholder="Kam noder"></textarea></label>
+      <label class="f">Padomi (katrs savā rindā)<textarea id="tn-tips" rows="3"></textarea></label></div>`,
+      foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="toolSave">${ico('save')} Saglabāt</button>` });
+  },
+  toolSave() {
+    const name = $('#tn-name').value.trim(), url = $('#tn-url').value.trim();
+    if (!name || !/^https?:\/\//.test(url)) return toast('Vajag nosaukumu un saiti (https://…)', 'err');
+    S.toolsCustom = [...(S.toolsCustom || []), { id: uid(), name, url, cat: $('#tn-cat').value, desc: $('#tn-desc').value.trim(), tips: $('#tn-tips').value.split('\n').map(x => x.trim()).filter(Boolean).map(esc) }];
+    save(); closeModal(); refresh(); toast('Rīks pievienots');
+  },
+});
+
+/* =========================================================
+   PROFILI: darba veidi, zinātņu nozares, struktūras paraugi,
+   mana augstskola (īsceļi)
+   ========================================================= */
+const WORK_TYPES = {
+  kursa: { name: 'Kursa darbs', pages: '15–25', words: 6000, sources: 15, note: 'Mazāks pētījums vai literatūras analīze; bieži bez empīriskās daļas.' },
+  bakalaura: { name: 'Bakalaura darbs', pages: '35–60', words: 14000, sources: 40, note: 'Patstāvīgs pētījums ar teorētisko un empīrisko daļu.' },
+  diplom: { name: 'Diplomdarbs (profesionālais)', pages: '40–60', words: 13000, sources: 30, note: 'Profesionālās kvalifikācijas darbs: praktisks risinājums vai produkts ar pamatojumu.' },
+  magistra: { name: 'Maģistra darbs', pages: '60–90', words: 22000, sources: 60, note: 'Padziļināts pētījums ar oriģinālu ieguldījumu, plašāku metodoloģiju un diskusiju.' },
+  promocijas: { name: 'Promocijas darbs', pages: '150+', words: 50000, sources: 150, note: 'Zinātnisks pētījums ar publikācijām; vadlīnijas nosaka doktorantūras skola.' },
+};
+const PROFILES = [
+  { id: 'ped', name: 'Pedagoģija, izglītība un sports', style: 'apa',
+    intro: ['Aktualitāte', 'Pētījuma objekts un priekšmets', 'Mērķis', 'Uzdevumi (3–5)', 'Hipotēze vai pētījuma jautājumi', 'Pētījuma metodes', 'Pētījuma bāze (skola, klase, dalībnieki)', 'Darba struktūra'],
+    parts: [['Ievads', 6, 'Pamato tēmas nozīmi praksē un zinātnē, formulē mērķi, uzdevumus, hipotēzi un metodes.'], ['1. Teorētiskais pamatojums', 35, 'Jēdzieni ar definīcijām un atsaucēm, vecumposma īpatnības, standarta/programmas prasības, līdzšinējie pētījumi.'], ['2. Pētījuma organizācija un metodes', 12, 'Dalībnieki, posmi, instrumenti (anketa, novērošanas protokols, testi), datu apstrāde, ētika.'], ['3. Rezultāti un to analīze', 35, 'Eksperimenta/aprobācijas rezultāti tabulās un attēlos, interpretācija, salīdzinājums ar teoriju.'], ['Secinājumi', 6, 'Pa vienam secinājumam katram uzdevumam un atbilde par hipotēzi.'], ['Priekšlikumi', 3, 'Konkrēti ieteikumi skolotājiem, skolām, turpmākiem pētījumiem.']],
+    methods: ['Zinātniskās literatūras un normatīvo dokumentu analīze', 'Pedagoģiskā novērošana', 'Pedagoģiskais eksperiments (konstatējošais, veidojošais)', 'Anketēšana, intervija', 'Testēšana (fiziskās sagatavotības testi)', 'Eksperta vērtējums', 'Matemātiskā statistika'],
+    keys: [/teorēt/i, /metod|organizāc/i, /rezultāt|analīz|aprobāc|eksperiment/i],
+    tips: ['Terminus (prasme, iemaņa, spējas, kompetence) definē ar atsauci un lieto konsekventi', 'Saisti ar pamatizglītības standartu un Skola2030 sasniedzamajiem rezultātiem', 'Bērnu dalībai vajag vecāku piekrišanu un, ja prasa, ētikas komitejas atzinumu'] },
+  { id: 'soc', name: 'Sociālās zinātnes (psiholoģija, socioloģija, komunikācija)', style: 'apa',
+    intro: ['Problēma un aktualitāte', 'Pētījuma mērķis', 'Pētījuma jautājumi un/vai hipotēzes', 'Teorētiskā pieeja', 'Metode īsumā'],
+    parts: [['Ievads', 6, 'Problēmas formulējums, mērķis, pētījuma jautājumi/hipotēzes.'], ['Literatūras apskats', 30, 'Teorijas un jaunākie pētījumi; pētījuma jautājumu pamatojums.'], ['Metode', 15, 'Dalībnieki (izlase), instrumenti (validitāte, ticamība), procedūra, datu analīze, ētika.'], ['Rezultāti', 25, 'Aprakstošā un secinošā statistika vai kvalitatīvās analīzes tēmas.'], ['Diskusija', 18, 'Rezultātu interpretācija, salīdzinājums ar citiem pētījumiem, ierobežojumi.'], ['Secinājumi', 6, 'Atbildes uz pētījuma jautājumiem.']],
+    methods: ['Aptauja (anketa)', 'Daļēji strukturēta intervija', 'Fokusgrupa', 'Kontentanalīze', 'Korelācijas/regresijas analīze', 'Tematiskā analīze'],
+    keys: [/literatūr|teorēt/i, /metod/i, /rezultāt/i, /diskusij/i],
+    tips: ['Raksturo izlasi (skaits, vecums, dzimums) un instrumentu ticamību (piem., Kronbaha alfa)', 'Rezultātus un interpretāciju nodali: Rezultāti — fakti, Diskusija — skaidrojums', 'Ierobežojumus raksti godīgi Diskusijā'] },
+  { id: 'med', name: 'Veselības un medicīnas zinātnes', style: 'apa',
+    intro: ['Problēmas klīniskā/sabiedrības nozīme', 'Mērķis', 'Uzdevumi vai hipotēze', 'Pētījuma veids'],
+    parts: [['Ievads', 7, 'Problēmas nozīme, mērķis, hipotēze.'], ['Literatūras apskats', 28, 'Patoģenēze/fizioloģija, esošās vadlīnijas, pētījumu rezultāti.'], ['Materiāli un metodes', 18, 'Pētījuma dizains, iekļaušanas/izslēgšanas kritēriji, mērījumi, statistika, ētikas komitejas atļauja.'], ['Rezultāti', 22, 'Tabulas un attēli ar statistisko nozīmīgumu.'], ['Diskusija', 18, 'Salīdzinājums ar citiem pētījumiem, klīniskā nozīme, ierobežojumi.'], ['Secinājumi', 7, 'Īsi, izriet no rezultātiem.']],
+    methods: ['Šķērsgriezuma pētījums', 'Kohortas / gadījuma-kontroles pētījums', 'Randomizēts kontrolēts pētījums', 'Sistemātisks literatūras apskats', 'Aptauja', 'Statistiskā analīze (p, TI)'],
+    keys: [/literatūr/i, /materiāl|metod/i, /rezultāt/i, /diskusij/i],
+    tips: ['Daudzas medicīnas programmas lieto Vancouver (numurētas) atsauces — pārbaudi vadlīnijās', 'Ētikas komitejas atzinums parasti ir obligāts', 'Lieto starptautiskus terminus un latviskos medicīnas terminus no termini.gov.lv'] },
+  { id: 'eko', name: 'Ekonomika, vadība un uzņēmējdarbība', style: 'apa',
+    intro: ['Aktualitāte', 'Pētījuma objekts un priekšmets', 'Mērķis', 'Uzdevumi', 'Hipotēze vai pētījuma jautājumi', 'Metodes', 'Informācijas avoti (uzņēmuma dati, statistika)'],
+    parts: [['Ievads', 5, 'Aktualitāte, mērķis, uzdevumi, metodes, ierobežojumi.'], ['1. Teorētiskie aspekti', 25, 'Jēdzieni, modeļi, metodes, iepriekšējie pētījumi.'], ['2. Situācijas analīze', 35, 'Nozares/uzņēmuma analīze: finanšu rādītāji, SVID/PEST, aptaujas, ekspertu intervijas.'], ['3. Risinājumi un priekšlikumi', 25, 'Konkrēti priekšlikumi ar ekonomisko pamatojumu un ieviešanas plānu.'], ['Secinājumi un priekšlikumi', 10, 'Numurēti secinājumi un tiem atbilstoši priekšlikumi ar adresātu.']],
+    methods: ['Finanšu analīze (rādītāji, horizontālā/vertikālā)', 'SVID, PEST(LE) analīze', 'Ekspertu intervijas', 'Aptauja', 'Statistikas datu analīze', 'Salīdzinošā analīze'],
+    keys: [/teorēt/i, /analīz/i, /priekšlikum|risinājum/i],
+    tips: ['Priekšlikumiem norādi adresātu (uzņēmums, ministrija) un izpildes iespējas', 'Datus no Oficiālās statistikas portāla citē ar tabulas kodu', 'Dažas programmas lieto zemsvītras atsauces — pārbaudi vadlīnijās'] },
+  { id: 'it', name: 'Inženierzinātnes un IT', style: 'iso',
+    intro: ['Problēmas apraksts', 'Mērķis', 'Uzdevumi', 'Izmantotās tehnoloģijas un metodes'],
+    parts: [['Ievads', 5, 'Problēma, mērķis, uzdevumi.'], ['1. Problēmas un esošo risinājumu analīze', 20, 'Līdzīgi risinājumi, to trūkumi, tehnoloģiju izvēle.'], ['2. Prasību specifikācija', 15, 'Funkcionālās un nefunkcionālās prasības, lietošanas gadījumi.'], ['3. Projektējums', 20, 'Arhitektūra, datu modelis, saskarnes, diagrammas.'], ['4. Realizācija', 20, 'Galvenās realizācijas detaļas, algoritmi.'], ['5. Testēšana un novērtējums', 12, 'Testu plāns, rezultāti, veiktspēja, lietojamība.'], ['Secinājumi', 8, 'Sasniegtais, ierobežojumi, turpmākā attīstība.']],
+    methods: ['Prasību analīze', 'Prototipēšana', 'Modelēšana (UML)', 'Eksperimentāla testēšana', 'Veiktspējas mērījumi', 'Lietojamības testēšana'],
+    keys: [/analīz/i, /prasīb|specifik/i, /projekt|arhitekt/i, /realiz|izstrād/i, /test/i],
+    tips: ['Bieži lieto IEEE (numurētas) atsauces vai ISO 690', 'Kodu liec pielikumā vai repozitorijā ar saiti', 'Termini: termini.gov.lv IT nozare'] },
+  { id: 'jur', name: 'Tiesību zinātne', style: 'iso',
+    intro: ['Aktualitāte', 'Pētījuma priekšmets', 'Mērķis', 'Uzdevumi', 'Pētījuma jautājums vai tēze', 'Interpretācijas un pētniecības metodes', 'Avoti (normatīvie akti, tiesu prakse, doktrīna)'],
+    parts: [['Ievads', 6, 'Problēma, mērķis, uzdevumi, metodes, avoti.'], ['1. nodaļa: tiesību institūta jēdziens un vēsturiskā attīstība', 25, 'Doktrīna, normatīvais regulējums.'], ['2. nodaļa: regulējuma analīze', 30, 'Normu interpretācija, salīdzinājums ar citām valstīm.'], ['3. nodaļa: tiesu prakse un problēmas', 30, 'Judikatūras analīze, problēmu risinājumi.'], ['Secinājumi un priekšlikumi', 9, 'Tēzes un konkrēti grozījumu priekšlikumi.']],
+    methods: ['Gramatiskā interpretācija', 'Sistēmiskā interpretācija', 'Teleoloģiskā interpretācija', 'Vēsturiskā interpretācija', 'Salīdzinošā metode', 'Analītiskā metode'],
+    keys: [/regulējum|tiesību|norm/i, /prakse|judikat/i],
+    tips: ['Parasti lieto zemsvītras atsauces; normatīvos aktus citē ar pilnu nosaukumu un redakciju', 'Tiesu nolēmumiem norādi lietas numuru un datumu', 'Pārbaudi spēkā esošo redakciju likumi.lv'] },
+  { id: 'hum', name: 'Humanitārās zinātnes (valodniecība, vēsture, literatūra)', style: 'iso',
+    intro: ['Aktualitāte', 'Pētījuma objekts un materiāls', 'Mērķis', 'Uzdevumi', 'Pētījuma jautājums', 'Metodes', 'Historiogrāfija vai pētījumu apskats'],
+    parts: [['Ievads', 7, 'Tēma, materiāls, mērķis, uzdevumi, metodes, historiogrāfija.'], ['1. Teorētiskie un metodoloģiskie aspekti', 25, 'Jēdzieni, pieejas, iepriekšējie pētījumi.'], ['2.–3. Materiāla analīze', 55, 'Avotu/teksta analīze ar piemēriem un citātiem.'], ['Nobeigums', 8, 'Galvenās atziņas un turpmākās izpētes virzieni.'], ['Avoti un literatūra', 5, 'Bieži atsevišķi: avoti (materiāls) un literatūra (pētījumi).']],
+    methods: ['Kontekstuālā analīze', 'Diskursa analīze', 'Salīdzinošā metode', 'Avotu kritika', 'Korpuslingvistika', 'Kvalitatīvā teksta analīze'],
+    keys: [/teorēt|metodolo/i, /analīz/i, /nobeigum|secinājum/i],
+    tips: ['Citātiem norādi lappusi', 'Avotu sarakstu bieži dala: avoti un literatūra', 'Pārbaudi, vai fakultāte prasa zemsvītras atsauces'] },
+  { id: 'nat', name: 'Dabaszinātnes un vides zinātne', style: 'apa',
+    intro: ['Problēma', 'Mērķis', 'Uzdevumi', 'Hipotēze'],
+    parts: [['Ievads', 6, 'Problēma, mērķis, hipotēze.'], ['Literatūras apskats', 25, 'Teorētiskais fons un līdzšinējie pētījumi.'], ['Materiāli un metodes', 18, 'Pētījuma vieta, paraugi, iekārtas, metodikas, statistika.'], ['Rezultāti', 25, 'Mērījumi, tabulas, grafiki, statistika.'], ['Diskusija', 18, 'Interpretācija, salīdzinājums, kļūdu avoti.'], ['Secinājumi', 8, 'Īsi, izriet no rezultātiem.']],
+    methods: ['Lauka pētījums', 'Laboratorijas eksperiments', 'Paraugu analīze', 'Modelēšana', 'Statistiskā analīze', 'ĢIS analīze'],
+    keys: [/literatūr/i, /materiāl|metod/i, /rezultāt/i, /diskusij/i],
+    tips: ['Metodes apraksti tā, lai pētījumu varētu atkārtot', 'Mērvienības SI sistēmā', 'Attēliem un tabulām — skaidri paraksti un atsauces tekstā'] },
+  { id: 'rek', name: 'Tūrisms, rekreācija un sporta vadība', style: 'apa',
+    intro: ['Aktualitāte', 'Objekts un priekšmets', 'Mērķis', 'Uzdevumi', 'Pētījuma jautājums vai hipotēze', 'Metodes', 'Pētījuma teritorija/bāze'],
+    parts: [['Ievads', 6, 'Aktualitāte, mērķis, uzdevumi, metodes.'], ['1. Teorētiskais pamatojums', 30, 'Rekreācijas/tūrisma jēdzieni, resursu teorijas, tendences.'], ['2. Pētījuma metodoloģija', 12, 'Izvērtēšanas kritēriji, apsekošana, aptauja, intervijas.'], ['3. Resursu izvērtējums / produkta izstrāde', 35, 'Teritorijas vai pakalpojuma analīze, produkta vai pasākuma plāns, aprobācija.'], ['Secinājumi un priekšlikumi', 10, 'Atbildes uz uzdevumiem, ieteikumi īstenotājiem.']],
+    methods: ['Teritorijas apsekošana', 'Resursu izvērtēšana pēc kritērijiem', 'Aptauja', 'Ekspertu intervija', 'SVID analīze', 'Aprobācija (pasākums)'],
+    keys: [/teorēt/i, /metodolo|metod/i, /izvērtēj|izstrād|aprobāc|analīz/i],
+    tips: ['Kritēriju vērtēšanas skalu pamato ar literatūru', 'Fotogrāfijas un kartes — ar avotu un datumu', 'Aizsargājamām teritorijām pārbaudi noteikumus (Dabas datu pārvaldības sistēma)'] },
+];
+const SCHOOLS = [
+  { id: 'rsu', name: 'Rīgas Stradiņa universitāte (RSU, arī LSPA)', links: [['Mājaslapa', 'https://www.rsu.lv/'], ['E-studijas', 'https://estudijas.rsu.lv/'], ['Bibliotēka', 'https://www.rsu.lv/biblioteka']] },
+  { id: 'lu', name: 'Latvijas Universitāte (LU)', links: [['Mājaslapa', 'https://www.lu.lv/'], ['E-studijas', 'https://estudijas.lu.lv/'], ['Bibliotēka', 'https://www.lu.lv/biblioteka/']] },
+  { id: 'rtu', name: 'Rīgas Tehniskā universitāte (RTU)', links: [['Mājaslapa', 'https://www.rtu.lv/'], ['ORTUS', 'https://ortus.rtu.lv/'], ['Bibliotēka', 'https://biblioteka.rtu.lv/']] },
+  { id: 'lbtu', name: 'Latvijas Biozinātņu un tehnoloģiju universitāte (LBTU)', links: [['Mājaslapa', 'https://www.lbtu.lv/']] },
+  { id: 'du', name: 'Daugavpils Universitāte (DU)', links: [['Mājaslapa', 'https://du.lv/']] },
+  { id: 'liepu', name: 'Liepājas Universitāte (LiepU)', links: [['Mājaslapa', 'https://www.liepu.lv/']] },
+  { id: 'via', name: 'Vidzemes Augstskola (ViA)', links: [['Mājaslapa', 'https://va.lv/']] },
+  { id: 'rta', name: 'Rēzeknes Tehnoloģiju akadēmija (RTA)', links: [['Mājaslapa', 'https://www.rta.lv/']] },
+  { id: 'venta', name: 'Ventspils Augstskola', links: [['Mājaslapa', 'https://venta.lv/']] },
+  { id: 'turiba', name: 'Biznesa augstskola Turība', links: [['Mājaslapa', 'https://www.turiba.lv/']] },
+  { id: 'ba', name: 'Banku augstskola', links: [['Mājaslapa', 'https://www.ba.lv/']] },
+  { id: 'riseba', name: 'RISEBA', links: [['Mājaslapa', 'https://www.riseba.lv/']] },
+  { id: 'rgsl', name: 'Rīgas Juridiskā augstskola', links: [['Mājaslapa', 'https://www.rgsl.edu.lv/']] },
+  { id: 'lka', name: 'Latvijas Kultūras akadēmija', links: [['Mājaslapa', 'https://www.lka.edu.lv/']] },
+  { id: 'lma', name: 'Latvijas Mākslas akadēmija', links: [['Mājaslapa', 'https://www.lma.lv/']] },
+  { id: 'jvlma', name: 'Jāzepa Vītola Latvijas Mūzikas akadēmija', links: [['Mājaslapa', 'https://www.jvlma.lv/']] },
+  { id: 'eka', name: 'Ekonomikas un kultūras augstskola', links: [['Mājaslapa', 'https://www.eka.edu.lv/']] },
+  { id: 'other', name: 'Cita augstskola vai koledža (pievienošu pats)', links: [] },
+];
+const profileOf = () => PROFILES.find(p => p.id === S.settings.profile) || null;
+
+/* --- Struktūras pārbaude pēc profila --- */
+function profileCheck() {
+  const p = profileOf(), a = WORK?.acad; if (!p || !a) return null;
+  const titles = a.sections.filter(s => s.kind === 'main').map(s => s.title);
+  return p.keys.map((re, i) => { const want = p.parts.filter(x => !/^(Ievads|Secinājumi|Priekšlikumi|Nobeigums|Avoti)/.test(x[0]))[i]?.[0] || re.source; return { want: want.replace(/^\d+(\.|–\d+\.)\s*/, ''), ok: titles.some(t => re.test(t)) }; });
+}
+
+/* --- LAPA: Struktūras paraugi --- */
+PAGES.struktura = {
+  render() {
+    const sel = S.structView || S.settings.profile || 'ped', p = PROFILES.find(x => x.id === sel) || PROFILES[0];
+    const wt = WORK_TYPES[S.settings.workTypeId || 'bakalaura'];
+    const pages = parseInt(String(wt.pages)) || 40;
+    return `
+    <div class="page-head"><div><h1>Struktūras paraugi</h1><p>Tipiska akadēmisko darbu uzbūve dažādās nozarēs</p></div>
+      <div class="head-actions"><button class="btn" data-act="structCopy">${ico('copy')} Kopēt struktūru</button><button class="btn primary" data-act="structDoc">${ico('download')} Word veidne (.doc)</button></div></div>
+    ${warnBox('Šie ir <b>vispārīgi paraugi</b>, kas balstīti uz izplatītu praksi Latvijas augstskolās. Noteicošās vienmēr ir <b>tavas augstskolas metodiskās vadlīnijas</b> un darba vadītāja norādes.')}
+    ${hint('struktura', 'Kā izmantot paraugus', `<ol><li>Izvēlies savu <b>nozari</b> un <b>darba veidu</b> — redzēsi tipisku nodaļu secību, apjomu un saturu.</li><li><b>Word veidne</b> izveido dokumentu ar pareiziem virsrakstu stiliem (Virsraksts 1/2), Times New Roman 12 pt, 1,5 rindstarpu — tad Word var automātiski veidot saturu, un Terminālis precīzi atpazīst nodaļas.</li><li>Iestatījumos izvēlētais profils pielāgo vārdu un avotu mērķi, citēšanas stilu un struktūras pārbaudi sadaļā “Mans darbs”.</li></ol>`)}
+    <div class="card" style="margin-bottom:16px"><div class="row">
+      <label class="f" style="flex:2;min-width:240px">Nozare<select data-change="structView">${PROFILES.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <label class="f" style="flex:1;min-width:200px">Darba veids<select data-bind="settings.workTypeId" data-rerender="1">${Object.entries(WORK_TYPES).map(([k, w]) => `<option value="${k}" ${(S.settings.workTypeId || 'bakalaura') === k ? 'selected' : ''}>${w.name}</option>`).join('')}</select></label>
+      <button class="btn" data-act="profileApply" data-id="${p.id}" style="align-self:flex-end">${ico('check')} Lietot manam darbam</button></div>
+      <p class="help" style="margin-top:8px">${esc(wt.name)}: tipiski ${wt.pages} lpp. pamatteksta, ${wt.sources}+ avoti. ${esc(wt.note)}</p></div>
+    <div class="grid dash">
+      <section class="card span-8"><div class="card-head"><h2>${ico('list')} Darba uzbūve</h2><span class="muted small">≈ lappuses no ${pages}</span></div>
+        <div class="struct-list">
+          <div class="struct-row front"><b>Titullapa · Anotācija (LV/EN) · Saturs</b><span class="muted small">pirms pamatteksta</span></div>
+          ${p.parts.map(([t, pct, d]) => `<div class="struct-row"><div class="struct-main"><b>${esc(t)}</b><p class="small muted">${esc(d)}</p></div><div class="struct-pct"><span>≈ ${Math.max(1, Math.round(pages * pct / 100))} lpp.</span><div class="progress"><i style="width:${pct * 2.5}%"></i></div></div></div>`).join('')}
+          <div class="struct-row front"><b>Izmantotās literatūras un avotu saraksts · Pielikumi</b><span class="muted small">pēc pamatteksta, neieskaita apjomā</span></div>
+        </div></section>
+      <div class="span-4 stack" style="gap:16px">
+        <section class="card"><div class="card-head"><h2>${ico('target')} Ievadā jābūt</h2></div><ul class="tool-list">${p.intro.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
+        <section class="card"><div class="card-head"><h2>${ico('search')} Tipiskās metodes</h2></div><div class="ac-pills">${p.methods.map(m => `<span class="ac-pill opt">${esc(m)}</span>`).join('')}</div></section>
+        <section class="card"><div class="card-head"><h2>${ico('sparkle')} Padomi</h2></div><ul class="tool-list tips">${p.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="help" style="margin-top:8px">Citēšanas stils bieži: <b>${p.style === 'iso' ? 'ISO 690 / zemsvītras' : 'APA 7'}</b></p></section>
+      </div>
+      <section class="card span-12"><div class="card-head"><h2>${ico('pen')} Formulējumu paraugi</h2><span class="muted small">uzspied, lai nokopētu</span></div>
+        <div class="grid cols-3">${[
+          ['Mērķis', ['Izstrādāt … un aprobēt to …', 'Izvērtēt … ietekmi uz …', 'Noskaidrot … un sniegt priekšlikumus …']],
+          ['Uzdevumi', ['Izpētīt zinātnisko literatūru un normatīvos dokumentus par …', 'Izstrādāt … kritērijus / modeli / programmu …', 'Aprobēt … un analizēt iegūtos rezultātus.', 'Izstrādāt ieteikumus …']],
+          ['Hipotēze', ['Ja …, tad …', 'Pieņemam, ka … veicinās …', '… ir statistiski nozīmīga saistība ar …']],
+          ['Objekts / priekšmets', ['Objekts — process vai parādība (piem., sporta un veselības mācību process).', 'Priekšmets — objekta aspekts, ko pēti (piem., šķēršļu joslas veidošanas kritēriji).']],
+          ['Secinājumi', ['Izpētot … , secināts, ka …', 'Pētījuma rezultāti apliecina, ka …', 'Hipotēze apstiprinājās / daļēji apstiprinājās, jo …']],
+          ['Anotācija (150–250 vārdi)', ['Tēma un aktualitāte → mērķis → metodes un dalībnieki → galvenie rezultāti → secinājumi → apjoms (lpp., tabulas, attēli, avoti, pielikumi) → atslēgvārdi (3–6).']],
+        ].map(([h, arr]) => `<div><b class="small">${h}</b><div class="stack" style="gap:6px;margin-top:6px">${arr.map(x => `<button class="phrase" data-act="copyPlain" data-text="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></section>
+    </div>`;
+  },
+};
+function structText(p) { return p.parts.map(([t, , d]) => `${t}\n   ${d}`).join('\n'); }
+function structDoc(p) {
+  const head = t => `<h1 style="mso-style-name:'Heading 1'">${esc(t)}</h1>`;
+  const body = `<p class=MsoTitle style="text-align:center"><b>${esc(S.profile.title || 'DARBA NOSAUKUMS')}</b></p><p style="text-align:center">${esc(WORK_TYPES[S.settings.workTypeId || 'bakalaura'].name)}</p><br clear=all style="page-break-before:always">`
+    + ['ANOTĀCIJA', 'ABSTRACT', 'SATURS'].map(t => head(t) + '<p>&nbsp;</p>').join('')
+    + p.parts.map(([t, , d]) => head(/^\d/.test(t) ? t.toUpperCase() : t.toUpperCase()) + `<p style="color:#888"><i>${esc(d)}</i></p>` + (/^\d/.test(t) ? `<h2>${esc(t.split(' ')[0])}1. Apakšnodaļa</h2><p>&nbsp;</p><h2>${esc(t.split(' ')[0])}2. Apakšnodaļa</h2><p>&nbsp;</p>` : '<p>&nbsp;</p>')).join('')
+    + head('IZMANTOTĀS LITERATŪRAS UN AVOTU SARAKSTS') + '<p>&nbsp;</p>' + head('PIELIKUMI') + '<p>&nbsp;</p>';
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Veidne</title><style>
+  @page{size:21cm 29.7cm;margin:2cm 2cm 2cm 3cm} body,p{font-family:"Times New Roman";font-size:12pt;line-height:150%;text-align:justify;margin:0}
+  h1{mso-style-name:"Heading 1";font-family:"Times New Roman";font-size:14pt;font-weight:bold;text-align:center;text-transform:uppercase;page-break-before:always;margin:0 0 12pt}
+  h2{mso-style-name:"Heading 2";font-family:"Times New Roman";font-size:12pt;font-weight:bold;margin:12pt 0 6pt}</style></head><body>${body}</body></html>`;
+  download(new Blob(['﻿' + html], { type: 'application/msword' }), `Darba veidne - ${fileSafe(p.name.split(' ')[0])}.doc`);
+}
+
+/* --- Iestatījumu kartītes: profils un augstskola --- */
+function profileCardHTML() {
+  const p = profileOf(), wt = S.settings.workTypeId || 'bakalaura';
+  return `<section class="card"><div class="card-head"><h2>${ico('book')} Darba profils</h2>${p ? '<span class="chip ok">iestatīts</span>' : ''}</div><div class="stack">
+    <label class="f">Zinātņu nozare<select data-change="profileSel"><option value="">— izvēlies —</option>${PROFILES.map(x => `<option value="${x.id}" ${S.settings.profile === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="f">Darba veids<select data-bind="settings.workTypeId">${Object.entries(WORK_TYPES).map(([k, w]) => `<option value="${k}" ${wt === k ? 'selected' : ''}>${w.name}</option>`).join('')}</select></label>
+    <div class="row"><button class="btn sm primary" data-act="profileApply" data-id="${S.settings.profile || ''}" ${p ? '' : 'disabled'}>${ico('check')} Lietot ieteiktos mērķus un stilu</button><button class="btn sm" data-go="struktura">Struktūras paraugs</button></div>
+    <p class="help">Profils pielāgo vārdu un avotu mērķi, citēšanas stilu un struktūras pārbaudi. Precīzos skaitļus ņem no savām vadlīnijām.</p></div></section>`;
+}
+function schoolCardHTML() {
+  const sc = S.school || {};
+  return `<section class="card"><div class="card-head"><h2>${ico('home')} Mana augstskola</h2>${sc.name ? `<span class="chip ok">${esc(sc.name.split(' (')[0])}</span>` : ''}</div><div class="stack">
+    <label class="f">Augstskola<select data-change="schoolSel"><option value="">— izvēlies —</option>${SCHOOLS.map(x => `<option value="${x.id}" ${sc.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    ${sc.id === 'other' || sc.custom ? `<label class="f">Nosaukums<input data-bind="school.name" value="${esc(sc.name || '')}" placeholder="Augstskolas vai koledžas nosaukums"></label>` : ''}
+    <div class="list">${(sc.links || []).map((l, i) => `<div class="row nowrap"><input value="${esc(l[0])}" data-schoollink="${i}" data-k="0" style="flex:1;padding:6px 8px;font-size:13px"><input value="${esc(l[1])}" data-schoollink="${i}" data-k="1" style="flex:2;padding:6px 8px;font-size:13px"><button class="btn sm ghost icon danger" data-act="schoolLinkDel" data-i="${i}" title="Dzēst">${ico('x')}</button></div>`).join('')}</div>
+    ${sc.id ? `<div class="row"><button class="btn sm" data-act="schoolLinkAdd">${ico('plus')} Pievienot saiti</button><span class="help">Piem., e-studijas, noslēguma darbu noteikumi, vadītāja e-pasts (mailto:)</span></div>` : ''}
+    <p class="help">Terminālis nevar tieši pieslēgties skolas sistēmām (tās prasa skolas paroli), tāpēc veido <b>īsceļus</b> — tie redzami Pārskatā.</p></div></section>`;
+}
+function schoolShortcutsHTML() {
+  const sc = S.school; if (!sc || !(sc.links || []).length) return '';
+  return `<section class="card span-12"><div class="card-head"><h2>${ico('home')} ${esc(sc.name || 'Mana augstskola')}</h2><a href="#iestatijumi" data-go="iestatijumi" class="btn sm ghost">Labot</a></div>
+    <div class="row">${sc.links.filter(l => l[1]).map(l => `<a class="btn" href="${esc(l[1])}" target="_blank" rel="noopener">${ico(/mailto:/.test(l[1]) ? 'pen' : 'ext')} ${esc(l[0] || l[1])}</a>`).join('')}</div></section>`;
+}
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.schoollink !== undefined) { const i = +t.dataset.schoollink; S.school.links[i][+t.dataset.k] = t.value; save(); } });
+Object.assign(CHANGE_EXTRA, {
+  structView(el) { S.structView = el.value; save(); refresh(); },
+  profileSel(el) { S.settings.profile = el.value; save(); refresh(); },
+  schoolSel(el) { const s = SCHOOLS.find(x => x.id === el.value); S.school = s ? { id: s.id, name: s.id === 'other' ? '' : s.name, links: s.links.map(l => [...l]), custom: s.id === 'other' } : null; if (s && s.id !== 'other' && !S.profile.university) S.profile.university = s.name.split(' (')[0]; save(); refresh(); },
+});
+Object.assign(ACT_EXTRA, {
+  profileApply(el) {
+    const p = PROFILES.find(x => x.id === (el.dataset.id || S.settings.profile)); if (!p) return;
+    const wt = WORK_TYPES[S.settings.workTypeId || 'bakalaura'];
+    if (!confirm(`Lietot profilu “${p.name}” (${wt.name})?\n\n• Vārdu mērķis: ${wt.words}\n• Min. avoti: ${wt.sources}\n• Stils: ${p.style === 'iso' ? 'ISO 690' : 'APA 7'}\n\nTos vēlāk vari mainīt pēc savām vadlīnijām.`)) return;
+    S.settings.profile = p.id; S.settings.wordGoal = wt.words; S.settings.minSources = wt.sources; S.settings.style = p.style; S.profile.workType = wt.name;
+    save(); track('profile_apply', { profile: p.id, type: S.settings.workTypeId || 'bakalaura' }); toast('Profils lietots'); refresh();
+  },
+  structCopy() { const p = PROFILES.find(x => x.id === (S.structView || S.settings.profile || 'ped')) || PROFILES[0]; copyText('Titullapa\nAnotācija (LV/EN)\nSaturs\n' + structText(p) + '\nIzmantotās literatūras un avotu saraksts\nPielikumi'); },
+  structDoc() { const p = PROFILES.find(x => x.id === (S.structView || S.settings.profile || 'ped')) || PROFILES[0]; structDoc(p); track('struct_template', { profile: p.id }); },
+  schoolLinkAdd() { S.school.links.push(['Saite', 'https://']); save(); refresh(); },
+  schoolLinkDel(el) { S.school.links.splice(+el.dataset.i, 1); save(); refresh(); },
+});
+
+/* =========================================================
+   AI PALĪGS: lietotāja paša AI (Gemini / OpenAI / Claude /
+   saderīgs). Atslēga glabājas TIKAI šajā ierīcē (netiek
+   sinhronizēta). AI sniedz atgriezenisko saiti — neraksta darbu.
+   ========================================================= */
+const AI_KEY_STORE = 'terminalis_ai_key';
+const AI_PROVIDERS = {
+  gemini: { name: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', note: 'Ieteicams: bezmaksas atslēgu izveido ar to pašu Google kontu Google AI Studio (bezmaksas līmenim ir lietošanas limiti).', pref: /flash/i },
+  openai: { name: 'OpenAI (ChatGPT)', keyUrl: 'https://platform.openai.com/api-keys', note: 'Vajag OpenAI API kontu ar apmaksu (atsevišķi no ChatGPT abonementa).', pref: /mini/i },
+  anthropic: { name: 'Anthropic (Claude)', keyUrl: 'https://console.anthropic.com/settings/keys', note: 'Vajag Anthropic konsoles kontu ar kredītu (atsevišķi no claude.ai abonementa).', pref: /sonnet|haiku/i },
+  compat: { name: 'Cits (OpenAI-saderīgs)', keyUrl: '', note: 'Piem., vietējais Ollama (http://localhost:11434/v1) vai cits pakalpojums ar OpenAI API formātu.', pref: /./ },
+};
+const aiKey = () => { try { return localStorage.getItem(AI_KEY_STORE) || ''; } catch (e) { return ''; } };
+const aiCfg = () => S.settings.ai || {};
+const aiReady = () => !!(aiCfg().provider && (aiKey() || aiCfg().provider === 'compat') && aiCfg().model);
+
+async function aiModels() {
+  const c = aiCfg(), k = aiKey();
+  if (c.provider === 'gemini') { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(k)}`); if (!r.ok) throw new Error(aiErr(r.status)); return ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name)).map(m => m.name.replace(/^models\//, '')); }
+  if (c.provider === 'openai') { const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + k } }); if (!r.ok) throw new Error(aiErr(r.status)); return ((await r.json()).data || []).map(m => m.id).filter(id => /^(gpt|o\d|chatgpt)/i.test(id) && !/audio|realtime|tts|transcribe|image|search|embedding/i.test(id)).sort(); }
+  if (c.provider === 'anthropic') { const r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } }); if (!r.ok) throw new Error(aiErr(r.status)); return ((await r.json()).data || []).map(m => m.id); }
+  if (c.provider === 'compat') { const r = await fetch(`${(c.base || '').replace(/\/$/, '')}/models`, { headers: k ? { Authorization: 'Bearer ' + k } : {} }); if (!r.ok) throw new Error(aiErr(r.status)); return ((await r.json()).data || []).map(m => m.id); }
+  return [];
+}
+const aiErr = st => st === 400 || st === 401 || st === 403 ? 'Atslēga nav derīga vai tai nav piekļuves (kļūda ' + st + ')' : st === 429 ? 'Sasniegts lietošanas limits — pamēģini vēlāk' : 'AI pakalpojuma kļūda ' + st;
+async function aiAsk(system, user) {
+  const c = aiCfg(), k = aiKey();
+  if (c.provider === 'gemini') {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(k)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.3 } }) });
+    if (!r.ok) throw new Error(aiErr(r.status)); const d = await r.json(); return (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('') || 'AI atbildi nesniedza.';
+  }
+  if (c.provider === 'anthropic') {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' }, body: JSON.stringify({ model: c.model, max_tokens: 4000, system, messages: [{ role: 'user', content: user }] }) });
+    if (!r.ok) throw new Error(aiErr(r.status)); const d = await r.json(); return (d.content || []).map(x => x.text || '').join('');
+  }
+  const base = c.provider === 'openai' ? 'https://api.openai.com/v1' : (c.base || '').replace(/\/$/, '');
+  const r = await fetch(`${base}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(k ? { Authorization: 'Bearer ' + k } : {}) }, body: JSON.stringify({ model: c.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+  if (!r.ok) throw new Error(aiErr(r.status)); const d = await r.json(); return d.choices?.[0]?.message?.content || '';
+}
+
+/* --- Uzdevumi AI palīgam --- */
+const AI_TASKS = [
+  { id: 'review', name: 'Kritiska recenzija', ico: 'shield', desc: 'Trūkumi pēc recenzenta kritērijiem ar konkrētām vietām.', prompt: 'Novērtē darbu kā kritisks recenzents pēc kritērijiem: 1) mērķa, uzdevumu un hipotēzes atbilstība saturam un secinājumiem; 2) teorētiskā pamatojuma kvalitāte un avotu aktualitāte; 3) metodoloģijas pamatotība; 4) rezultātu analīzes dziļums; 5) terminoloģijas precizitāte un konsekvence; 6) valoda un stils. Katram kritērijam: vērtējums (stiprs/pietiekams/vājš), konkrētas vietas (nodaļa, citāts) un ko darīt. Beigās — 3 svarīgākie uzlabojumi.' },
+  { id: 'terms', name: 'Terminoloģija', ico: 'book', desc: 'Nekonsekventi termini, trūkstošas definīcijas, sarunvaloda.', prompt: 'Izanalizē terminoloģiju: 1) jēdzieni, kas apzīmēti ar dažādiem vārdiem (piem., prasme/iemaņa) — vai tie ir sinonīmi vai dažādi jēdzieni; 2) galvenie termini bez definīcijas un atsauces pirmajā lietojumā; 3) sarunvalodas vārdi, anglicismi un nevēlami vārdi (piem., “sekojošs”, “pielietot”) ar labāku variantu. Norādi vietas. Iesaki pārbaudīt terminus termini.gov.lv.' },
+  { id: 'logic', name: 'Mērķis ↔ secinājumi', ico: 'target', desc: 'Vai katram uzdevumam ir secinājums un vai hipotēze pārbaudīta.', prompt: 'Izraksti darba mērķi, uzdevumus un hipotēzi (vai pētījuma jautājumus). Tabulā salīdzini katru uzdevumu ar atbilstošo nodaļu un secinājumu: vai uzdevums izpildīts, vai secinājums izriet no rezultātiem. Novērtē, vai hipotēzes pārbaude ir pamatota. Norādi neatbilstības un kā tās labot.' },
+  { id: 'defense', name: 'Jautājumi aizstāvēšanai', ico: 'help', desc: '10 jautājumi, ko var uzdot recenzents vai komisija.', prompt: 'Sagatavo 10 jautājumus, ko recenzents vai komisija visticamāk uzdos aizstāvēšanā (par metodoloģiju, izlasi, ierobežojumiem, terminiem, praktisko nozīmi). Katram jautājumam īsi norādi, uz ko atbildē balstīties (nodaļa, dati), bet neuzraksti gatavu atbildi studenta vietā.' },
+  { id: 'structure', name: 'Struktūra un apjoms', ico: 'list', desc: 'Vai struktūra atbilst nozares praksei un vadlīnijām.', prompt: 'Novērtē darba struktūru un apjoma sadalījumu pa nodaļām, salīdzinot ar tipisku struktūru izvēlētajā nozarē un dotajām vadlīniju prasībām. Norādi, kas trūkst, kas ir pārāk plašs vai šaurs, un ieteiktu secību.' },
+];
+function aiContext() {
+  const p = profileOf(), wt = WORK_TYPES[S.settings.workTypeId || 'bakalaura'], a = WORK?.acad;
+  const req = S.checklist.filter(c => c.docId).slice(0, 25).map(c => '- ' + c.text).join('\n');
+  const glossary = (S.terms || []).map(t => `- ${t.term}${t.variants?.length ? ' (nevēlami varianti: ' + t.variants.join(', ') + ')' : ''}`).join('\n');
+  return `Darba veids: ${wt.name}. Nozare: ${p ? p.name : 'nav norādīta'}. Augstskola: ${S.profile.university || S.school?.name || 'nav norādīta'}. Tēma: ${S.profile.title || 'nav norādīta'}.
+${a ? `Automātiskā analīze: ${a.mainWords} vārdi pamattekstā, ${a.cites} atsauces tekstā, ${a.refsCount} avoti sarakstā, ${a.orphan.length} atsauces bez avota. Nodaļas: ${a.sections.filter(s => s.kind === 'main').map(s => s.title + ' (' + s.words + ' v.)').join('; ')}.` : ''}
+${req ? 'Vadlīniju prasības (no studenta dokumentiem):\n' + req : ''}
+${glossary ? 'Studenta termini:\n' + glossary : ''}`;
+}
+const AI_SYSTEM = 'Tu esi pieredzējis akadēmisko darbu konsultants un kritisks recenzents Latvijas augstskolā. Atbildi latviešu valodā, strukturēti, ar virsrakstiem un sarakstiem. Esi konkrēts: norādi nodaļu vai citē īsu fragmentu. Nepārraksti darbu studenta vietā un neģenerē gatavu tekstu iesniegšanai — sniedz atgriezenisko saiti, jautājumus un ieteikumus, ko students īsteno pats. Ja kaut ko nevari novērtēt no dotā teksta, pasaki to.';
+let aiResults = {};
+async function runAi(taskId) {
+  const t = AI_TASKS.find(x => x.id === taskId); if (!t) return;
+  if (!aiReady()) { toast('Vispirms pieslēdz AI iestatījumos', 'err'); return go('iestatijumi'); }
+  if (!WORK?.mainText) return toast('Vispirms ieliec darba failu', 'err');
+  if (!S.settings.ai.consent) {
+    if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name} analīzei, izmantojot tavu atslēgu.\n\n• Pārliecinies, ka tas atbilst tavas augstskolas AI noteikumiem.\n• Tekstā nedrīkst būt pētījuma dalībnieku personas datu.\n• AI var kļūdīties — pārbaudi tā ieteikumus.\n\nTurpināt?`)) return;
+    S.settings.ai.consent = Date.now(); save();
+  }
+  const max = 180000, text = WORK.mainText.length > max ? WORK.mainText.slice(0, max) + '\n[… teksts saīsināts …]' : WORK.mainText;
+  aiResults[taskId] = { busy: true }; refresh();
+  try {
+    const out = await aiAsk(AI_SYSTEM, `${t.prompt}\n\n=== KONTEKSTS ===\n${aiContext()}\n\n=== DARBA PAMATTEKSTS ===\n${text}`);
+    aiResults[taskId] = { text: out, at: Date.now(), model: aiCfg().model }; track('ai_task', { task: taskId, provider: aiCfg().provider });
+  } catch (e) { aiResults[taskId] = { error: e.message.includes('fetch') ? 'Neizdevās sazināties ar AI pakalpojumu (internets vai pārlūka bloķēšana).' : e.message }; }
+  if (current === 'darbs') refresh();
+}
+function mdLite(s) {
+  return esc(s).replace(/^### (.*)$/gm, '<h4>$1</h4>').replace(/^## (.*)$/gm, '<h3 class="ai-h">$1</h3>').replace(/^# (.*)$/gm, '<h3 class="ai-h">$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|[.,;:]|$)/g, '$1<i>$2</i>')
+    .replace(/^\s*[-*•] (.*)$/gm, '<li>$1</li>').replace(/^\s*\d+[.)] (.*)$/gm, '<li class="num">$1</li>')
+    .replace(/(<li( class="num")?>[\s\S]*?<\/li>)(?!\s*<li)/g, '<ul class="ai-ul">$1</ul>').replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>').replace(/<br>(<\/?(ul|li|h3|h4))/g, '$1').replace(/(<\/(ul|h3|h4)>)<br>/g, '$1');
+}
+function aiCardHTML() {
+  if (!WORK) return '';
+  const ready = aiReady();
+  return `<section class="card span-12" id="ai-card"><div class="card-head"><h2>${ico('sparkle')} AI palīgs</h2>${ready ? `<span class="chip acc">${esc(AI_PROVIDERS[aiCfg().provider].name)} · ${esc(aiCfg().model)}</span>` : `<button class="btn sm" data-go="iestatijumi">Pieslēgt AI</button>`}</div>
+    <p class="help" style="margin-bottom:10px">AI analizē tavu darbu un sniedz <b>atgriezenisko saiti</b> — tas neraksta darbu tavā vietā. Ieteikumus izvērtē un īsteno pats. ${ready ? '' : 'Lai izmantotu, pieslēdz savu AI iestatījumos (ieteicams bezmaksas Google Gemini).'}</p>
+    <div class="ai-tasks">${AI_TASKS.map(t => `<button class="ai-task" data-act="aiRun" data-id="${t.id}" ${ready ? '' : 'disabled'}>${ico(t.ico)}<span><b>${t.name}</b><small>${t.desc}</small></span></button>`).join('')}</div>
+    ${Object.entries(aiResults).map(([id, r]) => { const t = AI_TASKS.find(x => x.id === id); return `<div class="ai-out"><div class="row nowrap"><b style="flex:1">${ico(t.ico)} ${t.name}</b>${r.text ? `<span class="muted small">${esc(r.model || '')} · ${fmtDT(r.at)}</span><button class="btn sm ghost icon" data-act="copyPlain" data-text="${esc(r.text)}" title="Kopēt">${ico('copy')}</button>` : ''}<button class="btn sm ghost icon" data-act="aiClose" data-id="${id}" title="Aizvērt">${ico('x')}</button></div>
+      ${r.busy ? '<p class="muted small" style="margin-top:8px">AI analizē darbu… tas var aizņemt līdz minūtei.</p>' : r.error ? `<p class="small" style="color:var(--red);margin-top:8px">${esc(r.error)}</p>` : `<div class="ai-text">${mdLite(r.text)}</div><p class="help">AI var kļūdīties — pārbaudi faktus, avotus un ieteikumus.</p>`}</div>`; }).join('')}
+  </section>`;
+}
+function aiSettingsHTML() {
+  const c = aiCfg(), pr = AI_PROVIDERS[c.provider] || null, k = aiKey();
+  return `<section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('sparkle')} AI palīgs</h2>${aiReady() ? '<span class="chip ok">pieslēgts</span>' : '<span class="chip">nav pieslēgts</span>'}</div>
+    <p class="small" style="margin-bottom:12px">Pieslēdz savu AI, lai sadaļā “Mans darbs” saņemtu kritisku recenziju, terminoloģijas analīzi, mērķa↔secinājumu pārbaudi un jautājumus aizstāvēšanai. <b>Atslēga glabājas tikai šajā ierīcē</b> un netiek sinhronizēta.</p>
+    <div class="form-grid">
+      <label class="f">Pakalpojums<select data-change="aiProvider"><option value="">— izvēlies —</option>${Object.entries(AI_PROVIDERS).map(([id, p]) => `<option value="${id}" ${c.provider === id ? 'selected' : ''}>${p.name}</option>`).join('')}</select></label>
+      ${c.provider === 'compat' ? `<label class="f">Adrese (base URL)<input data-bind="settings.ai.base" value="${esc(c.base || '')}" placeholder="http://localhost:11434/v1"></label>` : ''}
+      ${pr ? `<label class="f">API atslēga<input type="password" id="ai-key" value="${esc(k)}" placeholder="${c.provider === 'compat' ? 'ja vajag' : 'ielīmē atslēgu'}" autocomplete="off"></label>
+      <label class="f">Modelis<div class="row nowrap"><select id="ai-model" data-change="aiModel" style="flex:1">${c.model ? `<option>${esc(c.model)}</option>` : '<option value="">— ielādē sarakstu —</option>'}${(c.models || []).filter(m => m !== c.model).map(m => `<option>${esc(m)}</option>`).join('')}</select><button class="btn sm" data-act="aiLoadModels">${ico('refresh')}</button></div></label>` : ''}
+    </div>
+    ${pr ? `<div class="warn-box" style="margin-top:12px;background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 30%,transparent)">${ico('info')}<div>${pr.note}${pr.keyUrl ? ` <a href="${pr.keyUrl}" target="_blank" rel="noopener"><b>Iegūt atslēgu →</b></a>` : ''}${c.provider === 'gemini' ? '<ol style="padding-left:18px;margin-top:6px"><li>Atver saiti un piesakies ar savu Google kontu.</li><li>Spied <b>“Create API key”</b> un nokopē atslēgu.</li><li>Ielīmē to šeit un spied ⟳ pie modeļa.</li></ol>' : ''}</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary" data-act="aiTest" ${aiReady() ? '' : 'disabled'}>${ico('check')} Pārbaudīt savienojumu</button>${k ? `<button class="btn sm danger" data-act="aiForget">${ico('trash')} Dzēst atslēgu no ierīces</button>` : ''}</div>
+    <p class="help" style="margin-top:8px">Analīzei tiek nosūtīts darba pamatteksts tieši uz izvēlēto pakalpojumu (ne caur Termināli). Ievēro savas augstskolas AI noteikumus un neiekļauj pētījuma dalībnieku personas datus.</p>` : ''}
+  </section>`;
+}
+document.addEventListener('change', e => { if (e.target.id === 'ai-key') { try { localStorage.setItem(AI_KEY_STORE, e.target.value.trim()); } catch (_) { } refresh(); } });
+Object.assign(CHANGE_EXTRA, {
+  aiProvider(el) { S.settings.ai = { ...(S.settings.ai || {}), provider: el.value, model: '', models: [] }; save(); refresh(); },
+  aiModel(el) { S.settings.ai.model = el.value; save(); refresh(); },
+});
+Object.assign(ACT_EXTRA, {
+  async aiLoadModels() {
+    const k = $('#ai-key')?.value.trim(); if (k !== undefined) { try { localStorage.setItem(AI_KEY_STORE, k); } catch (_) { } }
+    if (!aiKey() && aiCfg().provider !== 'compat') return toast('Ielīmē API atslēgu', 'err');
+    try { const list = await aiModels(); if (!list.length) throw new Error('Modeļi netika atrasti');
+      const pref = AI_PROVIDERS[aiCfg().provider].pref; S.settings.ai.models = list; if (!S.settings.ai.model || !list.includes(S.settings.ai.model)) S.settings.ai.model = list.find(m => pref.test(m) && !/preview|exp|latest|vision/i.test(m)) || list.find(m => pref.test(m)) || list[0];
+      save(); refresh(); toast(`Atrasti ${list.length} modeļi — izvēlēts ${S.settings.ai.model}`);
+    } catch (e) { toast(e.message.includes('fetch') ? 'Neizdevās sazināties ar pakalpojumu' : e.message, 'err'); }
+  },
+  async aiTest() { try { const r = await aiAsk('Atbildi īsi latviski.', 'Uzraksti vienu teikumu: “Savienojums darbojas.”'); toast('✓ ' + r.trim().slice(0, 80)); } catch (e) { toast(e.message, 'err'); } },
+  aiForget() { try { localStorage.removeItem(AI_KEY_STORE); } catch (_) { } toast('Atslēga dzēsta no šīs ierīces'); refresh(); },
+  aiRun(el) { runAi(el.dataset.id); },
+  aiClose(el) { delete aiResults[el.dataset.id]; refresh(); },
+});
+
+/* =========================================================
    MĀKONIS: Google pieteikšanās, sinhronizācija lietotāja paša
    Google Drive (slēptā lietotnes mapē), QR telefonam, GA4.
    Izstrādātājam serveris nav vajadzīgs — katrs lietotājs
@@ -2694,8 +3383,8 @@ const GOOGLE_ON = !!(CFG.googleClientId && /apps\.googleusercontent\.com$/.test(
 const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
 const DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const STATE_FILE = 'terminalis-state.json';
-const LOCAL_ONLY = ['account', 'ui', 'pomo', 'fsName', 'chapters', 'activeChapter', 'srcQuery', 'srcFilter', 'srcSort', 'taskFilter', 'chkFilter', 'chkLevel'];
-const SYNC_ARR = { tasks: 'id', sources: 'id', checklist: 'id', databases: 'id', radios: 'id', guidelines: 'id', 'work.versions': 'id', 'work.feedback': 'id' };
+const LOCAL_ONLY = ['account', 'ui', 'pomo', 'fsName', 'chapters', 'activeChapter', 'srcQuery', 'srcFilter', 'srcSort', 'taskFilter', 'chkFilter', 'chkLevel', 'toolQuery', 'toolCat', 'structView'];
+const SYNC_ARR = { tasks: 'id', sources: 'id', checklist: 'id', databases: 'id', radios: 'id', guidelines: 'id', 'work.versions': 'id', 'work.feedback': 'id', terms: 'id', toolsCustom: 'id' };
 const hintParam = new URLSearchParams(location.search).get('hint') || '';
 const isLocalDev = () => location.protocol === 'file:';
 let gTok = null, gExp = 0, tokenClient = null, syncState = 'off', syncMsg = '', lastSync = 0, syncing = false, syncAgain = false, syncApplying = false, prevIds = null, pendingRemote = false;
@@ -2793,7 +3482,7 @@ function mergeState(L, R) {
   const out = clone(L);
   const tomb = { ...(L.meta?.tomb || {}) }; for (const [k, v] of Object.entries(R.meta?.tomb || {})) tomb[k] = Math.max(tomb[k] || 0, v);
   const cut = Date.now() - 120 * 864e5; for (const k in tomb) if (tomb[k] < cut) delete tomb[k];
-  for (const k of ['profile', 'scratch', 'phrases']) if (N[k] !== undefined) out[k] = clone(N[k]);
+  for (const k of ['profile', 'scratch', 'phrases', 'school', 'toolsHidden', 'cleanOpts']) if (N[k] !== undefined) out[k] = clone(N[k]);
   out.lastBackup = Math.max(L.lastBackup || 0, R.lastBackup || 0) || null;
   out.settings = { ...clone(O.settings || {}), ...clone(N.settings || {}) };
   out.settings.colors = clone((N.settings || {}).colors || out.settings.colors);
@@ -3198,6 +3887,7 @@ Object.assign(ACT, ACT_EXTRA);
 const CHANGE = {
   setStatus(el) { S.work.status[el.dataset.k] = el.value; save(); refresh(); },
 };
+Object.assign(CHANGE, CHANGE_EXTRA);
 
 /* ---------- Notikumu deleģēšana ---------- */
 document.addEventListener('click', e => {
@@ -3234,6 +3924,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- Palaišana ---------- */
 async function init() {
   const started = Date.now();
+  if (window.ACAD) { const st = document.createElement('style'); st.textContent = ACAD.css; document.head.appendChild(st); }
   load();
   $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x');
   applyTheme(); today(); trackWords();
