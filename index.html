@@ -1483,7 +1483,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.9';
+const APP_VERSION = '6.9.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2538,7 +2538,7 @@ PAGES.palidziba = {
         <details><summary><b>Atvēru paneli citā datorā — kur ir mani dati?</b></summary><p style="margin-top:6px">${S.account ? 'Pieslēdzies ar to pašu Google kontu — darbi, avoti, uzdevumi, progress un ieliktais darba fails sinhronizējas caur tavu Google Drive automātiski. Statusu rāda savienojuma josla augšā.' : 'Bez Google pieslēgšanās dati glabājas tajā pārlūkā, kurā tos ievadīji. Pieslēdzies ar Google, lai tie būtu visās ierīcēs, vai pārnes ar “Lejupielādēt pilnu kopiju” → “Ielādēt kopiju no faila”.'}</p></details>
         <details><summary><b>Vai izvilkumam no vadlīnijām var pilnībā uzticēties?</b></summary><p style="margin-top:6px">Nē. Tas palīdz ātri atrast vietas dokumentā, bet var kļūdīties. Tāpēc pie katra fragmenta ir lappuse un poga “Pārbaudīt oriģinālā”.</p></details>
         <details><summary><b>Kāpēc vārdu vai lappušu skaits atšķiras no Word?</b></summary><p style="margin-top:6px">Panelis skaita pamatteksta vārdus (no Ievada līdz avotu sarakstam, bez satura, anotācijas un pielikumiem). Lappuses ir aptuvenas (300 vārdi/lpp.) — precīzo skaitu skaties Word.</p></details>
-        <details><summary><b>Kas ir CHEAKER?</b></summary><p style="margin-top:6px">Rīks, ar ko instruktori un pasniedzēji pārbauda iesniegtos darbus (metadati, AI pazīmes, stils, atsauces). Pārbaudot savu darbu pirms iesniegšanas, redzi to pašu, ko redzēs pārbaudītājs, un vari laikus izlabot kļūdas.</p></details>
+        <details><summary><b>Kas ir CHEAKER?</b></summary><p style="margin-top:6px">Rīks pasniedzēju detalizētai darbu analīzei un daļa no WriteVibe. Rīks neaizstāj oficiālus pārbaudes rīkus kā Turnitin, bet spēj analizēt darbus to pārbaudei uz plaģiātu un MI kā neatkarīgs analizators.</p></details>
         <details><summary><b>Vai var lietot telefonā?</b></summary><p style="margin-top:6px">Jā — izkārtojums pielāgojas jebkuram ekrānam. To var instalēt kā lietotni — sk. sadaļu <a href="#instalet" data-go="instalet">Instalēt lietotni</a>. Pieslēdzoties ar to pašu Google kontu, telefonā redzi to pašu, ko datorā.</p></details>
       </div></section>
     </div>
@@ -2566,7 +2566,7 @@ PAGES.par = {
           <div>Ieteikumi un kļūdu ziņojumi: izstrādātājam <b>Jānim Eglim</b></div></div></section>
       <section class="card"><div class="card-head"><h2>${ico('list')} Iespējas</h2></div><ul style="padding-left:18px" class="stack small">
         <li><b>Mans darbs</b>: Word/PDF pārbaude (apjoms, struktūra, atsauces ↔ avotu saraksts, tabulas un attēli, noformējums), versiju vēsture, nodaļu statuss un vadītāja piezīmes</li>
-        <li><b>CHEAKER savienojums</b>: darbu var pārbaudīt tāpat, kā to redzēs pārbaudītājs</li>
+        <li><b>CHEAKER savienojums</b>: neatkarīgs papildu pārbaudes rīks CHEAKER</li>
         <li><b>Avoti</b>: APA 7 un ISO 690 ģenerators, ielāde pēc DOI/ISBN, kvalitātes pārbaude, datu bāzes un meklēšanas žurnāls</li>
         <li><b>Vadlīnijas</b>: prasību izvilkums ar dokumenta un lappuses norādi, prasību saraksts</li>
         <li><b>Plānošana</b>: termiņa atskaite, temps, uzdevumi, fokusa taimeris, sasniegumi</li>
@@ -2857,7 +2857,7 @@ PAGES.darbs = {
     ${hint('darbs', 'Kā strādā “Mans darbs”', `<ol>
       <li>Raksti darbu <b>Word</b>, LibreOffice vai Google Docs. Kad gribi redzēt progresu vai pārbaudīt — <b>ieliec failu</b>: .docx (ieteicams), .doc, .odt, .pdf, .rtf, .html vai .txt. No Google Docs: Fails → Lejupielādēt → Microsoft Word (.docx). Katra reize saglabājas kā <b>versija</b>.</li>
       <li>Panelis saskaita vārdus pamattekstā un pa nodaļām, pārbauda <b>struktūru</b>, <b>atsauces tekstā ↔ avotu sarakstu</b>, tabulu/attēlu numerāciju un noformējuma sīkumus. Nodaļas tiek atpazītas pēc Word <b>virsrakstu stiliem</b> (Virsraksts 1–3).</li>
-      <li><b>Pārbaudīt CHEAKER</b> atver CHEAKER pārbaudes rīku jaunā cilnē un nodod tam failu — redzēsi to pašu, ko pārbaudītājs: metadatus, AI pazīmes, stila analīzi un jautājumus. Rezultāta kopsavilkums atgriežas šeit.</li>
+      <li><b>Pārbaudīt CHEAKER</b> atver atsevišķu palīgrīku CHEAKER (metadati, AI pazīmes, stils, atsauces).</li>
       <li>${S.account ? 'Fails glabājas šajā ierīcē un automātiski arī <b>tavā Google Drive</b> (slēptā rīka mapē), lai to varētu atvērt telefonā vai citā datorā.' : 'Fails glabājas tikai tavā pārlūkā.'} Tas, ko rāda automātika, ir norāde, kur paskatīties — <b>pārbaudi pats</b>.</li></ol>`)}
     ${!v ? `<div class="drop" id="work-drop" data-act="pickWork" style="padding:48px 20px">${ico('upload', 'style="width:36px;height:36px"')}<div style="margin-top:10px;font-size:17px"><b>Ievelc savu darbu šeit</b> vai uzspied, lai izvēlētos</div><div class="small" style="margin-top:4px">Word (.docx, .doc) · LibreOffice (.odt) · PDF · RTF · HTML · TXT — fails paliek tikai tavā datorā</div></div><div class="grid" style="margin-top:16px">${writeShopHTML()}</div>` : `
     <div class="drop" id="work-drop" data-act="pickWork" style="padding:12px;margin-bottom:16px">${ico('upload')} <b>Ievelc jaunu versiju šeit</b> <span class="small">vai uzspied</span></div>
@@ -2878,7 +2878,7 @@ PAGES.darbs = {
         ${v.cheaker ? `<section class="card"><div class="card-head"><h2>${ico('shield')} CHEAKER</h2><span class="muted small">${fmtDT(v.cheaker.at)}</span></div>
           <div class="row" style="margin-bottom:8px"><span class="chip ${LEVEL[v.cheaker.level]?.[0] || ''}">${esc(LEVEL[v.cheaker.level]?.[1] || v.cheaker.level)}</span>${v.cheaker.okSignals ? `<span class="chip ok">${v.cheaker.okSignals} patstāvīga darba pazīmes</span>` : ''}</div>
           <div class="list">${v.cheaker.signals.length ? v.cheaker.signals.map(s => `<div class="issue"><span class="chip ${s.lvl === 'high' ? 'err' : s.lvl === 'med' ? 'warn' : 'info'}">${s.lvl === 'high' ? 'augsta' : s.lvl === 'med' ? 'vidēja' : s.lvl === 'low' ? 'zema' : 'info'}</span><span class="small">${esc(s.t)}</span></div>`).join('') : '<p class="small muted">Pazīmes netika atrastas.</p>'}</div>
-          <p class="help" style="margin-top:8px">Pilnu analīzi un jautājumus redzi CHEAKER cilnē. Pazīmes nav pierādījums — tās rāda, ko pārbaudītājs varētu pajautāt.</p>
+          <p class="help" style="margin-top:8px">Pilnu analīzi un jautājumus redzi CHEAKER cilnē. Pazīmes — tās rāda vietas, ko vērts pārskatīt pašam.</p>
           <button class="btn sm" data-act="toCheaker" style="margin-top:6px">${ico('refresh')} Pārbaudīt vēlreiz</button></section>` : ''}
         <section class="card"><div class="card-head"><h2>${ico('list')} Nodaļu statuss</h2></div>
           ${workChapters().length ? `<div class="stack" style="gap:8px">${mainSections().map(s => { const k = norm(s.title), st = S.work.status[k] || 'todo'; return `<div class="row nowrap"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.title)}">${esc(s.title)}</div><div class="muted small">${nf(s.words)} vārdi</div></div><select data-change="setStatus" data-k="${esc(k)}" style="width:auto;padding:5px 8px;font-size:13px">${STATUSES.map(([id, l]) => `<option value="${id}" ${st === id ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`; }).join('')}</div>
