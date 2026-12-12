@@ -24,6 +24,12 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raks
 
 > ⚠️ Vadlīniju izvilkumu un avotu pārbaudi veic automātika, tāpēc tās var kļūdīties. Vienmēr salīdzini ar oriģinālo dokumentu un ar sava vadītāja norādēm.
 
+## Izstrādātājs
+
+**Jānis Eglis** · [CADET.LV](https://cadet.lv)
+
+Rīkā skaties arī sadaļas **Par rīku** un **Privātuma politika**. Saites uz tām ir kājenē katrā lapā.
+
 ## Kur glabājas dati
 
 - **Tikai tavā pārlūkā** (localStorage + IndexedDB). Uz serveri nekas netiek sūtīts, arī tad, ja lapa atvērta no GitHub.
@@ -60,4 +66,4 @@ icons/                 lietotnes ikonas
 `Esc` aizver logu vai izvēlni · `Alt+1…9` pāriet uz sadaļu
 
 ---
-Terminālis v5 · [CADET.LV](https://cadet.lv)
+Terminālis v5.2 · Izstrādātājs **Jānis Eglis** · [CADET.LV](https://cadet.lv) · © 2026

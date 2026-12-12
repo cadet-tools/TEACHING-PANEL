@@ -352,6 +352,17 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 ::placeholder{color:var(--muted);opacity:.55}
 
+/* ---------- Kājene ---------- */
+.app-foot{margin-top:40px;padding:20px 4px 4px;border-top:1px solid var(--border);display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;align-items:center;font-size:14px}
+.foot-brand{display:flex;gap:10px;align-items:center}
+.foot-logo{width:30px;height:30px;display:block;flex:none}.foot-logo svg{width:30px;height:30px;display:block}
+.foot-dev{justify-self:center}
+.foot-links{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.foot-links a{color:var(--muted);text-decoration:none;font-weight:600}
+.foot-links a:hover{color:var(--accent)}
+.foot-copy{grid-column:1/-1;text-align:center}
+@media (max-width:900px){.app-foot{grid-template-columns:1fr;text-align:center}.foot-brand,.foot-dev,.foot-links{justify-self:center;justify-content:center}}
+
 </style>
 </head>
 <body>
@@ -376,7 +387,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
     <div class="sp-bar"><i></i></div>
     <div class="sp-steps"><span>Ielādē melnrakstu…</span><span>Sakārto avotus…</span><span>Gatavo darba vidi…</span></div>
   </div>
-  <div class="sp-foot">CADET.LV</div>
+  <div class="sp-foot">IZSTRĀDĀTĀJS JĀNIS EGLIS · CADET.LV</div>
 </div>
 <div class="app">
   <aside class="sidebar" id="sidebar" aria-label="Galvenā navigācija">
@@ -1001,7 +1012,7 @@ const NAV = [
   { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer']] },
   { group: 'Avoti', items: [['avoti', 'Avotu bibliotēka', 'book'], ['parbaude', 'Avotu pārbaude', 'shield'], ['datubazes', 'Datu bāzes', 'database']] },
   { group: 'Vadlīnijas', items: [['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
-  { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help']] },
+  { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help'], ['par', 'Par rīku', 'info'], ['privatums', 'Privātuma politika', 'shield']] },
 ];
 const PAGE_TITLES = Object.fromEntries(NAV.flatMap(g => g.items.map(i => [i[0], i[1]])));
 let current = 'parskats';
@@ -1028,11 +1039,11 @@ function render() {
   renderNav();
   $('#top-title').textContent = PAGE_TITLES[current] || 'Terminālis';
   const main = $('#main');
-  main.innerHTML = PAGES[current].render();
+  main.innerHTML = PAGES[current].render() + footerHTML();
   PAGES[current].mount?.();
   window.scrollTo(0, 0);
 }
-function refresh() { const y = window.scrollY; renderNav(); $('#main').innerHTML = PAGES[current].render(); PAGES[current].mount?.(); window.scrollTo(0, y); }
+function refresh() { const y = window.scrollY; renderNav(); $('#main').innerHTML = PAGES[current].render() + footerHTML(); PAGES[current].mount?.(); window.scrollTo(0, y); }
 
 /* ---------- Motivācija ---------- */
 const QUOTES = [
@@ -1086,6 +1097,15 @@ const checkAch = debounce(() => {
    ========================================================= */
 function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : h < 18 ? 'Labdien' : 'Labvakar'; }
 const PAGES = {};
+const APP_VERSION = '5.2';
+function footerHTML() {
+  return `<footer class="app-foot">
+    <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
+    <div class="foot-dev">Izstrādātājs: <b>Jānis Eglis</b> · <a href="https://cadet.lv" target="_blank" rel="noopener">CADET.LV</a></div>
+    <nav class="foot-links"><a href="#par" data-go="par">Par rīku</a><a href="#privatums" data-go="privatums">Privātuma politika</a><a href="#palidziba" data-go="palidziba">Palīdzība</a><a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">GitHub</a></nav>
+    <div class="foot-copy muted small">© ${new Date().getFullYear()} Jānis Eglis · Dati glabājas tikai tavā pārlūkā</div>
+  </footer>`;
+}
 PAGES.parskats = {
   render() {
     const tw = totalWords(), goal = +S.settings.wordGoal || 0, pct = goal ? Math.min(100, Math.round(tw / goal * 100)) : 0;
@@ -2070,7 +2090,62 @@ PAGES.palidziba = {
         <details><summary><b>Vai var lietot telefonā?</b></summary><p style="margin-top:6px">Jā — izkārtojums pielāgojas jebkuram ekrānam. Pārlūka izvēlnē “Pievienot sākuma ekrānam” to var instalēt kā lietotni. Dati telefonā ir atsevišķi no datora.</p></details>
       </div></section>
     </div>
-    <p class="muted small" style="text-align:center;margin-top:24px">Terminālis v5 · akadēmiskā darba panelis · <a href="https://cadet.lv" target="_blank" rel="noopener">CADET.LV</a></p>`;
+`;
+  },
+};
+
+/* =========================================================
+   LAPAS: Par rīku un Privātuma politika
+   ========================================================= */
+PAGES.par = {
+  render() {
+    return `
+    <div class="page-head"><div><h1>Par rīku</h1><p>Terminālis v${APP_VERSION} · akadēmiskā darba panelis</p></div></div>
+    <div class="grid cols-2">
+      <section class="card"><div class="card-head"><h2>${ico('info')} Kas ir Terminālis</h2></div>
+        <p>Terminālis ir bezmaksas tīmekļa panelis, kas palīdz studentam izstrādāt bakalaura, maģistra, diplomdarbu vai kursa darbu. Pašu darbu raksti Word. Panelī seko termiņam un progresam, pārbaudi darbu, kārto avotus, izvelc prasības no metodiskajām vadlīnijām un strādā fokusētos posmos.</p>
+        <p style="margin-top:10px">Panelis <b>neraksta darbu tavā vietā</b> un neaizstāj darba vadītāja, recenzenta vai augstskolas vadlīniju norādes. Automātiskās pārbaudes rāda, kur ir vērts paskatīties. Gala lēmumu pieņem cilvēks.</p></section>
+      <section class="card"><div class="card-head"><h2>${ico('pen')} Izstrādātājs</h2></div>
+        <div class="row nowrap" style="gap:14px;align-items:center"><div class="brand-mark" style="width:56px;height:56px;flex:none">${$('.brand-mark')?.innerHTML || ''}</div>
+          <div><b style="font-size:18px">Jānis Eglis</b><div class="muted">Izstrāde, dizains un saturs</div><a href="https://cadet.lv" target="_blank" rel="noopener">CADET.LV</a></div></div>
+        <hr class="sep"><div class="stack small">
+          <div>Pirmkods: <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">github.com/cadet-tools/TEACHING-PANEL</a></div>
+          <div>Saistītais rīks: <a href="https://github.com/cadet-tools/cheaker" target="_blank" rel="noopener">CHEAKER</a> — darbu pārbaude instruktoriem un pasniedzējiem</div>
+          <div>Ieteikumi un kļūdu ziņojumi: caur cadet.lv vai GitHub repozitoriju</div></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('list')} Iespējas</h2></div><ul style="padding-left:18px" class="stack small">
+        <li><b>Mans darbs</b>: Word/PDF pārbaude (apjoms, struktūra, atsauces ↔ avotu saraksts, tabulas un attēli, noformējums), versiju vēsture, nodaļu statuss un vadītāja piezīmes</li>
+        <li><b>CHEAKER savienojums</b>: darbu var pārbaudīt tāpat, kā to redzēs pārbaudītājs</li>
+        <li><b>Avoti</b>: APA 7 un ISO 690 ģenerators, ielāde pēc DOI/ISBN, kvalitātes pārbaude, datu bāzes un meklēšanas žurnāls</li>
+        <li><b>Vadlīnijas</b>: prasību izvilkums ar dokumenta un lappuses norādi, prasību saraksts</li>
+        <li><b>Plānošana</b>: termiņa atskaite, temps, uzdevumi, fokusa taimeris, sasniegumi</li>
+        <li>Darbojas datorā, planšetē un telefonā, ir gaišais un tumšais režīms, var instalēt kā lietotni un lietot bezsaistē</li></ul></section>
+      <section class="card"><div class="card-head"><h2>${ico('book')} Izmantotās bibliotēkas</h2></div><div class="table-wrap"><table><thead><tr><th>Bibliotēka</th><th>Lietojums</th><th>Licence</th></tr></thead><tbody>
+        <tr><td>pdf.js 3.11 (Mozilla)</td><td>PDF teksta nolasīšana</td><td>Apache 2.0</td></tr>
+        <tr><td>mammoth.js 1.6</td><td>Word (.docx) teksta nolasīšana</td><td>BSD-2-Clause</td></tr>
+        <tr><td>academic.js</td><td>Akadēmiskā pārbaude (kopīga ar CHEAKER)</td><td>CADET.LV</td></tr>
+        <tr><td>Crossref REST API, Open Library API</td><td>Avotu dati pēc DOI / ISBN</td><td>Publiski API</td></tr></tbody></table></div>
+        <p class="help" style="margin-top:8px">Bibliotēkas tiek ielādētas no cdnjs.cloudflare.com tikai tad, kad tās vajadzīgas.</p></section>
+      <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('alert')} Atbildības ierobežojums</h2></div>
+        <p class="small">Rīks tiek nodrošināts “tāds, kāds tas ir”. Automātiskā analīze (vārdu skaits, atsauču salīdzināšana, prasību izvilkums, CHEAKER pazīmes) var būt neprecīza vai nepilnīga. Pirms iesniegšanas pārbaudi darbu pēc savas augstskolas oficiālajām vadlīnijām un vadītāja norādēm. Izstrādātājs neatbild par datu zudumu pārlūkā. Regulāri veido kopiju (<a href="#iestatijumi" data-go="iestatijumi">Iestatījumi → Dati</a>).</p></section>
+    </div>`;
+  },
+};
+PAGES.privatums = {
+  render() {
+    const sec = (t, b) => `<section class="card"><h2 style="font-size:16px;margin-bottom:8px">${t}</h2><div class="small stack" style="gap:6px">${b}</div></section>`;
+    return `
+    <div class="page-head"><div><h1>Privātuma politika</h1><p>Spēkā no 2026. gada 12. decembra · Terminālis v${APP_VERSION}</p></div></div>
+    <div class="warn-box" style="background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)">${ico('shield')}<div><b>Īsumā:</b> Terminālis nevāc personas datus. Viss, ko ievadi vai ieliec (darba fails, avoti, piezīmes, vadlīnijas), glabājas <b>tikai tavā pārlūkā tavā ierīcē</b>. Rīkam nav servera daļas, kontu, sīkdatņu, reklāmu vai analītikas.</div></div>
+    <div class="grid cols-2">
+      ${sec('1. Pārzinis un saziņa', `<p>Rīka izstrādātājs: <b>Jānis Eglis</b> (CADET.LV, <a href="https://cadet.lv" target="_blank" rel="noopener">cadet.lv</a>). Jautājumus par privātumu var uzdot caur cadet.lv vai GitHub repozitorijā <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">cadet-tools/TEACHING-PANEL</a>.</p><p>Izstrādātājam nav piekļuves taviem datiem. Tie netiek nosūtīti izstrādātājam vai citām personām.</p>`)}
+      ${sec('2. Kādi dati tiek glabāti un kur', `<ul style="padding-left:18px"><li><b>localStorage</b>: iestatījumi, profils (vārds, darba nosaukums, ja to ieraksti), uzdevumi, avoti, prasību saraksts, versiju kopsavilkumi, statistika.</li><li><b>IndexedDB</b>: ieliktais darba fails un tā nolasītais teksts, vadlīniju dokumenti, kopijas, piesaistītā faila atļauja.</li><li><b>Kešatmiņa (service worker)</b>: tikai paša rīka faili (lapa, ikonas, bibliotēkas) darbam bezsaistē. Tavi dati tajā netiek glabāti.</li></ul><p>Dati paliek ierīcē, līdz tos izdzēs pats vai notīrīsi pārlūka datus.</p>`)}
+      ${sec('3. Ārējie pieprasījumi', `<p>Rīks sazinās ar ārējiem pakalpojumiem tikai šādos gadījumos:</p><ul style="padding-left:18px"><li><b>GitHub Pages</b>: rīka ielāde. GitHub kā mitinātājs var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privātuma paziņojumu</a>).</li><li><b>cdnjs.cloudflare.com</b>: PDF un Word lasīšanas bibliotēku ielāde, kad pirmo reizi ieliec šādu failu. Tavs fails netiek sūtīts.</li><li><b>Crossref</b> un <b>Open Library</b>: tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li><li>Saites, ko atver pats (datu bāzes, mūzika, likumi.lv u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgās vietnes noteikumi.</li></ul>`)}
+      ${sec('4. Savienojums ar CHEAKER', `<p>Spiežot “Pārbaudīt CHEAKER”, tavs darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> ar <code>postMessage</code>. Fails netiek augšupielādēts serverī. Panelis failu nosūta tikai uz adresi, kas norādīta iestatījumos (noklusējums: cadet-tools.github.io/cheaker).</p><p>CHEAKER atpakaļ nosūta tikai rezultāta kopsavilkumu (pazīmju līmenis, stila indekss, skaitļi). Uz pašu CHEAKER attiecas tā privātuma politika (cilne “Privātums”).</p>`)}
+      ${sec('5. Sīkdatnes un izsekošana', `<p>Rīks neizmanto sīkdatnes, analītiku, reklāmas vai citus izsekošanas rīkus un neveido lietotāja profilu.</p>`)}
+      ${sec('6. Tavas iespējas', `<ul style="padding-left:18px"><li><b>Eksportēt</b> visus datus vienā failā: <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi → Lejupielādēt pilnu kopiju</a>.</li><li><b>Dzēst</b> visus datus: <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi → Dzēst visus datus</a>, vai notīrot pārlūka vietnes datus.</li><li>Pēc izvēles <b>piesaistīt failu datorā</b>, kur dati tiek saglabāti tavā izvēlētajā vietā. Tavā datorā vai mākoņmapē tos pārvaldi pats.</li></ul>`)}
+      ${sec('7. Citu personu dati', `<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām panelī un ieliktajā failā izmantot anonimizētus datus.</p>`)}
+      ${sec('8. Izmaiņas', `<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā un GitHub repozitorijā ar jaunu spēkā stāšanās datumu.</p>`)}
+    </div>`;
   },
 };
 
