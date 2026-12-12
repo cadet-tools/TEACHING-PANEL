@@ -11,7 +11,7 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raks
 | Sadaļa | Funkcijas |
 |---|---|
 | **Pārskats** | Atskaite līdz termiņam, dienas vārdu temps (no ieliktajām darba versijām), progress, darba sērija, 14 dienu grafiks, sasniegumi, motivācija |
-| **Mans darbs** | Darbu raksti Word kā parasti, šeit ieliec failu (.docx/.pdf): vārdi pamattekstā un pa nodaļām, struktūra, **atsauces tekstā ↔ avotu saraksts**, avotu saraksta kvalitāte, tabulu/attēlu numerācija, noformējuma sīkumi, versiju vēsture, nodaļu statuss, vadītāja piezīmes → uzdevumi, akadēmiskās frāzes kopēšanai |
+| **Mans darbs** | Darbu raksti Word kā parasti, šeit ieliec failu (.docx, .doc, .odt, .rtf, .pdf, .html, .txt): vārdi pamattekstā un pa nodaļām, struktūra, **atsauces tekstā ↔ avotu saraksts**, avotu saraksta kvalitāte, tabulu/attēlu numerācija, noformējuma sīkumi, versiju vēsture, nodaļu statuss, vadītāja piezīmes → uzdevumi, akadēmiskās frāzes kopēšanai |
 | **CHEAKER** | Poga **Pārbaudīt CHEAKER** atver [CHEAKER](https://github.com/cadet-tools/cheaker) un nodod tam darbu: redzi to, ko redzēs pārbaudītājs (metadati, AI pazīmes, stils, jautājumi). Rezultāts atgriežas panelī |
 | **Uzdevumi** | Darāmie darbi ar prioritāti, termiņu un nodaļu |
 | **Fokuss** | Pomodoro taimeris (25/50/90 min), statistika, skaņas signāls un paziņojumi, fona mūzikas saites |
