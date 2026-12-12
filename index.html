@@ -458,6 +458,18 @@ body.gated{overflow:hidden}
 .ai-text{margin-top:10px;font-size:14.5px;line-height:1.6}.ai-text .ai-h{font-size:15.5px;margin:12px 0 4px}.ai-text h4{font-size:14px;margin:10px 0 2px}
 .ai-ul{padding-left:20px;margin:4px 0}.ai-ul li{margin:2px 0}
 
+.acct-chip{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.acct-chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+.acct-chip img,.acct-chip .ac-ini{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover}
+.acct-chip .ac-ini{display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700}
+.acct-chip .ac-ini.g{background:var(--accent-soft);color:var(--accent-2)}
+.acct-chip .ac-nm{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.acct-chip .ac-nm b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-chip .ac-nm small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1024px) and (min-width:761px){.acct-chip{justify-content:center;padding:6px}.acct-chip .ac-nm{display:none}}
+.gate-card .btn{white-space:normal;line-height:1.35;text-align:center}
+.sidebar>.acct-chip{margin:0 0 4px}
+
 </style>
 </head>
 <body>
@@ -503,6 +515,7 @@ body.gated{overflow:hidden}
 </svg></div>
       <div><b>Terminālis</b><small>akadēmiskā darba panelis</small></div>
     </div>
+    <button class="acct-chip" id="acct-chip" data-act="acctChip"></button>
     <nav id="nav"></nav>
     <div class="sidebar-foot">
       <button class="mini-timer" id="mini-timer" data-go="fokuss" title="Fokusa taimeris darbojas"></button>
@@ -1305,7 +1318,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.1';
+const APP_VERSION = '6.2';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2830,6 +2843,10 @@ const TOOLS = [
     desc: 'Teksta pārfrāzēšana, gramatikas pārbaude un kopsavilkumi daudzās valodās, arī latviski.',
     feats: ['Pārfrāzēšana vairākos režīmos (formāls, vienkāršs u. c.)', 'Gramatikas un pareizrakstības pārbaude', 'Kopsavilkumu veidošana garam tekstam', 'Tulkošana'],
     tips: ['Izmanto, lai <b>uzlabotu sava teksta skaidrību</b> — pēc tam vienmēr pārlasi un labo', 'Pārbaudi, vai nav mainījusies nozīme un vai termini palikuši precīzi', 'Pārfrāzēta cita autora doma <b>joprojām prasa atsauci</b> uz avotu', 'Nepārfrāzē tiešos citātus un definīcijas no normatīvajiem aktiem'] },
+  { id: 'humanize', cat: 'Valoda un stils', name: 'Humanize AI Text', url: 'https://humanizeaitext.ai/lv', free: 'Bezmaksas ar limitiem',
+    desc: 'Pārveido AI ģenerētu tekstu, lai tas skanētu dabiskāk un cilvēciskāk; pieejams latviešu valodā.',
+    feats: ['Teksta pārrakstīšana dabiskākā stilā', 'Vairāki pārrakstīšanas režīmi', 'Darbojas ar latviešu un citām valodām'],
+    tips: ['Pēc pārveides pārlasi tekstu: pārbaudi nozīmi, terminus un faktus', 'Citātiem un definīcijām jāpaliek nemainītiem, un atsauces jāsaglabā', 'Lietotājs pats atbild par rīka izmantošanu atbilstoši savas augstskolas noteikumiem'] },
   { id: 'valoda', cat: 'Valoda un stils', name: 'Latviešu valodas aģentūra', url: 'https://valoda.lv/', free: 'Bezmaksas',
     desc: 'Valodas konsultācijas, ieteikumi par pareizrakstību un valodas lietojumu.',
     feats: ['Atbildes uz biežākajiem valodas jautājumiem', 'Iespēja uzdot savu valodas jautājumu', 'Mācību un metodiskie materiāli'],
@@ -3383,7 +3400,7 @@ const GOOGLE_ON = !!(CFG.googleClientId && /apps\.googleusercontent\.com$/.test(
 const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
 const DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const STATE_FILE = 'terminalis-state.json';
-const LOCAL_ONLY = ['account', 'ui', 'pomo', 'fsName', 'chapters', 'activeChapter', 'srcQuery', 'srcFilter', 'srcSort', 'taskFilter', 'chkFilter', 'chkLevel', 'toolQuery', 'toolCat', 'structView'];
+const LOCAL_ONLY = ['localMode', 'account', 'ui', 'pomo', 'fsName', 'chapters', 'activeChapter', 'srcQuery', 'srcFilter', 'srcSort', 'taskFilter', 'chkFilter', 'chkLevel', 'toolQuery', 'toolCat', 'structView'];
 const SYNC_ARR = { tasks: 'id', sources: 'id', checklist: 'id', databases: 'id', radios: 'id', guidelines: 'id', 'work.versions': 'id', 'work.feedback': 'id', terms: 'id', toolsCustom: 'id' };
 const hintParam = new URLSearchParams(location.search).get('hint') || '';
 const isLocalDev = () => location.protocol === 'file:';
@@ -3441,8 +3458,9 @@ async function googleLogin(btn) {
       const keepTheme = S.settings.theme; S = defaultState(); S.settings.theme = keepTheme;
       for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); DOCS.clear(); WORK = null;
     }
+    S.localMode = false;
     S.account = { sub: info.sub, uid: await sha('terminalis:' + info.sub), email: info.email || '', name: info.name || info.email || 'Lietotājs', picture: info.picture || '', since: S.account?.since || Date.now() };
-    persistRaw(); closeGate();
+    persistRaw(); closeGate(); updateAcctChip();
     await syncNow(true);
     gaIdentify(); track('login', { method: 'Google' });
     toast(`Sveiks, ${S.account.name.split(' ')[0]}! Dati sinhronizējas ar tavu Google kontu.`);
@@ -3567,6 +3585,18 @@ function updateSyncUI() {
 /* ---------- Pieteikšanās ekrāns ---------- */
 function gateHTML() {
   const local = isLocalDev();
+  if (!GOOGLE_ON) return `<div class="gate-card">
+    <div class="gate-logo">${$('.brand-mark')?.innerHTML || ''}</div>
+    <h1>Terminālis</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
+    <button class="gate-btn google" data-act="googleNotReady">${ico('link')} <span>Pieslēgties ar Google</span></button>
+    <div class="warn-box" style="text-align:left;margin-top:14px">${ico('alert')}<div><b>Google pieslēgšanās vēl tiek iestatīta.</b> Administratoram jāieraksta Google Client ID failā <code>config.js</code> (sk. README “Google iestatīšana”). Pēc tam šī poga pieslēgs tavu Google kontu un dati sinhronizēsies visās ierīcēs.</div></div>
+    <button class="btn ghost" data-act="gateLocal" style="margin-top:6px">Pagaidām turpināt bez pieslēgšanās (dati tikai šajā ierīcē)</button>
+    <ul class="gate-list">
+      <li>${ico('shield')}<span>Pēc pieslēgšanās dati glabāsies <b>tavā Google Drive</b> slēptā mapē.</span></li>
+      <li>${ico('refresh')}<span><b>Visas tavas ierīces</b> rādīs to pašu.</span></li>
+    </ul>
+    <p class="gate-foot"><a href="privacy.html" target="_blank" rel="noopener">Privātuma politika</a> · Izstrādātājs Jānis Eglis</p>
+  </div>`;
   return `<div class="gate-card">
     <div class="gate-logo">${$('.brand-mark')?.innerHTML || ''}</div>
     <h1>Terminālis</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
@@ -3698,7 +3728,9 @@ function accountCardHTML() {
 Object.assign(ACT_EXTRA, {
   googleLogin(el) { googleLogin(el); },
   pillClick() { if (S.account && !tokenValid()) reconnect(); else go('iestatijumi'); },
-  gateLocal() { closeGate(); },
+  gateLocal() { S.localMode = true; persistRaw(); closeGate(); initConsent(); updateAcctChip(); },
+  googleNotReady() { toast('Google pieslēgšanās vēl nav iestatīta — administratoram jāaizpilda config.js', 'err'); },
+  acctChip() { if (S.account) go('iestatijumi'); else { S.localMode = false; showGate(); } },
   cloudReconnect() { reconnect(); },
   cloudSync() { if (tokenValid()) syncNow(true); else reconnect(); },
   cloudQR() { showPhoneQR(); },
@@ -3727,10 +3759,17 @@ async function doLogout(wipe) {
 }
 
 /* ---------- Palaišana ---------- */
+function updateAcctChip() {
+  const el = $('#acct-chip'); if (!el) return;
+  const a = S.account;
+  el.innerHTML = a ? `${a.picture ? `<img src="${esc(a.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="ac-ini">${esc((a.name || '?')[0])}</span>`}<span class="ac-nm"><b>${esc(a.name)}</b><small>${esc(a.email)}</small></span>`
+    : `<span class="ac-ini g">${ico('link')}</span><span class="ac-nm"><b>Pieslēgties ar Google</b><small>${GOOGLE_ON ? 'sinhronizēt visās ierīcēs' : 'vēl tiek iestatīts'}</small></span>`;
+  el.title = a ? 'Konts un sinhronizācija' : 'Pieslēgties ar Google';
+}
 function initCloud() {
-  prevIds = collectIds();
-  if (!GOOGLE_ON) { initConsent(); return; }
-  if (!S.account) { showGate(); return; }
+  prevIds = collectIds(); updateAcctChip();
+  if (!S.account && (!S.localMode || (GOOGLE_ON && !isLocalDev()))) { showGate(); return; }
+  if (!GOOGLE_ON || !S.account) { initConsent(); return; }
   setSync('auth'); initConsent();
 }
 
