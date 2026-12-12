@@ -374,7 +374,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
 
 /* ---------- Kājene ---------- */
 .app-foot{margin-top:40px;padding:20px 4px 4px;border-top:1px solid var(--border);display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;align-items:center;font-size:14px}
-.foot-brand{display:flex;gap:10px;align-items:center}
+.foot-brand{display:flex;gap:12px;align-items:center;text-align:left}.foot-brand .foot-logo{flex:none}
 .foot-logo{width:30px;height:30px;display:block;flex:none}.foot-logo svg{width:30px;height:30px;display:block}
 .foot-dev{justify-self:center}
 .foot-links{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
@@ -533,7 +533,7 @@ body.gated{overflow:hidden}
 .conn-head{position:relative;--connection-color:var(--green)}
 .conn-head[data-connection="pending"]{--connection-color:var(--amber)}
 .conn-head:is([data-connection="offline"],[data-connection="unavailable"]){--connection-color:var(--red)}
-.conn-head::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--connection-color);opacity:.7;pointer-events:none;transform-origin:left}
+.conn-head::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--connection-color);opacity:.7;pointer-events:none;transform-origin:center}
 .conn-desk{display:flex;justify-content:flex-end;align-items:center;height:34px;padding:0 clamp(16px,3vw,40px);border-bottom:1px solid color-mix(in srgb,var(--connection-color) 40%,var(--border));position:sticky;top:0;z-index:25;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
 .conn-text{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--connection-color);white-space:nowrap}
 .conn-text::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--connection-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--connection-color) 22%,transparent)}
@@ -1260,7 +1260,9 @@ function today() {
   }
   return S.daily[k];
 }
-function trackWords() { const d = today(); d.written = Math.max(0, totalWords() - d.start); }
+function trackWords() { const d = today();
+  // pirmā ieliktā versija nav šodien uzrakstīts teksts
+  const vs = S.work.versions || [], first = vs[vs.length - 1]; if (first && !d.fixed && dKey(new Date(first.at)) === dKey() && d.start < (first.mainWords || first.words || 0)) { d.start = first.mainWords || first.words || 0; d.fixed = 1; } d.written = Math.max(0, totalWords() - d.start); }
 function streak() {
   const act = k => { const x = S.daily[k]; return x && (x.written > 0 || x.pomos > 0); };
   const d = new Date(); let n = 0;
@@ -1408,7 +1410,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.4';
+const APP_VERSION = '6.5.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2453,13 +2455,13 @@ PAGES.palidziba = {
         <div><kbd>Ctrl</kbd> + <kbd>K</kbd> vai <kbd>/</kbd> — meklēt visā panelī</div>
         <div><kbd>Esc</kbd> — aizvērt logu / izvēlni</div>
         <div><kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> — pāriet uz sadaļu</div></div></section>
-      <section class="card"><div class="card-head"><h2>${ico('shield')} Privātums un drošība</h2></div><p class="small">Panelis darbojas pilnībā tavā pārlūkā. Darba fails, avoti un dokumenti netiek sūtīti uz serveri. Nosūtot darbu uz CHEAKER, fails tiek nodots citai cilnei tavā pārlūkā (arī tur bez servera). Internets tiek izmantots tikai: DOI/ISBN ielādei (Crossref, Open Library), PDF/DOCX lasīšanas bibliotēkas ielādei (cdnjs) un saitēm, kuras atver pats. Panelis neraksta darbu tavā vietā un neaizstāj vadītāja vai vadlīniju norādes.</p></section>
+      <section class="card"><div class="card-head"><h2>${ico('shield')} Privātums un drošība</h2></div><p class="small">${S.account ? 'Panelis darbojas tavā pārlūkā, un dati sinhronizējas tikai ar <b>tavu paša Google Drive</b> (slēptā rīka mapē) — izstrādātājam servera nav, un tavus datus neviens cits neredz.' : 'Panelis darbojas pilnībā tavā pārlūkā. Darba fails, avoti un dokumenti netiek sūtīti uz serveri.'} Nosūtot darbu uz CHEAKER, fails tiek nodots citai cilnei tavā pārlūkā (arī tur bez servera). Internets tiek izmantots tikai: DOI/ISBN ielādei (Crossref, Open Library), PDF/DOCX lasīšanas bibliotēkas ielādei (cdnjs) un saitēm, kuras atver pats. Panelis neraksta darbu tavā vietā un neaizstāj vadītāja vai vadlīniju norādes.</p></section>
       <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('help')} Biežākie jautājumi</h2></div><div class="stack small">
-        <details><summary><b>Atvēru paneli citā datorā — kur ir mani dati?</b></summary><p style="margin-top:6px">Dati glabājas tajā pārlūkā, kurā tos ievadīji. Pārnes tos ar “Lejupielādēt pilnu kopiju” → “Ielādēt kopiju no faila”.</p></details>
+        <details><summary><b>Atvēru paneli citā datorā — kur ir mani dati?</b></summary><p style="margin-top:6px">${S.account ? 'Pieslēdzies ar to pašu Google kontu — darbi, avoti, uzdevumi, progress un ieliktais darba fails sinhronizējas caur tavu Google Drive automātiski. Statusu rāda savienojuma josla augšā.' : 'Bez Google pieslēgšanās dati glabājas tajā pārlūkā, kurā tos ievadīji. Pieslēdzies ar Google, lai tie būtu visās ierīcēs, vai pārnes ar “Lejupielādēt pilnu kopiju” → “Ielādēt kopiju no faila”.'}</p></details>
         <details><summary><b>Vai izvilkumam no vadlīnijām var pilnībā uzticēties?</b></summary><p style="margin-top:6px">Nē. Tas palīdz ātri atrast vietas dokumentā, bet var kļūdīties. Tāpēc pie katra fragmenta ir lappuse un poga “Pārbaudīt oriģinālā”.</p></details>
         <details><summary><b>Kāpēc vārdu vai lappušu skaits atšķiras no Word?</b></summary><p style="margin-top:6px">Panelis skaita pamatteksta vārdus (no Ievada līdz avotu sarakstam, bez satura, anotācijas un pielikumiem). Lappuses ir aptuvenas (300 vārdi/lpp.) — precīzo skaitu skaties Word.</p></details>
         <details><summary><b>Kas ir CHEAKER?</b></summary><p style="margin-top:6px">Rīks, ar ko instruktori un pasniedzēji pārbauda iesniegtos darbus (metadati, AI pazīmes, stils, atsauces). Pārbaudot savu darbu pirms iesniegšanas, redzi to pašu, ko redzēs pārbaudītājs, un vari laikus izlabot kļūdas.</p></details>
-        <details><summary><b>Vai var lietot telefonā?</b></summary><p style="margin-top:6px">Jā — izkārtojums pielāgojas jebkuram ekrānam. Pārlūka izvēlnē “Pievienot sākuma ekrānam” to var instalēt kā lietotni. Dati telefonā ir atsevišķi no datora.</p></details>
+        <details><summary><b>Vai var lietot telefonā?</b></summary><p style="margin-top:6px">Jā — izkārtojums pielāgojas jebkuram ekrānam. To var instalēt kā lietotni — sk. sadaļu <a href="#instalet" data-go="instalet">Instalēt lietotni</a>. Pieslēdzoties ar to pašu Google kontu, telefonā redzi to pašu, ko datorā.</p></details>
       </div></section>
     </div>
 `;
