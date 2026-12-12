@@ -115,7 +115,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:14px 0}
 .progress>i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .5s}
 .progress.amber>i{background:var(--amber)}
 
-.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:linear-gradient(135deg,var(--surface) 0%,var(--surface) 55%,var(--accent-soft) 100%)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:linear-gradient(135deg,var(--surface) 0%,var(--surface) 55%,var(--accent-soft) 100%)}
 .hero h2{font-family:var(--serif);font-size:clamp(19px,1.8vw,24px);line-height:1.25}
 .countdown{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .cd{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-width:78px;text-align:center}
@@ -470,6 +470,28 @@ body.gated{overflow:hidden}
 .gate-card .btn{white-space:normal;line-height:1.35;text-align:center}
 .sidebar>.acct-chip{margin:0 0 4px}
 
+/* ---------- Meklēšana ---------- */
+.search-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--muted);font:inherit;font-size:14px;cursor:pointer;margin-bottom:4px}
+.search-btn:hover{border-color:var(--accent);color:var(--text)}
+.search-btn .sb-l{flex:1;text-align:left}.search-btn .sb-ico{display:grid;line-height:0}
+@media (max-width:1024px) and (min-width:761px){.search-btn{justify-content:center}.search-btn .sb-l,.search-btn kbd{display:none}}
+.search-input{font-size:17px;padding:12px 14px}
+.search-res{margin-top:10px;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.search-g{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:650;margin:10px 4px 4px}
+.search-item{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:none;color:var(--text);font:inherit;cursor:pointer}
+.search-item>svg{color:var(--accent);margin-top:2px}.search-item span{min-width:0;display:flex;flex-direction:column}
+.search-item b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}.search-item small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-item:hover,.search-item.sel{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.search-empty{color:var(--muted);font-size:14px;padding:14px 4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Vidēji ekrāni: pārskata galvenā kartīte pa visu platumu */
+@media (max-width:1400px){.dash>.hero,.dash>.hero+.card{grid-column:span 12}}
+@media (max-width:520px){.hero{grid-template-columns:1fr}.hero .ring{justify-self:center}}
+.ac-pills .ac-pill{white-space:normal!important;max-width:100%;overflow-wrap:anywhere}
+.task-grid{display:grid;gap:12px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.task-grid>label:first-child{grid-column:1/-1}
+@media (min-width:1300px){.task-grid{grid-template-columns:minmax(220px,3fr) repeat(3,minmax(130px,1fr)) auto}.task-grid>label:first-child{grid-column:auto}}
+@media (max-width:760px){.form-grid{grid-template-columns:1fr!important}.card .row>label.f{min-width:0!important;flex-basis:100%}}
+
 </style>
 </head>
 <body>
@@ -516,6 +538,7 @@ body.gated{overflow:hidden}
       <div><b>Terminālis</b><small>akadēmiskā darba panelis</small></div>
     </div>
     <button class="acct-chip" id="acct-chip" data-act="acctChip"></button>
+    <button class="search-btn" data-act="search" title="Meklēt (Ctrl+K)"><span class="sb-ico"></span><span class="sb-l">Meklēt…</span><kbd>Ctrl K</kbd></button>
     <nav id="nav"></nav>
     <div class="sidebar-foot">
       <button class="mini-timer" id="mini-timer" data-go="fokuss" title="Fokusa taimeris darbojas"></button>
@@ -529,6 +552,7 @@ body.gated{overflow:hidden}
       <button class="btn icon ghost" data-act="openNav" aria-label="Atvērt izvēlni" id="menu-btn"></button>
       <b id="top-title">Terminālis</b>
       <button class="mini-timer" id="mini-timer-top" data-go="fokuss"></button>
+      <button class="btn icon ghost" data-act="search" aria-label="Meklēt" id="search-btn-top"></button>
       <button class="btn icon ghost" data-act="toggleTheme" aria-label="Mainīt režīmu" id="theme-btn-top"></button>
     </header>
     <main class="main" id="main" tabindex="-1"></main>
@@ -1318,7 +1342,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.2';
+const APP_VERSION = '6.3.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1337,7 +1361,7 @@ PAGES.parskats = {
     const tasks = S.tasks.filter(t => !t.done).sort((a, b) => prioW[a.prio] - prioW[b.prio] || (a.due || '9').localeCompare(b.due || '9')).slice(0, 5);
     const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = dKey(d); return { k, d, w: (S.daily[k] || {}).written || 0 }; });
     const maxW = Math.max(50, ...days.map(x => x.w));
-    const backupOld = (!S.lastBackup || Date.now() - S.lastBackup > 7 * 864e5) && tw > 200;
+    const backupOld = !S.account && (!S.lastBackup || Date.now() - S.lastBackup > 7 * 864e5) && tw > 200;
     const quotes = allQuotes();
     const p = S.profile;
     return `
@@ -1428,7 +1452,7 @@ PAGES.uzdevumi = {
       <li>Norādi <b>prioritāti</b> un pēc vajadzības <b>termiņu</b> — nokavētie tiks iezīmēti sarkanā krāsā. Svarīgākie redzami arī Pārskatā.</li>
       <li>Ātrais veids: sāc tekstu ar <b>!</b> — uzdevums automātiski saņems augstu prioritāti.</li></ul>`)}
     <div class="card" style="margin-bottom:16px">
-      <div class="form-grid" style="grid-template-columns:minmax(220px,3fr) repeat(3,minmax(140px,1fr)) auto;align-items:end">
+      <div class="form-grid task-grid">
         <label class="f">Uzdevums<input id="t-text" placeholder="Piem., Uzrakstīt secinājumus"></label>
         <label class="f">Prioritāte<select id="t-prio"><option value="high">Augsta</option><option value="med" selected>Vidēja</option><option value="low">Zema</option></select></label>
         <label class="f">Termiņš<input type="date" id="t-due"></label>
@@ -2299,6 +2323,7 @@ PAGES.palidziba = {
         <tr><td><b>Struktūras paraugi</b></td><td>Darba uzbūve 9 nozarēs, apjoms, metodes, formulējumu paraugi, Word veidne ar pareiziem stiliem</td></tr>
         <tr><td><b>Vadlīnijas</b></td><td>Prasību izvilkums no PDF/DOCX ar lappušu norādēm</td></tr></tbody></table></div></section>
       <section class="card"><div class="card-head"><h2>${ico('settings')} Īsinājumtaustiņi</h2></div><div class="stack small">
+        <div><kbd>Ctrl</kbd> + <kbd>K</kbd> vai <kbd>/</kbd> — meklēt visā panelī</div>
         <div><kbd>Esc</kbd> — aizvērt logu / izvēlni</div>
         <div><kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> — pāriet uz sadaļu</div></div></section>
       <section class="card"><div class="card-head"><h2>${ico('shield')} Privātums un drošība</h2></div><p class="small">Panelis darbojas pilnībā tavā pārlūkā. Darba fails, avoti un dokumenti netiek sūtīti uz serveri. Nosūtot darbu uz CHEAKER, fails tiek nodots citai cilnei tavā pārlūkā (arī tur bez servera). Internets tiek izmantots tikai: DOI/ISBN ielādei (Crossref, Open Library), PDF/DOCX lasīšanas bibliotēkas ielādei (cdnjs) un saitēm, kuras atver pats. Panelis neraksta darbu tavā vietā un neaizstāj vadītāja vai vadlīniju norādes.</p></section>
@@ -2551,6 +2576,8 @@ async function addWorkFile(file) {
     const prev = lastVersion();
     const v = { id: uid(), at: Date.now(), name: file.name, kind, size: file.size, words: acad.words, mainWords: acad.mainWords, pagesEst: acad.pagesEst, cites: acad.cites, refs: acad.refsCount, orphan: acad.orphan.length, uncited: acad.uncited.length, counts: acad.counts, headings, cheaker: null };
     S.work.versions.unshift(v); S.work.versions = S.work.versions.slice(0, 100);
+    // pirmā versija ir esošais darbs, nevis šodien uzrakstītais — to dienas pieaugumā neskaita
+    if (!prev) { const d = today(); d.start = v.mainWords || v.words || 0; }
     trackWords(); save(); checkAch(); track('work_upload', { format: kind, words: acad.mainWords });
     toast(prev ? `Jauna versija: ${nf(v.mainWords)} vārdi (${v.mainWords - (prev.mainWords || 0) >= 0 ? '+' : ''}${nf(v.mainWords - (prev.mainWords || 0))})` : `Darbs ielikts: ${nf(v.mainWords)} vārdi pamattekstā`);
     if (current === 'darbs' || current === 'parskats' || current === 'parbaude') refresh();
@@ -3774,6 +3801,79 @@ function initCloud() {
 }
 
 /* =========================================================
+   MEKLĒŠANA: viss panelis vienā logā (Ctrl+K)
+   Meklē sadaļās, uzdevumos, avotos, prasībās, vadlīnijās,
+   darba tekstā, rīkos. Meklējums tiek saglabāts adresē (?q=)
+   un nosūtīts analītikai kā vietnes meklēšana.
+   ========================================================= */
+const PAGE_WORDS = {
+  parskats: 'pārskats termiņš atskaite progress sērija sasniegumi motivācija temps', darbs: 'mans darbs ielikt word pdf pārbaude nodaļas versijas termini terminoloģija ai cheaker vadītāja piezīmes',
+  uzdevumi: 'uzdevumi darāmie darbi termiņš prioritāte', fokuss: 'fokuss pomodoro taimeris mūzika radio pauze', riki: 'rīki grammarly tulkošana tilde deepl google translate hugo termini zotero ai chatgpt claude gemini saišu tīrītājs formatējums notepad humanize',
+  avoti: 'avotu bibliotēka apa iso 690 doi isbn citēšana atsauce ģenerators', parbaude: 'avotu pārbaude kļūdas necitēti atsauces statistika', datubazes: 'datu bāzes google scholar pubmed eric ebsco meklēšanas žurnāls',
+  struktura: 'struktūras paraugi nozare veidne word ievads mērķis uzdevumi hipotēze secinājumi anotācija', vadlinijas: 'vadlīniju izvilkums metodiskie norādījumi pdf nolikums prasības', prasibas: 'prasību saraksts pārbaudes saraksts iesniegšana',
+  iestatijumi: 'iestatījumi konts google sinhronizācija krāsas tēma tumšais režīms profils augstskola ai atslēga kopija dati eksports', palidziba: 'palīdzība jautājumi īsinājumtaustiņi kā lietot', par: 'par rīku izstrādātājs licences', privatums: 'privātuma politika dati sīkdatnes analītika',
+};
+const qNorm = s => norm(s).replace(/\s+/g, ' ');
+function searchAll(q) {
+  const n = qNorm(q); if (n.length < 2) return [];
+  const words = n.split(' '), hit = t => { const x = qNorm(t); return words.every(w => x.includes(w)); };
+  const snip = (t, max = 110) => { const x = String(t || ''), i = qNorm(x).indexOf(words[0]); const s = Math.max(0, i - 40); return (s ? '…' : '') + x.slice(s, s + max) + (s + max < x.length ? '…' : ''); };
+  const out = [];
+  NAV.flatMap(g => g.items).forEach(([id, label, ic]) => { if (hit(label + ' ' + (PAGE_WORDS[id] || ''))) out.push({ g: 'Sadaļas', ic, t: label, s: 'Atvērt sadaļu', go: id }); });
+  S.tasks.forEach(t => { if (hit(t.text)) out.push({ g: 'Uzdevumi', ic: 'check', t: t.text, s: t.done ? 'Paveikts' : 'Aktīvs', go: 'uzdevumi' }); });
+  S.work.feedback.forEach(f => { if (hit(f.text)) out.push({ g: 'Vadītāja piezīmes', ic: 'pen', t: f.text, s: fmtDate(f.at), go: 'darbs' }); });
+  S.sources.forEach(s => { const blob = [s.authors, s.title, s.container, s.year, s.notes, s.tags].join(' '); if (hit(blob)) out.push({ g: 'Avoti', ic: 'book', t: (parseNames(s.authors)[0] ? fam(parseNames(s.authors)[0]) + ', ' : '') + (s.year || '') + ' — ' + (s.title || ''), s: s.notes && hit(s.notes) ? snip(s.notes) : TYPES[s.type]?.label, go: 'avoti', act: 'srcEdit', id: s.id }); });
+  S.checklist.forEach(c => { if (hit(c.text)) out.push({ g: 'Prasības', ic: 'list', t: c.text, s: c.docName ? `${c.docName} · ${unitLabel(c.kind, c.page)}` : c.cat, go: 'prasibas' }); });
+  (S.terms || []).forEach(t => { if (hit(t.term + ' ' + (t.variants || []).join(' '))) out.push({ g: 'Termini', ic: 'book', t: t.term, s: (t.variants || []).length ? 'Nevēlami: ' + t.variants.join(', ') : 'Mans termins', go: 'darbs' }); });
+  if (S.scratch && hit(S.scratch)) out.push({ g: 'Piezīmes', ic: 'pen', t: 'Ideju piezīmes', s: snip(S.scratch), go: 'darbs' });
+  let gc = 0; S.guidelines.forEach(g => { const d = DOCS.get(g.id); if (!d) return; d.pages.forEach((pg, i) => { if (gc < 12 && hit(pg)) { gc++; out.push({ g: 'Vadlīnijas', ic: 'file', t: snip(pg), s: `${d.name} · ${unitLabel(d.kind, i + 1)}`, act: 'openDoc', id: d.id, page: i + 1, q }); } }); });
+  if (WORK?.units) { let wc = 0; WORK.units.forEach(u => (u.text || '').split('\n').forEach(line => { if (wc < 12 && line.length > 20 && hit(line)) { wc++; out.push({ g: 'Mans darbs', ic: 'pen', t: snip(line), s: u.label, go: 'darbs' }); } })); }
+  TOOLS.concat(S.toolsCustom || []).forEach(t => { if (hit(t.name + ' ' + t.desc + ' ' + (t.feats || []).join(' ') + ' ' + t.cat)) out.push({ g: 'Rīki', ic: 'sparkle', t: t.name, s: t.desc, go: 'riki', url: t.url }); });
+  PROFILES.forEach(p => { if (hit(p.name + ' ' + p.parts.map(x => x[0]).join(' ') + ' ' + p.methods.join(' '))) out.push({ g: 'Struktūras paraugi', ic: 'target', t: p.name, s: p.parts.map(x => x[0]).join(' · ').slice(0, 110), go: 'struktura', view: p.id }); });
+  S.databases.forEach(d => { if (hit(d.name + ' ' + (d.note || '') + ' ' + (d.cat || ''))) out.push({ g: 'Datu bāzes', ic: 'database', t: d.name, s: d.note, go: 'datubazes' }); });
+  return out;
+}
+let searchSel = 0, searchList = [], searchTimer = null;
+function openSearch(q = '') {
+  openModal({ title: `${ico('search')} Meklēt Terminālī`, body: `<input id="s-q" class="search-input" placeholder="Meklē uzdevumos, avotos, prasībās, vadlīnijās, darbā, rīkos…" value="${esc(q)}" autocomplete="off"><div id="s-res" class="search-res"></div><p class="help" style="margin-top:10px"><kbd>↑</kbd> <kbd>↓</kbd> izvēlēties · <kbd>Enter</kbd> atvērt · <kbd>Esc</kbd> aizvērt · <kbd>Ctrl</kbd>+<kbd>K</kbd> jebkurā vietā</p>` });
+  const inp = $('#s-q'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  inp.addEventListener('input', () => { drawSearch(inp.value); clearTimeout(searchTimer); searchTimer = setTimeout(() => logSearch(inp.value), 1200); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); searchSel = Math.max(0, Math.min(searchList.length - 1, searchSel + (e.key === 'ArrowDown' ? 1 : -1))); markSel(); }
+    if (e.key === 'Enter' && searchList[searchSel]) { e.preventDefault(); logSearch(inp.value, true); pickSearch(searchSel); }
+  });
+  drawSearch(q);
+}
+function drawSearch(q) {
+  searchList = searchAll(q); searchSel = 0;
+  const box = $('#s-res'); if (!box) return;
+  if (qNorm(q).length < 2) { box.innerHTML = `<div class="search-empty">Ieraksti vismaz 2 burtus. Piemēri: <button class="btn sm ghost" data-act="searchTry" data-q="apa">apa</button><button class="btn sm ghost" data-act="searchTry" data-q="rindstarpa">rindstarpa</button><button class="btn sm ghost" data-act="searchTry" data-q="tulkošana">tulkošana</button><button class="btn sm ghost" data-act="searchTry" data-q="krāsas">krāsas</button></div>`; return; }
+  if (!searchList.length) { box.innerHTML = `<div class="search-empty">Nekas netika atrasts vārdam “${esc(q)}”.</div>`; return; }
+  let html = '', last = '';
+  searchList.slice(0, 60).forEach((r, i) => { if (r.g !== last) { html += `<div class="search-g">${esc(r.g)}</div>`; last = r.g; } html += `<button class="search-item" data-act="searchPick" data-i="${i}">${ico(r.ic)}<span><b>${esc(r.t)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</span></button>`; });
+  box.innerHTML = html + (searchList.length > 60 ? `<div class="search-empty">… un vēl ${searchList.length - 60}</div>` : ''); markSel();
+}
+function markSel() { $$('.search-item').forEach((b, i) => b.classList.toggle('sel', i === searchSel)); $$('.search-item')[searchSel]?.scrollIntoView({ block: 'nearest' }); }
+function logSearch(q, force) {
+  q = (q || '').trim(); if (q.length < 2) return;
+  try { const u = new URL(location.href); u.searchParams.set('q', q); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { }
+  if (force || q !== logSearch.last) { logSearch.last = q; track('view_search_results', { search_term: q, results: searchList.length }); }
+}
+function pickSearch(i) {
+  const r = searchList[i]; if (!r) return; closeModal();
+  if (r.view) S.structView = r.view;
+  if (r.act === 'openDoc') return openDoc(r.id, r.page, r.q);
+  if (r.go) go(r.go);
+  if (r.act === 'srcEdit') setTimeout(() => ACT.srcEdit({ dataset: { id: r.id } }), 120);
+}
+Object.assign(ACT_EXTRA, {
+  search() { openSearch(new URLSearchParams(location.search).get('q') || ''); },
+  searchPick(el) { logSearch($('#s-q')?.value, true); pickSearch(+el.dataset.i); },
+  searchTry(el) { const i = $('#s-q'); i.value = el.dataset.q; i.dispatchEvent(new Event('input')); i.focus(); },
+});
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('#gate')) openSearch(); } else if (e.key === '/' && !isTyping() && !$('#modal').classList.contains('on') && !$('#gate')) { e.preventDefault(); openSearch(); } });
+
+/* =========================================================
    DARBĪBAS (visas pogas ar data-act)
    ========================================================= */
 const byId = (arr, id) => arr.find(x => x.id === id);
@@ -3965,13 +4065,14 @@ async function init() {
   const started = Date.now();
   if (window.ACAD) { const st = document.createElement('style'); st.textContent = ACAD.css; document.head.appendChild(st); }
   load();
-  $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x');
+  $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x'); $('#search-btn-top').innerHTML = ico('search'); $('.sb-ico').innerHTML = ico('search');
   applyTheme(); today(); trackWords();
   try { await idb.open(); await loadDocs(); await loadWork(); const h = await idb.get('files', 'fsHandle'); if (h?.handle) { fsHandle = h.handle; fsNeedsPerm = (await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted'; } }
   catch (e) { console.warn('IndexedDB nav pieejams', e); }
   // Sinhronizē dokumentu sarakstu ar IndexedDB
   S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && g.id !== '__work');
   render(); updateSavePill(); checkAch(); initCloud();
+  const q0 = new URLSearchParams(location.search).get('q'); if (q0 && !$('#gate')) setTimeout(() => openSearch(q0), 3100);
   try { navigator.storage?.persist?.(); } catch (e) { }
   setInterval(() => { if (S.settings.showQuotes && current === 'parskats') ACT.nextQuote(); }, 20000);
   setInterval(() => { const k = dKey(); if (!S.daily[k]) { today(); if (current === 'parskats') refresh(); } }, 60000);
