@@ -4325,7 +4325,6 @@ function drawSearch(q) {
 function markSel() { $$('.search-item').forEach((b, i) => b.classList.toggle('sel', i === searchSel)); $$('.search-item')[searchSel]?.scrollIntoView({ block: 'nearest' }); }
 function logSearch(q, force) {
   q = (q || '').trim(); if (q.length < 2) return;
-  try { const u = new URL(location.href); u.searchParams.set('q', q); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { }
   if (force || q !== logSearch.last) { logSearch.last = q; track('view_search_results', { search_term: q, results: searchList.length }); }
 }
 function pickSearch(i) {
@@ -4543,6 +4542,8 @@ async function init() {
   renderProjSwitch(); updateInstallBtn(); paintConn(); render(); updateSavePill(); checkAch(); initCloud();
   const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(`Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
   const q0 = new URLSearchParams(location.search).get('q'); if (q0 && !$('#gate')) setTimeout(() => openSearch(q0), 3100);
+  // adresē nepaliek ?q= (citādi “Pievienot sākuma ekrānam” saglabātu meklējumu)
+  if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   try { navigator.storage?.persist?.(); } catch (e) { }
   setInterval(() => { if (S.settings.showQuotes && current === 'parskats') ACT.nextQuote(); }, 20000);
   setInterval(() => { const k = dKey(); if (!S.daily[k]) { today(); if (current === 'parskats') refresh(); } }, 60000);
