@@ -682,6 +682,7 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 
 .gf-list{display:grid;gap:6px;margin-top:8px}.gf{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm)}.gf i{grid-column:1/-1;overflow-wrap:anywhere}
 .gf-margins{margin-top:10px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface-2)}
+.gf.conf{border-color:var(--amber)}.gf select{grid-column:1/-1;width:100%}.warn-text{color:var(--amber)}
 
 </style>
 </head>
@@ -1558,7 +1559,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.15';
+const APP_VERSION = '6.16';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -4855,7 +4856,7 @@ function wordAuth() {
 }
 
 /* --- Formatējuma sakārtošana Word (jaunam vai nesakārtotam dokumentam) --- */
-const FMT_DEF = { font: 'Times New Roman', size: 12, spacing: 1.5, indent: 1.27, align: 'Justified', h1: 14, h2: 12, h3: 12, h1Caps: true, h1Center: true, body: true, heads: true, toc: true, breaks: true, pages: true };
+const FMT_DEF = { font: 'Times New Roman', size: 12, spacing: 1.5, indent: 1.27, align: 'Justified', h1: 14, h2: 12, h3: 12, h3: 12, introTop: 0, h1Caps: true, h1Center: true, body: true, heads: true, toc: true, breaks: true, pages: true };
 const fmtCfg = () => ({ ...FMT_DEF, ...(S.settings.fmt || {}) });
 const H1_WORDS = /^(ievads|saturs|anotācija|annotation|abstract|kopsavilkums|summary|secinājumi( un (priekšlikumi|ieteikumi))?|priekšlikumi|ieteikumi|izmantot(ā|ās|ie) (literatūra|literatūras saraksts|avoti|avotu saraksts)|literatūras saraksts|avotu saraksts|pielikumi|galvojums|apzīmējumu saraksts|terminu skaidrojums|tabulu saraksts|attēlu saraksts)$/i;
 function headLevel(t) {
@@ -4875,9 +4876,11 @@ function wordFmtForm() {
       <label class="f">Rindstarpa<input data-fmtv="spacing" type="number" step="0.1" value="${c.spacing}"></label>
       <label class="f">Pirmās rindas atkāpe, cm<input data-fmtv="indent" type="number" step="0.01" value="${c.indent}"></label>
       <label class="f">1. līmeņa virsraksts, pt<input data-fmtv="h1" type="number" step="1" value="${c.h1}"></label>
-      <label class="f">2.–3. līmeņa virsraksts, pt<input data-fmtv="h2" type="number" step="1" value="${c.h2}"></label>
+      <label class="f">2. līmeņa virsraksts, pt<input data-fmtv="h2" type="number" step="1" value="${c.h2}"></label>
+      <label class="f">3. līmeņa virsraksts, pt<input data-fmtv="h3" type="number" step="1" value="${c.h3 || c.h2}"></label>
+      <label class="f">Ievads: atkāpe no augšas, cm<input data-fmtv="introTop" type="number" step="0.5" value="${c.introTop || 0}"></label>
     </div>
-    <div style="display:grid;gap:4px;margin-top:8px">${ck('body', 'Pamatteksts: fonts, izmērs, rindstarpa, atkāpe, abpusēja līdzināšana')}${ck('heads', 'Virsraksti: atpazīt (IEVADS, 1., 1.1. …) un piešķirt Word virsrakstu stilus')}${ck('h1Caps', '1. līmeņa virsraksti ar lielajiem burtiem un centrēti')}${ck('breaks', 'Katra galvenā daļa (Anotācija, Saturs, Ievads, nodaļas, Secinājumi, Literatūra, Pielikumi) sākas jaunā lapā')}${ck('pages', 'Lappušu numuri apakšā centrā')}${ck('toc', 'Satura rādītājs aiz virsraksta SATURS (ja tā nav — pirms Ievada)')}</div>
+    <div style="display:grid;gap:4px;margin-top:8px">${ck('body', 'Pamatteksts: fonts, izmērs, rindstarpa, atkāpe, abpusēja līdzināšana')}${ck('heads', 'Virsraksti: atpazīt (IEVADS, 1., 1.1. …) un piešķirt Word virsrakstu stilus')}${ck('h1Caps', '1. līmeņa virsraksti ar lielajiem burtiem un centrēti')}${ck('h2Italic', '2. līmeņa virsraksti slīprakstā')}${ck('h3Italic', '3. līmeņa virsraksti slīprakstā')}${ck('breaks', 'Katra galvenā daļa (Anotācija, Saturs, Ievads, nodaļas, Secinājumi, Literatūra, Pielikumi) sākas jaunā lapā')}${ck('pages', 'Lappušu numuri apakšā centrā')}${ck('toc', 'Satura rādītājs aiz virsraksta SATURS (ja tā nav — pirms Ievada)')}</div>
     <p class="help" style="margin-top:8px">Pirms izmaiņām saglabājas versija. Word izmaiņas var atsaukt ar Ctrl+Z. Lapas malas: Layout → Margins (Izkārtojums → Piemales).</p>`;
 }
 function wordFmtHTML() {
@@ -4890,8 +4893,8 @@ function wordFmtHTML() {
 function fmtRead() {
   const c = { ...(S.settings.fmt || {}) };
   $$('[data-fmt]').forEach(i => c[i.dataset.fmt] = i.checked); c.h1Center = c.h1Caps ?? true;
-  $$('[data-fmtv]').forEach(i => c[i.dataset.fmtv] = i.type === 'number' ? (+i.value || FMT_DEF[i.dataset.fmtv]) : i.value.trim() || FMT_DEF[i.dataset.fmtv]);
-  c.h3 = c.h2; S.settings.fmt = c; save(); return fmtCfg();
+  $$('[data-fmtv]').forEach(i => c[i.dataset.fmtv] = i.type === 'number' ? (i.value === '' ? FMT_DEF[i.dataset.fmtv] : +i.value) : i.value.trim() || FMT_DEF[i.dataset.fmtv]);
+  S.settings.fmt = c; save(); return fmtCfg();
 }
 let fmtPlan = null;
 async function wordFmtScan() {
@@ -4928,8 +4931,9 @@ async function wordFmtApply(c, heads) {
       await step('virsrakstu noformējums', async () => {
         H.forEach(h => {
           const top = h.lvl === 1 || h.lvl === 'T', f = h.p.font;
-          f.name = c.font; f.size = top ? c.h1 : c.h2; f.bold = true; f.italic = false; f.color = '#000000';
+          f.name = c.font; f.size = top ? c.h1 : h.lvl === 2 ? c.h2 : (c.h3 || c.h2); f.bold = true; f.italic = h.lvl === 2 ? !!c.h2Italic : h.lvl === 3 ? !!c.h3Italic : false; f.color = '#000000';
           h.p.firstLineIndent = 0; h.p.leftIndent = 0; h.p.lineSpacing = ls; h.p.spaceBefore = top ? 0 : 12; h.p.spaceAfter = top ? 24 : 12;
+          if (c.introTop && /^ievads$/i.test(h.p.text.trim())) h.p.spaceBefore = c.introTop * 28.3465;
           h.p.alignment = top && c.h1Caps ? 'Centered' : 'Left';
         });
         await ctx.sync();
@@ -5091,27 +5095,93 @@ Object.assign(ACT_EXTRA, {
 /* --- Metodiskie norādījumi → formatējuma prasības --- */
 const num = s => +String(s).replace(',', '.');
 function guideTexts() { return S.guidelines.filter(g => g.use !== false).map(g => DOCS.get(g.id)).filter(Boolean).map(d => ({ name: d.name, text: d.pages.join('\n') })); }
-function guideFmt() {
-  const docs = guideTexts(); if (!docs.length) return null;
-  const T = docs.map(d => d.text).join('\n'), found = {}, q = {};
-  const take = (k, re, f) => { const m = T.match(re); if (m && found[k] === undefined) { found[k] = f(m); const i = m.index; q[k] = T.slice(Math.max(0, i - 40), i + m[0].length + 30).replace(/\s+/g, ' ').trim(); } };
-  take('font', /(Times New Roman|Arial|Calibri|Cambria|Garamond)/iu, m => m[1].replace(/\b\p{L}/g, x => x.toUpperCase()).replace('New Roman', 'New Roman'));
+// Nolasa noformējuma prasības no viena dokumenta teksta (arī tabulas “Parametri — Noteikumi”)
+function fmtFromText(T) {
+  const found = {}, q = {}, cut = (i, n) => T.slice(Math.max(0, i - 30), i + n + 40).replace(/\s+/g, ' ').trim();
+  const take = (k, re, f) => { if (found[k] !== undefined) return; const m = T.match(re); if (!m) return; const v = f(m); if (v === undefined || v === null || Number.isNaN(v)) return; found[k] = v; q[k] = cut(m.index, m[0].length); };
+  const region = (startRe, endRe) => { const m = T.match(startRe); if (!m) return null; const rest = T.slice(m.index), e = rest.slice(m[0].length).search(endRe); return { text: e > 0 ? rest.slice(0, m[0].length + e) : rest.slice(0, 600), i: m.index }; };
+  // tabulas formāts
+  take('spacing', /Intervāls starp rindām[^\n]*\n\s*(\d(?:[,.]\d)?|Single|Double|vienkārš\p{L}*|divkārš\p{L}*)/iu, m => /single|vienk/i.test(m[1]) ? 1 : /double|divk/i.test(m[1]) ? 2 : num(m[1]));
+  take('font', /Burtu tips[^\n]*\n\s*(Times New Roman|Arial|Calibri|Cambria)/iu, m => m[1]);
+  const sz = region(/Burtu lielums[^\n]*/iu, /Rindas garums|Malu platums|Rindu skaits/iu);
+  if (sz) {
+    const labs = [...sz.text.matchAll(/-\s*(tekstā|nodaļu virsrakst\p{L}*|apakšnodaļu virsrakst\p{L}*|paragrāfu virsrakst\p{L}*|tabulu, attēlu virsrakst\p{L}*|tabulās)/giu)].map(m => m[1].toLowerCase());
+    const vals = [...sz.text.matchAll(/(\d{1,2})\s*\(([^)]*)\)/g)];
+    labs.forEach((l, k) => { const v = vals[k]; if (!v) return; const n = +v[1], st = v[2];
+      if (/^tekstā/.test(l)) { found.size = n; q.size = 'tekstā ' + v[0]; }
+      else if (/^nodaļu/.test(l)) { found.h1 = n; q.h1 = 'nodaļu virsrakstos ' + v[0]; if (/all caps|lielie/i.test(st + l + sz.text.slice(0, 200))) { found.h1Caps = true; q.h1Caps = 'nodaļu virsrakstos (lielie burti), ' + v[0]; } }
+      else if (/^apakšnodaļu/.test(l)) { found.h2 = n; q.h2 = 'apakšnodaļu virsrakstos ' + v[0]; found.h2Italic = /italic/i.test(st); }
+      else if (/^paragrāfu/.test(l)) { found.h3 = n; q.h3 = 'paragrāfu virsrakstos ' + v[0]; found.h3Italic = /italic/i.test(st); }
+    });
+  }
+  const mg = region(/Malu platums[^\n]*/iu, /Rindkopas|apjoms|Rindas garums/iu);
+  if (mg) {
+    const labs = [...mg.text.matchAll(/-\s*(kreisā|labā|augšējā un apakšējā|augšējā|apakšējā)/giu)].map(m => m[1].toLowerCase());
+    const vals = [...mg.text.matchAll(/(\d+(?:[,.]\d+)?)(?:\s*[-–]\s*(\d+(?:[,.]\d+)?))?\s*cm/g)];
+    labs.forEach((l, k) => { const v = vals[k]; if (!v) return; const n = num(v[2] || v[1]), shown = v[0];
+      const set = key => { found[key] = n; q[key] = l + ' mala: ' + shown; };
+      if (l === 'kreisā') set('mLeft'); else if (l === 'labā') set('mRight'); else if (l === 'augšējā') set('mTop'); else if (l === 'apakšējā') set('mBottom'); else { set('mTop'); set('mBottom'); }
+    });
+  }
+  take('indent', /Rindkopas atkāpe[^\n\d]{0,40}\n?\s*(\d(?:[,.]\d{1,2})?)\s*cm/iu, m => num(m[1]));
+  // brīvs teksts
+  take('font', /(Times New Roman|Arial|Calibri|Cambria|Garamond)/iu, m => m[1]);
+  take('size', /\b(1[0-4])\s*(?:pt|punkt\p{L}*)[^.\n]{0,40}?(?:burt|fonts|šrift|teksts|lielum)/iu, m => num(m[1]));
   take('size', /(?:burt(?:u|i)|fonta|šrift[as]?|teksta)[^.\n]{0,60}?\b(1[0-4])\s*(?:pt|punkt)/iu, m => num(m[1]));
-  take('size', /\b(1[0-4])\s*(?:pt|punkt)[^.\n]{0,40}?(?:burt|fonts|šrift|teksts|pamattekst)/iu, m => num(m[1]));
-  take('spacing', /(?:rindstarp\p{L}*|rindu atstarp\p{L}*|intervāl\p{L}*)[^.\n]{0,40}?\b([12](?:[,.][05])?)\b/iu, m => num(m[1]));
-  take('spacing', /\b([12][,.]5|1|2)\s*(?:rindstarp|rindu atstarp|intervāl)/iu, m => num(m[1]));
-  take('indent', /(?:atkāp\p{L}*|rindkop\p{L}*[^.\n]{0,30}atkāp\p{L}*)[^.\n]{0,50}?\b(\d[,.]\d{1,2}|\d)\s*cm/iu, m => num(m[1]));
-  take('mLeft', /kreis\p{L}*[^.\n]{0,25}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
-  take('mRight', /lab\p{L}*\s*(?:mal|piemal)\p{L}*[^.\n]{0,25}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
-  take('mTop', /augš\p{L}*[^.\n]{0,25}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
-  take('mBottom', /apakš\p{L}*[^.\n]{0,25}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
+  take('spacing', /\b(1[,.]5|1|2)\s*(?:rindu intervāl|rindstarp|rindu atstarp)/iu, m => num(m[1]));
+  take('spacing', /(?:rindstarp\p{L}*|rindu atstarp\p{L}*|rindu intervāl\p{L}*)[^.\n]{0,40}?\b([12](?:[,.][05])?)\b/iu, m => num(m[1]));
+  take('indent', /atkāp\p{L}*[^.\n]{0,50}?\b(\d[,.]\d{1,2})\s*cm/iu, m => num(m[1]));
+  take('mLeft', /kreis\p{L}*\s*(?:mal|piemal)\p{L}*[^.\n]{0,20}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
+  take('mRight', /lab\p{L}*\s*(?:mal|piemal)\p{L}*[^.\n]{0,20}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
+  take('mTop', /augš\p{L}*\s*(?:mal|piemal)\p{L}*[^.\n]{0,20}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
+  take('mBottom', /apakš\p{L}*\s*(?:mal|piemal)\p{L}*[^.\n]{0,20}?\b(\d(?:[,.]\d)?)\s*cm/iu, m => num(m[1]));
   take('h1', /(?:nodaļ\p{L}*|daļ\p{L}*)\s*(?:nosaukum|virsrakst)\p{L}*[^.\n]{0,60}?\b(1[2-8])\s*(?:pt|punkt)/iu, m => num(m[1]));
   take('h2', /apakšnodaļ\p{L}*[^.\n]{0,60}?\b(1[0-6])\s*(?:pt|punkt)/iu, m => num(m[1]));
   take('h1Caps', /(?:nodaļ\p{L}*|virsrakst\p{L}*)[^.\n]{0,60}?(?:lielajiem|lielie) burt/iu, () => true);
-  take('breaks', /(?:katr\p{L}*|nodaļ\p{L}*)[^.\n]{0,60}?(?:jaun\p{L}* (?:lap|lappus))/iu, () => true);
+  take('breaks', /(?:katr\p{L}*|nodaļ\p{L}*|ievad\p{L}*)[^.\n]{0,60}?jaun\p{L}* (?:lap|lappus|lapaspus)/iu, () => true);
+  take('introTop', /ievad\p{L}*[^.\n]{0,50}?(\d{1,2})\s*cm\s*atkāp\p{L}*\s*no\s*augš/iu, m => num(m[1]));
   take('pageNum', /lappu\p{L}*\s*(?:numur|numerācij)\p{L}*[^.\n]{0,80}?(apakš\p{L}*|augš\p{L}*)[^.\n]{0,30}?(centr\p{L}*|vidū|lab\p{L}*)?/iu, m => (/augš/i.test(m[1]) ? 'top' : 'bottom') + '-' + (/lab/i.test(m[2] || '') ? 'right' : 'center'));
-  take('align', /(abpus\p{L}* (?:izlīdzin|līdzin)\p{L}*|izlīdzin\p{L}* (?:pēc|abām) \p{L}+ mal)/iu, () => 'Justified');
-  return { found, q, docs: docs.map(d => d.name) };
+  take('titleNoNum', /titullap\p{L}*\s*numur\p{L}*\s*(?:neraksta|nenorāda|neliek)/iu, () => true);
+  take('align', /(abpus\p{L}* (?:izlīdzin|līdzin)\p{L}*|izlīdzin\p{L}* (?:pēc|pa) abām mal)/iu, () => 'Justified');
+  // darba daļas (struktūra)
+  const sm = T.match(/(?:Darba struktūra|darbā ietvertas šādas daļas|darba struktūra ir šāda|sastāv no šādām daļām)[^:\n]*:\s*\n/iu);
+  if (sm) {
+    const lines = T.slice(sm.index + sm[0].length).split('\n').map(s => s.trim()).filter(Boolean), parts = [];
+    for (const l of lines.slice(0, 24)) { if (l.length > 110) break; const s = l.replace(/^[-•–]\s*/, ''); if (/^(ja |atļauj|apliecinājums par|recenzij|ētikas)/i.test(s)) continue; if (!/[;.:]$/.test(l) && parts.length > 3 && !/^\d/.test(l)) break; if (parts.some(x => /^(\d+\.\s*)?pielikum/i.test(x)) && !/kopsavilk|anotāc|summary|abstract/i.test(s)) break; parts.push(s); }
+    const norm = normParts(parts); if (norm.length >= 4) { found.parts = norm; q.parts = parts.slice(0, 6).join(' ') + '…'; }
+  }
+  return { found, q };
+}
+function normParts(list) {
+  const out = []; let inMain = false, ch = 0;
+  for (let s of list) {
+    s = s.replace(/^\d+\.\s*(?!nodaļa)/i, '').replace(/[;.:]$/, '').trim();
+    const nod = s.match(/^(\d+)\.?\s*nodaļa\s*[“"«]?([^”"»]+)[”"»]?/i);
+    if (/^titullap/i.test(s)) { out.push('Titullapa'); continue; }
+    if (/^(anotācij|kopsavilkum)/i.test(s)) { out.push('Anotācija'); if (/angļu/i.test(s)) out.push('Annotation'); continue; }
+    if (/^satur/i.test(s)) { out.push('Saturs'); continue; }
+    if (/^ievad/i.test(s)) { out.push('Ievads'); inMain = true; continue; }
+    if (/^secinājum/i.test(s)) { out.push('Secinājumi'); inMain = false; continue; }
+    if (/^(priekšlikum|rekomendācij)/i.test(s)) { out.push('Priekšlikumi'); continue; }
+    if (/^pielikum/i.test(s)) { out.push('Pielikumi'); continue; }
+    if (nod) { ch = +nod[1]; out.push(`${ch}. ${nod[2].trim()}`); continue; }
+    if (inMain) { ch++; out.push(`${ch}. ${s}`); continue; }
+    out.push(s.charAt(0).toUpperCase() + s.slice(1));
+  }
+  return out;
+}
+function guideFmt() {
+  const docs = guideTexts(); if (!docs.length) return null;
+  // vispirms .docx/PDF, vecais .doc (nepilnīga nolasīšana) — tikai papildina
+  const per = docs.map(d => ({ name: d.name, weak: /\.doc$/i.test(d.name), ...fmtFromText(d.text) })).sort((a, b) => a.weak - b.weak), found = {}, q = {}, conflicts = {};
+  per.forEach(p => Object.entries(p.found).forEach(([k, v]) => {
+    if (p.weak && /^h[123]|^size$/.test(k) && found.size !== undefined) return;
+    if (found[k] === undefined) { found[k] = v; q[k] = p.q[k] + ' — ' + p.name; conflicts[k] = [{ doc: p.name, v, q: p.q[k] }]; }
+    else if (JSON.stringify(found[k]) !== JSON.stringify(v) && (!p.weak || k === 'parts')) conflicts[k].push({ doc: p.name, v, q: p.q[k] });
+  }));
+  Object.keys(conflicts).forEach(k => { if (conflicts[k].length < 2) delete conflicts[k]; });
+  const weak = docs.filter(d => /\.doc$/i.test(d.name)).map(d => d.name);
+  return { found, q, conflicts, docs: docs.map(d => d.name), weak };
 }
 async function guideFmtAI() {
   const docs = guideTexts(); if (!docs.length || !aiReady()) return null;
@@ -5122,7 +5192,7 @@ async function guideFmtAI() {
   ['font', 'size', 'spacing', 'indent', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'h1', 'h2', 'h1Caps', 'h1Center', 'breaks', 'pageNum', 'toc', 'parts'].forEach(k => { if (j[k] !== null && j[k] !== undefined && j[k] !== '') found[k] = j[k]; });
   return { found, q, docs: docs.map(d => d.name), ai: true };
 }
-const GF_LABEL = { font: 'Fonts', size: 'Burtu izmērs, pt', spacing: 'Rindstarpa', indent: 'Atkāpe, cm', align: 'Līdzināšana', mLeft: 'Kreisā mala, cm', mRight: 'Labā mala, cm', mTop: 'Augšējā mala, cm', mBottom: 'Apakšējā mala, cm', h1: 'Nodaļu virsraksti, pt', h2: 'Apakšnodaļu virsraksti, pt', h1Caps: 'Nodaļas ar lielajiem burtiem', h1Center: 'Nodaļas centrētas', breaks: 'Katra nodaļa jaunā lapā', pageNum: 'Lappušu numuri', toc: 'Saturs', parts: 'Daļas' };
+const GF_LABEL = { font: 'Fonts', size: 'Burtu izmērs, pt', spacing: 'Rindstarpa', indent: 'Atkāpe, cm', align: 'Līdzināšana', mLeft: 'Kreisā mala, cm', mRight: 'Labā mala, cm', mTop: 'Augšējā mala, cm', mBottom: 'Apakšējā mala, cm', h1: 'Nodaļu virsraksti, pt', h2: 'Apakšnodaļu virsraksti, pt', h1Caps: 'Nodaļas ar lielajiem burtiem', h3: 'Paragrāfu virsraksti, pt', h3Italic: 'Paragrāfu virsraksti slīprakstā', h2Italic: 'Apakšnodaļas slīprakstā', introTop: 'Ievads: atkāpe no augšas, cm', titleNoNum: 'Titullapā bez lpp. numura', h1Center: 'Nodaļas centrētas', breaks: 'Katra nodaļa jaunā lapā', pageNum: 'Lappušu numuri', toc: 'Saturs', parts: 'Daļas' };
 const gfVal = (k, v) => v === true ? 'jā' : v === false ? 'nē' : Array.isArray(v) ? v.join(' · ') : k === 'align' ? (v === 'Justified' ? 'abpusēji' : 'pa kreisi') : k === 'pageNum' ? ({ 'bottom-center': 'apakšā centrā', 'bottom-right': 'apakšā labajā pusē', 'top-right': 'augšā labajā pusē' }[v] || v) : String(v);
 let gfLast = null;
 function wordGuideStepHTML(g) {
@@ -5130,13 +5200,14 @@ function wordGuideStepHTML(g) {
     <div class="wz-opts" style="margin-top:10px"><button class="btn primary" data-act="wfGuideAdd">${ico('upload')} Ielikt metodiskos norādījumus</button><button class="btn" data-act="wfSkip">Izlaist — lietot tipiskās prasības</button></div>`;
   const keys = Object.keys(g?.found || {});
   return `<p class="small">No <b>${esc((g?.docs || []).join(', '))}</b>${g?.ai ? ' (nolasīja AI)' : ''} atrastās prasības:</p>
-    ${keys.length ? `<div class="gf-list">${keys.map(k => `<div class="gf"><span>${GF_LABEL[k] || k}</span><b>${esc(gfVal(k, g.found[k]))}</b>${g.q[k] ? `<i class="small muted">“${esc(String(g.q[k]).slice(0, 140))}”</i>` : ''}</div>`).join('')}</div>` : '<p class="small muted">Konkrētas noformējuma prasības tekstā neatradu.</p>'}
+    ${g?.weak?.length ? `<p class="small warn-text" style="margin:6px 0">Vecais .doc formāts (${esc(g.weak.join(', '))}) nolasās nepilnīgi — tabulas var pazust. Precīzākai nolasīšanai saglabā to kā .docx un ieliec vēlreiz.</p>` : ''}
+    ${keys.length ? `<div class="gf-list">${keys.map(k => { const cf = g.conflicts?.[k]; return `<div class="gf ${cf ? 'conf' : ''}"><span>${GF_LABEL[k] || k}</span>${cf ? `<select data-gfk="${k}">${cf.map((c, n) => `<option value="${n}">${esc(gfVal(k, c.v))} — ${esc(c.doc)}</option>`).join('')}</select><i class="small muted">Dokumenti atšķiras — izvēlies, kuru prasību lietot.</i>` : `<b>${esc(gfVal(k, g.found[k]))}</b>${g.q[k] ? `<i class="small muted">“${esc(String(g.q[k]).slice(0, 160))}”</i>` : ''}`}</div>`; }).join('')}</div>` : '<p class="small muted">Konkrētas noformējuma prasības tekstā neatradu.</p>'}
     <p class="small muted" style="margin-top:8px">Kas nav atrasts — paliek tipiskā vērtība. Nākamajā solī visu vari pārbaudīt un labot.</p>
     <div class="wz-opts" style="margin-top:10px"><button class="btn primary" data-act="wfUse">${ico('check')} Lietot šīs prasības</button>${aiReady() && !g?.ai ? `<button class="btn" data-act="wfAI">${ico('sparkle')} Precizēt ar AI</button>` : ''}<button class="btn sm" data-act="wfSkip">Izlaist</button></div>`;
 }
 function wfApplyFound(f) {
   const c = { ...(S.settings.fmt || {}) };
-  ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
+  ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h3', 'h2Italic', 'h3Italic', 'introTop', 'titleNoNum', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
   if (f.h1Center !== undefined) c.h1Caps = c.h1Caps && f.h1Center; if (f.pageNum) c.pages = true; if (f.parts) c.parts = f.parts;
   c.fromGuide = true; S.settings.fmt = c; save();
 }
@@ -5148,7 +5219,7 @@ function wfFormModal() {
 Object.assign(ACT_EXTRA, {
   wfGuideAdd() { closeModal(); goFocus('vadlinijas', 'Dokumenti'); toast('Ieliec norādījumu failu, tad atgriezies Word panelī un spied “Formatēt”', 'info'); },
   wfSkip() { const c = { ...(S.settings.fmt || {}) }; c.fromGuide = false; S.settings.fmt = c; save(); wfFormModal(); },
-  wfUse() { if (gfLast) wfApplyFound(gfLast.found); wfFormModal(); },
+  wfUse() { if (gfLast) { $$('[data-gfk]').forEach(s => { const k = s.dataset.gfk, c = gfLast.conflicts[k][+s.value]; if (c) gfLast.found[k] = c.v; }); wfApplyFound(gfLast.found); } wfFormModal(); },
   async wfAI() {
     const b = $('#modal-body'); if (b) b.insertAdjacentHTML('beforeend', `<p class="muted small" id="wf-busy">${ico('refresh')} AI lasa norādījumus…</p>`);
     try { const g = await guideFmtAI(); if (g) { gfLast = g; $('#modal-body').innerHTML = wordGuideStepHTML(g); } } catch (e) { toast('AI: ' + e.message, 'err'); $('#wf-busy')?.remove(); }
@@ -5186,8 +5257,8 @@ async function wordSkeleton(c) {
       }
       if (/^saturs$/i.test(t)) { add('SATURS', { al: c.h1Caps ? 'Centered' : 'Left', b: true, size: c.h1, sa: 24, brk: c.breaks }); tocAt = add('', {}); continue; }
       if (/^(anotācija|annotation|abstract|kopsavilkums|summary)$/i.test(t)) { add(t.toUpperCase(), { al: 'Centered', b: true, size: c.h1, sa: 24, brk: c.breaks }); add('[Teksts]', { ind: true }); continue; }
-      if (sub) { add(t, { h: /^\d+\.\d+\.\d/.test(t) ? 3 : 2, b: true, size: c.h2, al: 'Left', sb: 12, sa: 12 }); add('[Teksts]', { ind: true }); continue; }
-      add(c.h1Caps && !num ? t.toUpperCase() : (c.h1Caps ? t.toUpperCase() : t), { h: 1, b: true, size: c.h1, al: c.h1Caps ? 'Centered' : 'Left', sa: 24, brk: c.breaks });
+      if (sub) { const l3 = /^\d+\.\d+\.\d/.test(t); const p = add(t, { h: l3 ? 3 : 2, b: true, size: l3 ? (c.h3 || c.h2) : c.h2, al: 'Left', sb: 12, sa: 12 }); if (l3 ? c.h3Italic : c.h2Italic) p.font.italic = true; add('[Teksts]', { ind: true }); continue; }
+      add(c.h1Caps ? t.toUpperCase() : t, { h: 1, b: true, size: c.h1, al: c.h1Caps ? 'Centered' : 'Left', sa: 24, brk: c.breaks, sb: c.introTop && /^ievads$/i.test(t) ? c.introTop * 28.3465 : 0 });
       add('[Teksts]', { ind: true });
     }
     await ctx.sync();
