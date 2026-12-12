@@ -1,17 +1,92 @@
 {
-  "name": "Terminālis — akadēmiskā darba panelis",
-  "short_name": "Terminālis",
-  "description": "Panelis bakalaura, maģistra un kursa darba rakstīšanai: nodaļas, avotu ģenerators un pārbaude, vadlīniju izvilkums, fokusa taimeris.",
+  "id": "./",
+  "name": "WriteVibe — akadēmiskā darba panelis",
+  "short_name": "WriteVibe",
+  "description": "Panelis kursa, bakalaura, maģistra un diplomdarba izstrādei: darba pārbaude un progress, avotu ģenerators un pārbaude, vadlīniju izvilkums, vairāki darbi, sinhronizācija ar tavu Google Drive.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a1412",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0b1715",
   "theme_color": "#0f766e",
   "lang": "lv",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-mono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mans darbs",
+      "url": "./#darbs",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Avoti",
+      "url": "./#avoti",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Fokuss",
+      "url": "./#fokuss",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

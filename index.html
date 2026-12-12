@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 <html lang="lv" data-theme="light">
 <head>
+<script>/* vecā adrese → WriteVibe */(function(){var p=location.pathname.toLowerCase();if(p.indexOf('/teaching-panel')!==0)return;fetch('/WriteVibe/manifest.webmanifest',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('/WriteVibe/'+(p.indexOf('privacy')>=0?'privacy.html':'')+location.search+location.hash)}).catch(function(){})})();</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Terminālis — panelis bakalaura, maģistra un kursa darba izstrādei: darba pārbaude un progress, savienojums ar CHEAKER, avotu ģenerators un pārbaude, metodisko vadlīniju izvilkums, fokusa taimeris.">
+<meta name="description" content="WriteVibe — panelis bakalaura, maģistra un kursa darba izstrādei: darba pārbaude un progress, savienojums ar CHEAKER, avotu ģenerators un pārbaude, metodisko vadlīniju izvilkums, fokusa taimeris.">
 <meta name="theme-color" content="#0f766e">
-<title>Terminālis — akadēmiskā darba panelis</title>
+<title>WriteVibe — akadēmiskā darba panelis</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E %3Cdefs%3E  %3ClinearGradient id=%22tg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E   %3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E   %3Cstop offset=%221%22 stop-color=%22%230b4f49%22/%3E  %3C/linearGradient%3E %3C/defs%3E %3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url%28%23tg%29%22/%3E %3Crect x=%22120%22 y=%22124%22 width=%22272%22 height=%2260%22 rx=%2216%22 fill=%22%23ffffff%22/%3E %3Cpath d=%22M222 184h68v148l-34 66-34-66z%22 fill=%22%23ffffff%22/%3E %3Cpath d=%22M256 304v74%22 stroke=%22%230e6b63%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E %3Ccircle cx=%22256%22 cy=%22300%22 r=%2212%22 fill=%22%230e6b63%22/%3E %3Crect class=%22cursor%22 x=%22318%22 y=%22376%22 width=%2274%22 height=%2218%22 rx=%229%22 fill=%22%23fbbf24%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WriteVibe">
+<meta name="application-name" content="WriteVibe">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <script>try{var s=JSON.parse(localStorage.getItem('terminalis_global')||localStorage.getItem('terminalis_v5')||'{}');var t=(s.settings&&s.settings.theme)||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=s.settings&&s.settings.colorCSS;if(c){var st=document.createElement('style');st.id='custom-theme';st.textContent=c;document.head.appendChild(st);}}catch(e){}</script>
 <style>
 :root{
@@ -515,26 +522,49 @@ body.gated{overflow:hidden}
 
 .sync-strip.err{border-color:var(--red);background:var(--red-soft)}.sync-strip.err svg{color:var(--red)}
 
+/* Kājene vienmēr lapas apakšā (ne piestiprināta ekrānam) */
+.main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.main>.app-foot{margin-top:auto}
+.main>:nth-last-child(2){margin-bottom:40px}
+@media (min-width:761px){.main{min-height:calc(100dvh - 34px)}}
+@media (max-width:760px){.main{min-height:calc(100dvh - 60px)}}
+
+/* ---------- Savienojuma josla (kā E-VAM) ---------- */
+.conn-head{position:relative;--connection-color:var(--green)}
+.conn-head[data-connection="pending"]{--connection-color:var(--amber)}
+.conn-head:is([data-connection="offline"],[data-connection="unavailable"]){--connection-color:var(--red)}
+.conn-head::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--connection-color);opacity:.7;pointer-events:none;transform-origin:left}
+.conn-desk{display:flex;justify-content:flex-end;align-items:center;height:34px;padding:0 clamp(16px,3vw,40px);border-bottom:1px solid color-mix(in srgb,var(--connection-color) 40%,var(--border));position:sticky;top:0;z-index:25;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+.conn-text{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--connection-color);white-space:nowrap}
+.conn-text::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--connection-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--connection-color) 22%,transparent)}
+.conn-text:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.conn-mob{display:none}
+@media (prefers-reduced-motion:no-preference){.conn-head::after{animation:conn-pulse 3s ease-out infinite}.conn-head[data-connection="offline"]::after{animation:conn-off 2.6s ease-in-out infinite}
+ @keyframes conn-pulse{0%{transform:scaleX(0);opacity:0}15%{opacity:.9}65%,100%{transform:scaleX(1);opacity:0}}
+ @keyframes conn-off{0%,100%{opacity:.35}50%{opacity:1}}}
+.topbar.conn-head::after{display:none}
+@media (max-width:760px){.conn-desk{display:none}.topbar.conn-head{border-bottom-color:color-mix(in srgb,var(--connection-color) 45%,var(--border))}.topbar.conn-head::after{display:block}
+ .conn-mob{display:inline-flex;margin-left:auto;font-size:0;gap:0}.conn-mob::before{width:10px;height:10px}
+ #top-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (min-width:480px) and (max-width:760px){.conn-mob{font-size:12px;gap:7px}}
+#install-btn[hidden]{display:none}
+/* ---------- Instalēšana ---------- */
+.inst-hero{display:flex;gap:18px;align-items:center;margin-bottom:16px}.inst-hero img{border-radius:18px;flex:none}.inst-hero>div>b{font-size:20px}
+.inst-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.inst.mine{box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+.inst-ico{font-size:20px}.inst-steps{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.5}.inst-faq{margin:0;padding-left:18px;display:grid;gap:10px;line-height:1.5}
+
+@media (max-width:1024px) and (min-width:761px){.proj-switch{justify-content:center;padding:8px}.proj-switch .pj-nm,.proj-switch svg{display:none}.pj-dot{width:14px;height:14px}}
+
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Ielādē Terminālis">
+<div id="splash" role="status" aria-label="Ielādē WriteVibe">
   <div class="sp-inner">
-    <div class="sp-logo"><svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-  <defs>
-    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#14b8a6"/>
-      <stop offset="1" stop-color="#0b4f49"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#tg)"/>
-  <rect x="120" y="124" width="272" height="60" rx="16" fill="#ffffff"/>
-  <path d="M222 184h68v148l-34 66-34-66z" fill="#ffffff"/>
-  <path d="M256 304v74" stroke="#0e6b63" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="256" cy="300" r="12" fill="#0e6b63"/>
-  <rect class="cursor" x="318" y="376" width="74" height="18" rx="9" fill="#fbbf24"/>
-</svg></div>
-    <div class="sp-name">Terminālis</div>
+    <div class="sp-logo"><svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="wvs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#wvs)"/><path d="M112 178 L176 344 L256 218 L336 344 L380 230" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M366 190 l50 -42 l18 18 l-42 50 z" fill="#fff"/><circle cx="401" cy="183" r="7" fill="#0f766e"/>
+<rect class="cursor" x="300" y="384" width="84" height="20" rx="10" fill="#fbbf24"/></svg></div>
+    <div class="sp-name">WriteVibe</div>
     <div class="sp-sub">akadēmiskā darba panelis</div>
     <div class="sp-bar"><i></i></div>
     <div class="sp-steps"><span>Ielādē melnrakstu…</span><span>Sakārto avotus…</span><span>Gatavo darba vidi…</span></div>
@@ -544,21 +574,10 @@ body.gated{overflow:hidden}
 <div class="app">
   <aside class="sidebar" id="sidebar" aria-label="Galvenā navigācija">
     <div class="brand">
-      <div class="brand-mark"><svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-  <defs>
-    <linearGradient id="tg2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#14b8a6"/>
-      <stop offset="1" stop-color="#0b4f49"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#tg2)"/>
-  <rect x="120" y="124" width="272" height="60" rx="16" fill="#ffffff"/>
-  <path d="M222 184h68v148l-34 66-34-66z" fill="#ffffff"/>
-  <path d="M256 304v74" stroke="#0e6b63" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="256" cy="300" r="12" fill="#0e6b63"/>
-  <rect class="cursor" x="318" y="376" width="74" height="18" rx="9" fill="#fbbf24"/>
-</svg></div>
-      <div><b>Terminālis</b><small>akadēmiskā darba panelis</small></div>
+      <div class="brand-mark"><svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="wvb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#wvb)"/><path d="M112 178 L176 344 L256 218 L336 344 L380 230" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M366 190 l50 -42 l18 18 l-42 50 z" fill="#fff"/><circle cx="401" cy="183" r="7" fill="#0f766e"/>
+<rect class="cursor" x="300" y="384" width="84" height="20" rx="10" fill="#fbbf24"/></svg></div>
+      <div><b>WriteVibe</b><small>akadēmiskā darba panelis</small></div>
     </div>
     <button class="acct-chip" id="acct-chip" data-act="acctChip"></button>
     <button class="proj-switch" id="proj-switch" data-act="projSwitch"></button>
@@ -567,15 +586,18 @@ body.gated{overflow:hidden}
     <div class="sidebar-foot">
       <button class="mini-timer" id="mini-timer" data-go="fokuss" title="Fokusa taimeris darbojas"></button>
       <button class="nav-item" data-act="toggleTheme" title="Mainīt gaišo / tumšo režīmu"><span id="theme-ico"></span><span id="theme-label">Tumšais režīms</span></button>
+      <button class="nav-item" id="install-btn" data-act="installApp" title="Instalēt WriteVibe kā lietotni"><span id="install-ico"></span><span>Instalēt lietotni</span></button>
       <div class="save-pill" id="save-pill" title="Saglabāšana un sinhronizācija" data-act="pillClick" style="cursor:pointer"><i class="dot" id="save-dot"></i><span id="save-text">Saglabāts pārlūkā</span></div>
     </div>
   </aside>
   <div class="scrim" data-act="closeNav"></div>
   <div style="min-width:0">
-    <header class="topbar">
+    <div class="conn-head conn-desk" data-connection="pending"><button class="conn-text" data-act="connClick">Savienojas…</button></div>
+    <header class="topbar conn-head" data-connection="pending">
       <button class="btn icon ghost" data-act="openNav" aria-label="Atvērt izvēlni" id="menu-btn"></button>
-      <b id="top-title">Terminālis</b>
+      <b id="top-title">WriteVibe</b>
       <button class="mini-timer" id="mini-timer-top" data-go="fokuss"></button>
+      <button class="conn-text conn-mob" data-act="connClick"></button>
       <button class="btn icon ghost" data-act="search" aria-label="Meklēt" id="search-btn-top"></button>
       <button class="btn icon ghost" data-act="toggleTheme" aria-label="Mainīt režīmu" id="theme-btn-top"></button>
     </header>
@@ -597,10 +619,10 @@ body.gated{overflow:hidden}
 <input type="file" id="file-guide" accept=".docx,.doc,.odt,.rtf,.pdf,.html,.htm,.txt,.md" multiple hidden>
 <script src="config.js"></script>
 <script>
-const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks akadēmiska darba izstrādei. Lai to lietotu, tu piesakies ar savu Google kontu. Tavi dati (progress, piezīmes, avoti, uzdevumi un, ja izvēlies, darba fails) glabājas <b>tavā paša Google Drive</b> slēptā lietotnes mapē un tavā ierīcē. Izstrādātājam tavi dati nav pieejami. Lietošanas statistika (Google Analytics) tiek vākta <b>tikai ar tavu piekrišanu</b>.</div>\n\n<h2>1. Pārzinis un saziņa</h2>\n<p>Rīka izstrādātājs un pārzinis attiecībā uz lietošanas statistiku: <b>Jānis Eglis</b>. Jautājumus par privātumu un datu dzēšanu var uzdot GitHub repozitorijā <a href=\"https://github.com/cadet-tools/TEACHING-PANEL\" target=\"_blank\" rel=\"noopener\">cadet-tools/TEACHING-PANEL</a> (sadaļa “Issues”).</p>\n\n<h2>2. Pieslēgšanās ar Google</h2>\n<p>Pieslēdzoties ar Google, rīks no Google saņem tavu <b>vārdu, e-pasta adresi, profila attēlu</b> un konta identifikatoru. Šie dati tiek glabāti <b>tikai tavā ierīcē</b>, lai parādītu, kurš konts ir pieslēgts, un lai pēc nejaušības neapvienotu dažādu kontu datus. Tie netiek nosūtīti izstrādātājam.</p>\n<p>Rīks pieprasa šādas Google atļaujas:</p>\n<ul>\n<li><b>openid, email, profile</b> — lai tevi identificētu un parādītu konta nosaukumu;</li>\n<li><b>drive.appdata</b> — lai saglabātu rīka datus tava Google Drive <b>slēptā lietotnes mapē</b>. Rīks <b>neredz un nevar mainīt</b> citus tavus Drive failus;</li>\n<li><b>drive.file</b> — tikai failiem, ko rīks pats izveido.</li>\n</ul>\n<p>Rīka izmantošana un datu nodošana, kas saņemti no Google API, atbilst <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener\">Google API Services User Data Policy</a>, tostarp “Limited Use” prasībām. Google lietotāju dati netiek pārdoti, netiek izmantoti reklāmai un netiek nodoti trešajām personām.</p>\n<p>Atļauju jebkurā brīdī vari atsaukt Google konta iestatījumos: <a href=\"https://myaccount.google.com/permissions\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/permissions</a>.</p>\n\n<h2>3. Kādi dati tiek glabāti un kur</h2>\n<ul>\n<li><b>Tavā Google Drive (slēptā lietotnes mapē):</b> iestatījumi, profils, uzdevumi, avoti, prasību saraksts, piezīmes, vadītāja piezīmes, versiju vēsture un statistika. Ja izvēlies pogu ☁, tur tiek saglabāts arī darba fails un vadlīniju dokumenti. Datus redzi tikai tu, un tie aizņem vietu tavā Google kvotā.</li>\n<li><b>Tavā ierīcē (pārlūka localStorage un IndexedDB):</b> tie paši dati, lai rīks darbotos ātri un bezsaistē, kā arī ieliktais darba fails un tā nolasītais teksts.</li>\n<li><b>Kešatmiņā (service worker):</b> tikai paša rīka faili darbam bezsaistē. Tavi dati tajā netiek glabāti.</li>\n</ul>\n<p>Izstrādātājam <b>nav servera</b>, kurā glabātos lietotāju dati.</p>\n\n<h2>4. Lietošanas statistika (Google Analytics 4)</h2>\n<p>Ja <b>piekrīti</b> (piekrišanas logā vai iestatījumos), rīks izmanto Google Analytics 4, lai izstrādātājs redzētu, cik cilvēku rīku lieto un kuras funkcijas ir noderīgas. Bez piekrišanas Google Analytics netiek ielādēts un sīkdatnes netiek izmantotas.</p>\n<ul>\n<li><b>Kas tiek vākts:</b> apmeklētās sadaļas, galvenās darbības (piem., “darbs ielikts”, “avots pievienots”, “CHEAKER pārbaude”), ierīces un pārlūka veids, aptuvena atrašanās vieta (valsts/pilsēta) un pseidonīms lietotāja identifikators, kas iegūts ar vienvirziena šifrēšanu (SHA-256) no Google konta ID. Tas ļauj saskaitīt lietotājus, neredzot, kas viņi ir.</li>\n<li><b>Kas netiek vākts:</b> tavs vārds, e-pasts, darba saturs, avoti, piezīmes un faili.</li>\n<li><b>Sīkdatnes:</b> <code>_ga</code> un <code>_ga_*</code> (Google Analytics). Tās tiek iestatītas tikai pēc piekrišanas.</li>\n<li><b>Glabāšanas laiks:</b> saskaņā ar Google Analytics iestatījumiem (līdz 14 mēnešiem).</li>\n<li><b>Apstrādātājs:</b> Google Ireland Limited. Dati var tikt nosūtīti ārpus ES saskaņā ar Google līguma standartklauzulām un ES–ASV datu privātuma regulējumu. Sk. <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">Google privātuma politiku</a>.</li>\n<li><b>Tiesiskais pamats:</b> tava piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu vari atsaukt jebkurā brīdī: <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n</ul>\n\n<h2>5. Citi ārējie pakalpojumi</h2>\n<ul>\n<li><b>GitHub Pages:</b> rīka mitināšana. GitHub var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener\">GitHub privātuma paziņojumu</a>).</li>\n<li><b>cdnjs.cloudflare.com:</b> PDF, Word un QR bibliotēku ielāde. Tavi faili netiek sūtīti.</li>\n<li><b>Crossref un Open Library:</b> tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li>\n<li><b>CHEAKER</b> (cadet-tools.github.io/cheaker): spiežot “Pārbaudīt CHEAKER”, darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> (bez servera), un atpakaļ tiek saņemts tikai rezultāta kopsavilkums.</li>\n<li>Saites, ko atver pats (datu bāzes, mūzika u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgo vietņu noteikumi.</li>\n</ul>\n\n<h2>6. Tavas tiesības un iespējas</h2>\n<ul>\n<li><b>Piekļūt un eksportēt:</b> <i>Iestatījumi → Lejupielādēt pilnu kopiju</i> (viss vienā failā).</li>\n<li><b>Dzēst no Google Drive:</b> <i>Iestatījumi → Dzēst manus datus no Google Drive</i>, vai atsauc rīka piekļuvi Google konta iestatījumos.</li>\n<li><b>Dzēst no ierīces:</b> <i>Izrakstīties un notīrīt šo ierīci</i> vai <i>Dzēst visus datus</i>.</li>\n<li><b>Atsaukt statistikas piekrišanu:</b> <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n<li>Tev ir tiesības iesniegt sūdzību Datu valsts inspekcijā (<a href=\"https://www.dvi.gov.lv\" target=\"_blank\" rel=\"noopener\">dvi.gov.lv</a>).</li>\n</ul>\n\n<h2>7. Citu personu dati</h2>\n<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām izmantot anonimizētus datus.</p>\n\n<h2>8. Bērni</h2>\n<p>Rīks ir paredzēts studentiem un pieaugušajiem. Google konta lietošanai piemēro Google vecuma prasības.</p>\n\n<h2>9. Izmaiņas</h2>\n<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā ar jaunu spēkā stāšanās datumu.</p>\n<p class=\"pp-date\">Spēkā no 2026. gada 12. decembra.</p>\n";
+const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> WriteVibe ir rīks akadēmiska darba izstrādei. Lai to lietotu, tu piesakies ar savu Google kontu. Tavi dati (progress, piezīmes, avoti, uzdevumi un, ja izvēlies, darba fails) glabājas <b>tavā paša Google Drive</b> slēptā lietotnes mapē un tavā ierīcē. Izstrādātājam tavi dati nav pieejami. Lietošanas statistika (Google Analytics) tiek vākta <b>tikai ar tavu piekrišanu</b>.</div>\n\n<h2>1. Pārzinis un saziņa</h2>\n<p>Rīka izstrādātājs un pārzinis attiecībā uz lietošanas statistiku: <b>Jānis Eglis</b>. Jautājumus par privātumu un datu dzēšanu var uzdot GitHub repozitorijā <a href=\"https://github.com/cadet-tools/WriteVibe\" target=\"_blank\" rel=\"noopener\">cadet-tools/WriteVibe</a> (sadaļa “Issues”).</p>\n\n<h2>2. Pieslēgšanās ar Google</h2>\n<p>Pieslēdzoties ar Google, rīks no Google saņem tavu <b>vārdu, e-pasta adresi, profila attēlu</b> un konta identifikatoru. Šie dati tiek glabāti <b>tikai tavā ierīcē</b>, lai parādītu, kurš konts ir pieslēgts, un lai pēc nejaušības neapvienotu dažādu kontu datus. Tie netiek nosūtīti izstrādātājam.</p>\n<p>Rīks pieprasa šādas Google atļaujas:</p>\n<ul>\n<li><b>openid, email, profile</b> — lai tevi identificētu un parādītu konta nosaukumu;</li>\n<li><b>drive.appdata</b> — lai saglabātu rīka datus tava Google Drive <b>slēptā lietotnes mapē</b>. Rīks <b>neredz un nevar mainīt</b> citus tavus Drive failus;</li>\n<li><b>drive.file</b> — tikai failiem, ko rīks pats izveido.</li>\n</ul>\n<p>Rīka izmantošana un datu nodošana, kas saņemti no Google API, atbilst <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener\">Google API Services User Data Policy</a>, tostarp “Limited Use” prasībām. Google lietotāju dati netiek pārdoti, netiek izmantoti reklāmai un netiek nodoti trešajām personām.</p>\n<p>Atļauju jebkurā brīdī vari atsaukt Google konta iestatījumos: <a href=\"https://myaccount.google.com/permissions\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/permissions</a>.</p>\n\n<h2>3. Kādi dati tiek glabāti un kur</h2>\n<ul>\n<li><b>Tavā Google Drive (slēptā lietotnes mapē):</b> iestatījumi, profils, uzdevumi, avoti, prasību saraksts, piezīmes, vadītāja piezīmes, versiju vēsture un statistika. Ja izvēlies pogu ☁, tur tiek saglabāts arī darba fails un vadlīniju dokumenti. Datus redzi tikai tu, un tie aizņem vietu tavā Google kvotā.</li>\n<li><b>Tavā ierīcē (pārlūka localStorage un IndexedDB):</b> tie paši dati, lai rīks darbotos ātri un bezsaistē, kā arī ieliktais darba fails un tā nolasītais teksts.</li>\n<li><b>Kešatmiņā (service worker):</b> tikai paša rīka faili darbam bezsaistē. Tavi dati tajā netiek glabāti.</li>\n</ul>\n<p>Izstrādātājam <b>nav servera</b>, kurā glabātos lietotāju dati.</p>\n\n<h2>4. Lietošanas statistika (Google Analytics 4)</h2>\n<p>Ja <b>piekrīti</b> (piekrišanas logā vai iestatījumos), rīks izmanto Google Analytics 4, lai izstrādātājs redzētu, cik cilvēku rīku lieto un kuras funkcijas ir noderīgas. Bez piekrišanas Google Analytics netiek ielādēts un sīkdatnes netiek izmantotas.</p>\n<ul>\n<li><b>Kas tiek vākts:</b> apmeklētās sadaļas, galvenās darbības (piem., “darbs ielikts”, “avots pievienots”, “CHEAKER pārbaude”), ierīces un pārlūka veids, aptuvena atrašanās vieta (valsts/pilsēta) un pseidonīms lietotāja identifikators, kas iegūts ar vienvirziena šifrēšanu (SHA-256) no Google konta ID. Tas ļauj saskaitīt lietotājus, neredzot, kas viņi ir.</li>\n<li><b>Kas netiek vākts:</b> tavs vārds, e-pasts, darba saturs, avoti, piezīmes un faili.</li>\n<li><b>Sīkdatnes:</b> <code>_ga</code> un <code>_ga_*</code> (Google Analytics). Tās tiek iestatītas tikai pēc piekrišanas.</li>\n<li><b>Glabāšanas laiks:</b> saskaņā ar Google Analytics iestatījumiem (līdz 14 mēnešiem).</li>\n<li><b>Apstrādātājs:</b> Google Ireland Limited. Dati var tikt nosūtīti ārpus ES saskaņā ar Google līguma standartklauzulām un ES–ASV datu privātuma regulējumu. Sk. <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">Google privātuma politiku</a>.</li>\n<li><b>Tiesiskais pamats:</b> tava piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu vari atsaukt jebkurā brīdī: <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n</ul>\n\n<h2>5. Citi ārējie pakalpojumi</h2>\n<ul>\n<li><b>GitHub Pages:</b> rīka mitināšana. GitHub var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener\">GitHub privātuma paziņojumu</a>).</li>\n<li><b>cdnjs.cloudflare.com:</b> PDF, Word un QR bibliotēku ielāde. Tavi faili netiek sūtīti.</li>\n<li><b>Crossref un Open Library:</b> tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li>\n<li><b>CHEAKER</b> (cadet-tools.github.io/cheaker): spiežot “Pārbaudīt CHEAKER”, darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> (bez servera), un atpakaļ tiek saņemts tikai rezultāta kopsavilkums.</li>\n<li>Saites, ko atver pats (datu bāzes, mūzika u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgo vietņu noteikumi.</li>\n</ul>\n\n<h2>6. Tavas tiesības un iespējas</h2>\n<ul>\n<li><b>Piekļūt un eksportēt:</b> <i>Iestatījumi → Lejupielādēt pilnu kopiju</i> (viss vienā failā).</li>\n<li><b>Dzēst no Google Drive:</b> <i>Iestatījumi → Dzēst manus datus no Google Drive</i>, vai atsauc rīka piekļuvi Google konta iestatījumos.</li>\n<li><b>Dzēst no ierīces:</b> <i>Izrakstīties un notīrīt šo ierīci</i> vai <i>Dzēst visus datus</i>.</li>\n<li><b>Atsaukt statistikas piekrišanu:</b> <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n<li>Tev ir tiesības iesniegt sūdzību Datu valsts inspekcijā (<a href=\"https://www.dvi.gov.lv\" target=\"_blank\" rel=\"noopener\">dvi.gov.lv</a>).</li>\n</ul>\n\n<h2>7. Citu personu dati</h2>\n<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām izmantot anonimizētus datus.</p>\n\n<h2>8. Bērni</h2>\n<p>Rīks ir paredzēts studentiem un pieaugušajiem. Google konta lietošanai piemēro Google vecuma prasības.</p>\n\n<h2>9. Izmaiņas</h2>\n<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā ar jaunu spēkā stāšanās datumu.</p>\n<p class=\"pp-date\">Spēkā no 2026. gada 12. decembra.</p>\n";
 /* =========================================================
    ACAD — akadēmiska darba pārbaude (kopīgs modulis)
-   Izmanto CHEAKER (cadet-tools/cheaker) un Terminālis (cadet-tools/teaching-panel).
+   Izmanto CHEAKER (cadet-tools/cheaker) un WriteVibe (cadet-tools/WriteVibe).
    Ieeja: units = [{label, text, section?}] — Word nodaļas vai PDF lappuses.
    Pārbauda: apjomu pa nodaļām, struktūru, atsauces tekstā ↔ avotu sarakstu,
    avotu saraksta kvalitāti, tabulu/attēlu numerāciju, noformējuma sīkumus.
@@ -609,7 +631,7 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
    ========================================================= */
 (function (global) {
   'use strict';
-  const VERSION = '1.6';
+  const VERSION = '1.7';
   const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nrm = s => String(s || '').toLowerCase().replace(/ı/g, 'i').replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const wc = t => { t = String(t || '').trim(); return t ? (t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) || []).length : 0; };
@@ -697,7 +719,9 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
     const out = []; let numeric = 0;
     const narr = new RegExp(`((?:${NAME})(?:(?:\\s?,\\s|\\s(?:un|&|and)\\s)(?:${NAME})){0,3})(?:\\s(?:u\\.\\s?c\\.|et\\sal\\.))?\\s\\((\\d{4}[a-z]?)(?:[,;:][^)]*)?\\)`, 'gu');
     lines.forEach((l, li) => {
-      const t = l.t.replace(/(\d{4})\s+([a-z])(?=\s*[);,])/g, '$1$2');
+      let t0 = l.t; const open = (t0.match(/\(/g) || []).length - (t0.match(/\)/g) || []).length;
+      if (open > 0 && lines[li + 1]) { const nx = lines[li + 1].t, k = nx.indexOf(')'); if (k >= 0 && k < 200 && !nx.slice(0, k).includes('(')) t0 = t0 + ' ' + nx.slice(0, k + 1); }
+      const t = t0.replace(/(\d{4})\s+([a-z])(?=\s*[);,])/g, '$1$2');
       for (const m of t.matchAll(/\(([^()]{3,300})\)/g)) m[1].split(';').forEach(p => {
         const ym = p.match(/(\d{4}[a-z]?|b\.\s?g\.|n\.d\.)/i); if (!ym) return;
         const yy = +ym[1].slice(0, 4); if (/^\d/.test(ym[1]) && (yy < 1800 || yy > 2100)) return;
@@ -728,9 +752,23 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
       else isNew = !prev || (/^(\[\d+\]|\d+\.)?\s*[\p{Lu}„"«]/u.test(t) && /([.)]|\d|\/\S*)$/.test(prev.t));
       if (isNew) out.push({ t, loc: l.loc }); else prev.t += (/[-‐]$/.test(prev.t) ? '' : ' ') + t;
     });
+    // PDF numurētos sarakstos nākamā ieraksta numurs mēdz “pielipt” iepriekšējā rindas beigās (“… 176 lpp. 42. Valsts …”)
+    const numbered = out.filter(x => /^\d{1,3}\.\s/.test(x.t) || /\s\d{1,3}\.\s*$/.test(x.t) || /\s\d{1,3}\.\s+[\p{Lu}„"«]/u.test(x.t)).length >= Math.max(3, out.length * 0.2);
+    const split = []; let last = 0;
+    if (numbered) out.forEach(x => {
+      const lead = x.t.match(/^(\d{1,3})\.\s/); if (lead) last = +lead[1];
+      let s = x.t, cut;
+      const re = /\s(\d{1,3})\.\s+(?=(?:van |de |von |der )?[\p{Lu}„"«])/gu; let m, from = 0; const parts = [];
+      while ((m = re.exec(s))) { const n = +m[1], exp = (last || split.length + parts.length + 1) + 1; if (n >= 2 && Math.abs(n - exp) <= 2 && n > last) { parts.push(s.slice(from, m.index)); from = m.index + 1; last = n; } }
+      parts.push(s.slice(from));
+      parts.forEach((p, i) => { p = p.replace(/\s\d{1,3}\.\s*$/, '').trim(); if (p.length >= 4) split.push({ t: p, loc: x.loc }); });
+      cut = s.match(/\s(\d{1,3})\.\s*$/); if (cut && +cut[1] > last && +cut[1] - last <= 3) last = +cut[1] - 1;
+    });
+    if (numbered) { out.length = 0; out.push(...split); }
     return out.map(x => {
       const body = x.t.replace(/^(\[\d+\]|\d+\.)\s*/, '');
-      const year = ((body.replace(/(\d{4})\s([a-z])\b(?=[).,])/g, '$1$2')).match(/\b(1[89]\d{2}|20\d{2})[a-z]?\b/) || [])[0] || (/(b\.\s?g\.|n\.d\.)/i.test(body) ? 'b. g.' : '');
+      const yb = body.replace(/\[(skatīts|cited|viewed|accessed|aplūkots)[^\]]*\]?/gi, ' ');
+      const year = /\[?b\.\s?g\.[a-z]?\]?/i.test(yb) && !/\(\s*(1[89]|20)\d{2}/.test(yb) ? 'b. g.' : ((yb.replace(/(\d{4})\s([a-z])\b(?=[).,])/g, '$1$2')).match(/\b(1[89]\d{2}|20\d{2})[a-z]?\b/) || [])[0] || (/(b\.\s?g\.|n\.d\.)/i.test(body) ? 'b. g.' : '');
       return { ...x, body, first: body.split(/[,(.]/)[0].trim(), year, numbered: /^(\[\d+\]|\d+\.)\s/.test(x.t) };
     });
   }
@@ -910,7 +948,7 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
     const res = {
       version: VERSION, isWord, words, mainWords, pagesEst: Math.round(mainWords / 300 * 10) / 10,
       sections, chapters, cites: ct.list.length, numericCites: ct.numeric, refsCount: refs.length,
-      authorYear, orphan: Object.values(og).sort((a, b) => b.n - a.n), uncited: uncited.map(r => ({ t: r.t, loc: r.loc })),
+      authorYear, orphan: Object.values(og).sort((a, b) => b.n - a.n), uncited: uncited.map(r => ({ t: r.t, loc: r.loc })), refList: refs.map(r => ({ t: r.body, year: r.year, loc: r.loc })),
       refIssues: ri, structure, captions: cap, typo, lang,
       mainText: mainLines.map(l => l.t).join('\n'),
     };
@@ -986,12 +1024,12 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks
     </div>`;
   }
 
-  global.ACAD = { VERSION, analyze, html, isAcademic, css: CSS };
+  global.ACAD = { VERSION, analyze, html, isAcademic, citations, css: CSS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 'use strict';
 /* =========================================================
-   Terminālis v5 — akadēmiskā darba panelis
+   WriteVibe v5 — akadēmiskā darba panelis
    Dati glabājas tikai šajā pārlūkā (localStorage + IndexedDB)
    un pēc izvēles failā datorā. Nekas netiek sūtīts uz serveri.
    ========================================================= */
@@ -1177,7 +1215,7 @@ function deepMerge(base, add) {
   return out;
 }
 function migrateOld(st) {
-  // Dati no iepriekšējās versijas (Terminālis PRO MAX v4.x), ja tā atvērta tajā pašā adresē
+  // Dati no iepriekšējās versijas (WriteVibe PRO MAX v4.x), ja tā atvērta tajā pašā adresē
   try {
     const draft = localStorage.getItem('bakalaurs_draft_v2');
     if (draft) st.chapters.unshift({ id: uid(), title: 'Melnraksts (no vecās versijas)', text: draft, goal: 0 });
@@ -1283,7 +1321,7 @@ const NAV = [
   { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbi', 'Mani darbi', 'swap'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer'], ['riki', 'Rīki', 'sparkle']] },
   { group: 'Avoti', items: [['avoti', 'Avotu bibliotēka', 'book'], ['parbaude', 'Avotu pārbaude', 'shield'], ['datubazes', 'Datu bāzes', 'database']] },
   { group: 'Vadlīnijas', items: [['struktura', 'Struktūras paraugi', 'target'], ['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
-  { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help'], ['par', 'Par rīku', 'info'], ['privatums', 'Privātuma politika', 'shield']] },
+  { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help'], ['instalet', 'Instalēt lietotni', 'download'], ['par', 'Par rīku', 'info'], ['privatums', 'Privātuma politika', 'shield']] },
 ];
 const PAGE_TITLES = Object.fromEntries(NAV.flatMap(g => g.items.map(i => [i[0], i[1]])));
 let current = 'parskats';
@@ -1308,7 +1346,7 @@ function render() {
   let p = location.hash.slice(1) || 'parskats'; if (p === 'rakstisana') p = 'darbs';
   current = PAGES[p] ? p : 'parskats';
   renderNav();
-  $('#top-title').innerHTML = (typeof PROJ !== 'undefined' && PROJ?.list.length > 1 ? `<i class="pj-dot" style="background:${curProj().color};display:inline-block;margin-right:8px" title="${esc(curProj().title)}"></i>` : '') + esc(PAGE_TITLES[current] || 'Terminālis');
+  $('#top-title').innerHTML = (typeof PROJ !== 'undefined' && PROJ?.list.length > 1 ? `<i class="pj-dot" style="background:${curProj().color};display:inline-block;margin-right:8px" title="${esc(curProj().title)}"></i>` : '') + esc(PAGE_TITLES[current] || 'WriteVibe');
   const main = $('#main');
   main.innerHTML = syncStripHTML() + PAGES[current].render() + footerHTML();
   PAGES[current].mount?.(); trackPage();
@@ -1373,10 +1411,10 @@ const CHANGE_EXTRA = {};
 const APP_VERSION = '6.4';
 function footerHTML() {
   return `<footer class="app-foot">
-    <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
+    <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
     <div class="foot-dev">Izstrādātājs: <b>Jānis Eglis</b></div>
-    <nav class="foot-links"><a href="#par" data-go="par">Par rīku</a><a href="#privatums" data-go="privatums">Privātuma politika</a><a href="#palidziba" data-go="palidziba">Palīdzība</a><a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">GitHub</a></nav>
-    <div class="foot-copy muted small">© ${new Date().getFullYear()} Jānis Eglis · Dati glabājas tikai tavā pārlūkā</div>
+    <nav class="foot-links"><a href="#par" data-go="par">Par rīku</a><a href="#privatums" data-go="privatums">Privātuma politika</a><a href="#palidziba" data-go="palidziba">Palīdzība</a><a href="https://github.com/cadet-tools/WriteVibe" target="_blank" rel="noopener">GitHub</a></nav>
+    <div class="foot-copy muted small">© ${new Date().getFullYear()} Jānis Eglis · ${S.account ? 'Dati glabājas šajā ierīcē un tavā Google Drive' : 'Dati glabājas tikai tavā pārlūkā'}</div>
   </footer>`;
 }
 PAGES.parskats = {
@@ -1557,7 +1595,7 @@ function pomoFinish() {
   save(); beep(); checkAch(); if (wasFocus) track('pomo_done', { minutes: p.dur || 0 });
   const msg = wasFocus ? 'Fokusa sesija pabeigta! Laiks pauzei.' : 'Pauze beigusies. Atpakaļ pie darba!';
   toast(msg);
-  try { if (Notification.permission === 'granted') new Notification('Terminālis', { body: msg }); } catch (e) { }
+  try { if (Notification.permission === 'granted') new Notification('WriteVibe', { body: msg }); } catch (e) { }
   if (current === 'fokuss' || current === 'parskats') refresh();
 }
 
@@ -1570,7 +1608,7 @@ setInterval(() => {
   const t = $('#timer'); if (t) t.textContent = fmtTime(pomoLeft());
   const running = !!S.pomo.endAt;
   ['#mini-timer', '#mini-timer-top'].forEach(sel => { const m = $(sel); if (m) { m.classList.toggle('on', running); if (running) m.innerHTML = `${ico('timer', 'style="width:15px;height:15px"')} ${fmtTime(pomoLeft())}`; } });
-  document.title = running ? `${fmtTime(pomoLeft())} · ${S.pomo.mode === 'focus' ? 'Fokuss' : 'Pauze'} — Terminālis` : lastTitle;
+  document.title = running ? `${fmtTime(pomoLeft())} · ${S.pomo.mode === 'focus' ? 'Fokuss' : 'Pauze'} — WriteVibe` : lastTitle;
   const cd = $('#countdown'); if (cd) cd.innerHTML = countdownHTML();
 }, 1000);
 
@@ -1906,24 +1944,66 @@ async function fetchIsbn(isbn) {
    ========================================================= */
 const CAP = 'A-ZĀČĒĢĪĶĻŅŠŪŽÄÖÜÉ';
 function extractCitations() {
-  const nameRe = `[${CAP}][\\p{L}'’\\-]+`;
-  const extra = `(?:\\s(?:un|&|and)\\s${nameRe}|\\s(?:u\\.\\s?c\\.|et\\sal\\.))?`;
-  const yr = `(\\d{4}[a-z]?|b\\.\\s?g\\.|n\\.d\\.)`;
-  const partRe = new RegExp(`(${nameRe})${extra},?\\s${yr}`, 'u');
-  const narrRe = new RegExp(`(${nameRe})${extra}\\s\\(${yr}[^)]*\\)`, 'gu');
+  // Tas pats atsauču atpazinējs, ko lieto darba analīze un CHEAKER (pirmais autors, “u.c.”, latviešu burti)
   const out = [];
   workTexts().forEach(ch => {
-    const t = ch.text;
-    for (const m of t.matchAll(/\(([^()]{3,300})\)/g)) m[1].split(';').forEach(p => { const mm = p.trim().match(partRe); if (mm) out.push({ fam: mm[1], year: mm[2], chap: ch.title, ctx: t.slice(Math.max(0, m.index - 60), m.index + m[0].length + 10) }); });
-    for (const m of t.matchAll(narrRe)) out.push({ fam: m[1], year: m[2], chap: ch.title, ctx: t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30) });
+    const lines = String(ch.text || '').split('\n').map(t => ({ t, loc: '' }));
+    ACAD.citations(lines).list.forEach(c => out.push({ fam: c.fam, names: c.names, year: c.year, chap: ch.title, ctx: c.ctx }));
   });
   return out;
 }
+/* Avotu imports no ieliktā darba avotu saraksta */
+function parseRefEntry(body) {
+  const b = String(body || '').replace(/\s+/g, ' ').trim();
+  const s = blankSource({ type: 'other', notes: 'Importēts no darba avotu saraksta: ' + b });
+  s.lang = /[āčēģīķļņšūž]/i.test(b) ? 'lv' : 'foreign';
+  const url = (b.match(/https?:\/\/\S+[^\s.,;)]/) || [])[0]; if (url) s.url = url;
+  const doi = (b.match(/10\.\d{4,9}\/[^\s,;]+[^\s.,;)]/) || [])[0]; if (doi) s.doi = doi;
+  const toAuthors = seg => {
+    seg = seg.replace(/\s*(&|un|and)\s+/g, ', ').replace(/\s+(u\.\s?c\.|et al\.?)\s*$/, '').trim().replace(/[.,]$/, m => m === '.' && /\p{Lu}\.$/u.test(seg) ? '.' : '');
+    const out = [], re = /(\p{Lu}[\p{L}'’\-]+(?:\s\p{Lu}[\p{L}'’\-]+)?),\s*((?:\p{Lu}[\p{Ll}]*\.?\s?-?\s?){1,4})/gu; let m;
+    while ((m = re.exec(seg))) out.push(`${m[1].charAt(0) + m[1].slice(1).toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, (x, a, c) => a + c.toUpperCase())}, ${m[2].trim()}`);
+    return out.length ? out.join('; ') : seg ? '=' + seg.replace(/[.,]+$/, '') : '';
+  };
+  let m = b.match(/^(.+?)\s*\(\s*(\d{4}[a-z]?|b\.\s?g\.|n\.\s?d\.)[^)]*\)\.?\s*(.*)$/);
+  if (m) { s.authors = toAuthors(m[1]); s.year = m[2].replace(/\s/g, ''); const rest = m[3]; const k = rest.search(/[.?!]\s/); s.title = (k > 0 ? rest.slice(0, k) : rest).trim(); s.container = k > 0 ? rest.slice(k + 2).replace(/https?:\/\/\S+/, '').trim().replace(/[.,]$/, '') : ''; }
+  else {
+    const iso = b.match(/^((?:\p{Lu}[\p{L}'’\-]+(?:\s\p{Lu}[\p{L}'’\-]+)?,\s*(?:\p{Lu}[\p{Ll}]*\.\s?-?\s?){1,4}(?:,|;|\sun|\sand|&)?\s*)+)(.*)$/u);
+    if (iso) { s.authors = toAuthors(iso[1]); const rest = iso[2]; const k = rest.search(/[.?!]\s/); s.title = (k > 0 ? rest.slice(0, k) : rest).trim(); s.container = k > 0 ? rest.slice(k + 2).trim() : ''; }
+    else if ((m = b.match(/^((?:(?:van der |van |de |von )?\p{Lu}[\p{L}'’\-]+(?:\s\p{Lu}[\p{Ll}'’\-]{2,})?\s(?:\p{Lu}\.\s?-?\s?){1,3}(?:,\s*|\s(?:un|and|&)\s)?)+)(.*)$/u))) {
+      // RSU/Vankūvera stils: “Adamo D. E., Scotland S. Nosaukums…”
+      s.authors = m[1].split(/,\s*|\s(?:un|and|&)\s/).map(x => x.trim()).filter(Boolean).map(x => { const mm = x.match(/^(.+?)\s((?:\p{Lu}\.\s?-?\s?)+)$/u); return mm ? `${mm[1]}, ${mm[2].trim()}` : x; }).join('; ');
+      const rest = m[2]; const k = rest.search(/[.?!]\s/); s.title = (k > 0 ? rest.slice(0, k) : rest).trim(); s.container = k > 0 ? rest.slice(k + 2).trim() : '';
+    }
+    else { const k = b.search(/[.?!]\s/); s.title = (k > 0 ? b.slice(0, k) : b).trim(); s.container = k > 0 ? b.slice(k + 2).trim() : ''; }
+    const yb = b.replace(/\[(skatīts|cited|viewed|accessed|aplūkots)[^\]]*\]?/gi, ' ');
+    s.year = /b\.\s?g\./i.test(yb) ? 'b.g.' : ((yb.match(/\b(1[89]\d{2}|20\d{2})[a-z]?\b/) || [])[0]) || '';
+  }
+  s.type = s.doi || /\b\d+\s?\(\d+\)|journal|žurnāl|vol\.|nr\./i.test(b) ? 'article' : /ISBN|izdevniecīb|publish|press\b|apgād|\b[\p{Lu}][\p{L}]+:\s\p{Lu}/u.test(b) ? 'book' : url ? 'web' : 'other';
+  if (!TYPES[s.type]) s.type = 'other';
+  s.imported = true;
+  return s;
+}
+async function importRefsFromWork() {
+  if (!WORK) return toast('Vispirms ieliec darba failu', 'err');
+  if (!WORK.acad?.refList) await reanalyze();
+  const list = WORK.acad?.refList || []; if (!list.length) return toast('Darbā netika atrasts avotu saraksts', 'err');
+  const have = new Set(S.sources.map(s => norm((s.notes || '').replace(/^Importēts no darba avotu saraksta: /, '')).slice(0, 80)));
+  let n = 0; list.forEach(r => { const k = norm(r.t.replace(/\s+/g, ' ').trim()).slice(0, 80); if (have.has(k)) return; S.sources.push(parseRefEntry(r.t)); have.add(k); n++; });
+  save(); track('source_import', { n }); toast(n ? `Importēti ${n} avoti no darba saraksta — pārbaudi un papildini tos Avotu bibliotēkā` : 'Visi darba avoti jau ir bibliotēkā'); refresh();
+}
+Object.assign(ACT_EXTRA, { importRefs() { importRefsFromWork(); } });
 function citationReport() {
   computeSuffixes();
   const cites = extractCitations(), allText = norm(workTexts().map(c => c.text).join('\n'));
   const yNorm = y => norm(y).replace(/\s/g, '');
-  const matches = (s, c) => { const a = parseNames(s.authors); const fams = a.length ? a.map(n => norm(fam(n).split(/\s+/).pop())) : [norm((s.title || '').split(/\s+/)[0])]; return fams.includes(norm(c.fam)) && (yNorm(c.year) === yNorm(yearLabel(s)) || yNorm(c.year) === yNorm(s.year)); };
+  const matches0 = (s, c) => { const a = parseNames(s.authors); const fams = a.length ? a.map(n => norm(fam(n).split(/\s+/).pop())) : [norm((s.title || '').split(/\s+/)[0])]; return (c.names || [c.fam]).some(n => fams.includes(norm(n))) && (yNorm(c.year) === yNorm(yearLabel(s)) || yNorm(c.year) === yNorm(s.year)); };
+  const blobOf = s => ' ' + norm([s.authors, s.title, s.container, s.publisher, s.notes].join(' ')).replace(/[^\p{L}\d.]+/gu, ' ') + ' ';
+  const matches = (s, c) => {
+    if (matches0(s, c)) return true;
+    const y = yNorm(c.year), sy = yNorm(String(s.year || '')); if (!sy || (y.slice(0, 4) !== sy.slice(0, 4) && !(y.startsWith('b') && sy.startsWith('b')))) return false;
+    const bl = s._blob || (s._blob = blobOf(s)); return (c.names || [c.fam]).some(n => n.length >= 3 && bl.includes(' ' + norm(n) + ' '));
+  };
   const notCited = S.sources.filter(s => {
     if (cites.some(c => matches(s, c))) return false;
     const a = parseNames(s.authors); const key = a.length ? norm(fam(a[0])) : norm((s.title || '').split(/\s+/).slice(0, 3).join(' '));
@@ -1934,6 +2014,7 @@ function citationReport() {
   const og = {};
   cites.filter(c => !S.sources.some(s => matches(s, c))).forEach(c => { const k = norm(c.fam) + '#' + c.year; if (og[k]) { og[k].n++; if (!og[k].chaps.includes(c.chap)) og[k].chaps.push(c.chap); } else og[k] = { ...c, n: 1, chaps: [c.chap] }; });
   const orphan = Object.values(og);
+  S.sources.forEach(s => delete s._blob);
   return { cites, notCited, orphan };
 }
 PAGES.parbaude = {
@@ -1968,14 +2049,15 @@ PAGES.parbaude = {
           <div class="issues">${iss.filter(i => lvlF === 'all' || (lvlF === 'warn' ? i.l !== 'info' : i.l === 'err')).map(i => `<div class="issue"><span class="chip ${LVL[i.l][1]}">${LVL[i.l][0]}</span><span>${esc(i.m)}</span></div>`).join('')}</div></div>
           <div class="acts"><button class="btn sm" data-act="srcEdit" data-id="${s.id}">Labot</button></div></div>`).join('') : empty(n ? '✓ Šajā līmenī problēmu nav.' : 'Pievieno avotus Avotu bibliotēkā.')}</div>
       </section>
-      <section class="card">
-        <div class="card-head"><h2>${ico('link')} Atsauces tekstā ↔ avotu saraksts</h2><span class="muted small">${rep.cites.length} atsauces tekstā</span></div>
+      ${workRefsCard()}
+      ${n ? `<section class="card">
+        <div class="card-head"><h2>${ico('link')} Atsauces tekstā ↔ avotu bibliotēka</h2><span class="muted small">${rep.cites.length} atsauces tekstā</span></div>
         ${!WORK ? `<div class="empty" style="margin-bottom:10px">Lai salīdzinātu avotu bibliotēku ar atsaucēm tavā darbā, <a href="#darbs" data-go="darbs">ieliec darba failu sadaļā Mans darbs</a>.</div>` : `<p class="muted small" style="margin-bottom:8px">Salīdzināts ar: <b>${esc(lastVersion()?.name || 'darbs')}</b> (${fmtDT(lastVersion()?.at)})</p>`}
         <h3 style="font-size:14px;margin:4px 0 8px">Avoti, kas netika atrasti tekstā <span class="chip ${rep.notCited.length ? 'warn' : 'ok'}">${rep.notCited.length}</span></h3>
         <div class="list">${rep.notCited.length ? rep.notCited.map(s => `<div class="item"><div class="body"><div class="title">${esc(inText(s))}</div><div class="meta">${esc((s.title || '').slice(0, 90))}</div></div></div>`).join('') : empty('Visi saraksta avoti ir atrasti tekstā.')}</div>
         <h3 style="font-size:14px;margin:16px 0 8px">Atsauces tekstā bez avota sarakstā <span class="chip ${rep.orphan.length ? 'err' : 'ok'}">${rep.orphan.length}</span></h3>
-        <div class="list">${rep.orphan.length ? rep.orphan.map(c => `<div class="item"><div class="body"><div class="title">${esc(c.fam)}, ${esc(c.year)} ${c.n > 1 ? `<span class="chip">${c.n}× tekstā</span>` : ''}</div><div class="meta">${c.chaps.map(ch => `<span class="chip">${esc(ch)}</span>`).join('')}<span>…${esc(c.ctx.replace(/\s+/g, ' '))}…</span></div></div></div>`).join('') : empty('Katrai atrastajai atsaucei ir avots.')}</div>
-      </section>
+        <div class="list">${rep.orphan.length ? rep.orphan.map(c => `<div class="item"><div class="body"><div class="title">${esc((c.names || [c.fam]).slice(0, 3).join(', '))}, ${esc(c.year)} ${c.n > 1 ? `<span class="chip">${c.n}× tekstā</span>` : ''}</div><div class="meta">${c.chaps.map(ch => `<span class="chip">${esc(ch)}</span>`).join('')}<span>${esc(c.ctx.replace(/\s+/g, ' '))}</span></div></div></div>`).join('') : empty('Katrai atrastajai atsaucei ir avots.')}</div>
+      </section>` : ''}
       <section class="card">
         <div class="card-head"><h2>${ico('book')} Sadalījums pēc tipa</h2></div>
         ${byType.length ? `<div class="table-wrap"><table><thead><tr><th>Tips</th><th>Skaits</th><th>%</th></tr></thead><tbody>${byType.map(([l, c]) => `<tr><td>${l}</td><td>${c}</td><td>${Math.round(c / n * 100)}%</td></tr>`).join('')}</tbody></table></div>` : empty('Nav datu.')}
@@ -1987,6 +2069,19 @@ PAGES.parbaude = {
     </div>`;
   },
 };
+function workRefsCard() {
+  if (!WORK?.acad) return `<section class="card"><div class="card-head"><h2>${ico('link')} Atsauces tekstā ↔ darba avotu saraksts</h2></div><div class="empty">Lai pārbaudītu atsauces, <a href="#darbs" data-go="darbs">ieliec darba failu sadaļā Mans darbs</a>.</div></section>`;
+  const a = WORK.acad, refs = a.refList?.length ?? a.refsCount, n = S.sources.length;
+  return `<section class="card">
+    <div class="card-head"><h2>${ico('link')} Atsauces tekstā ↔ darba avotu saraksts</h2><span class="muted small">${a.cites} atsauces · ${refs} avoti sarakstā</span></div>
+    <p class="muted small" style="margin-bottom:8px">Salīdzināts tavs darbs <b>${esc(lastVersion()?.name || WORK.name || '')}</b> ar paša darba beigās esošo avotu sarakstu.</p>
+    ${!n && refs ? `<div class="cloud-row" style="margin-bottom:12px">${ico('book')}<div><b>Avotu bibliotēka ir tukša</b><div class="small muted">Importē ${refs} avotus no darba saraksta — tad darbosies arī ierakstu pārbaude, valodu un gadu statistika.</div></div><button class="btn sm primary" data-act="importRefs">${ico('download')} Importēt avotus</button></div>` : ''}
+    <h3 style="font-size:14px;margin:4px 0 8px">Atsauces tekstā bez avota sarakstā <span class="chip ${a.orphan.length ? 'err' : 'ok'}">${a.orphan.length}</span></h3>
+    <div class="list">${a.orphan.length ? a.orphan.slice(0, 40).map(c => `<div class="item"><div class="body"><div class="title">${esc((c.names || [c.fam]).slice(0, 3).join(', '))}, ${esc(c.year)} ${c.n > 1 ? `<span class="chip">${c.n}× tekstā</span>` : ''}</div><div class="meta">${c.loc ? `<span class="chip">${esc(c.loc)}</span>` : ''}<span>${esc((c.ctx || '').replace(/\s+/g, ' '))}</span></div></div></div>`).join('') : empty('✓ Katrai atsaucei tekstā ir avots sarakstā.')}</div>
+    <h3 style="font-size:14px;margin:16px 0 8px">Avoti sarakstā, kas nav citēti tekstā <span class="chip ${a.uncited.length ? 'warn' : 'ok'}">${a.uncited.length}</span></h3>
+    <div class="list">${a.uncited.length ? a.uncited.slice(0, 40).map(r => `<div class="item"><div class="body"><div class="title" style="font-weight:500">${esc(r.t.slice(0, 160))}</div>${r.loc ? `<div class="meta"><span class="chip">${esc(r.loc)}</span></div>` : ''}</div></div>`).join('') : empty(a.authorYear ? '✓ Visi saraksta avoti ir citēti tekstā.' : 'Darbā izmantotas zemsvītras vai numurētas atsauces — šo pārbaudi neveic.')}</div>
+  </section>`;
+}
 function miniStat(label, v, sub, ok) { return `<section class="card stat"><div class="label">${label}</div><div class="value">${v} <small>${sub}</small></div><span class="chip ${ok ? 'ok' : 'warn'}" style="align-self:flex-start">${ok ? 'Atbilst' : 'Vēl nav'}</span></section>`; }
 function yearTable() {
   const g = {}; S.sources.forEach(s => { const y = +String(s.year || '').slice(0, 4); const k = y ? (y >= 2020 ? '2020+' : y >= 2015 ? '2015–2019' : y >= 2010 ? '2010–2014' : y >= 2000 ? '2000–2009' : 'līdz 1999') : 'Bez gada'; g[k] = (g[k] || 0) + 1; });
@@ -2135,7 +2230,7 @@ PAGES.vadlinijas = {
       <li>Pievieno savas augstskolas <b>metodiskās vadlīnijas</b> (PDF, DOCX, DOC, ODT, RTF, HTML vai TXT). Var pievienot vairākus dokumentus — piem., vadlīnijas, nolikumu un vadītāja piezīmes.</li>
       <li>Panelis nolasa tekstu un sakārto svarīgāko pa tēmām: apjoms, noformējums, struktūra, citēšana, iesniegšana u. c. Teikumi ar skaitļiem un vārdiem “jā…”, “nepieciešams”, “ne mazāk” tiek rādīti augstāk.</li>
       <li>Spied <b>Pārbaudīt oriģinālā</b>, lai atvērtu tieši to lappusi. <b>+ Prasībām</b> pievieno punktu tavam Prasību sarakstam.</li>
-      <li>Fails glabājas <b>tikai tavā pārlūkā</b>, uz internetu netiek sūtīts. Pirmajai PDF/DOCX apstrādei vajag internetu (ielādē lasīšanas bibliotēku).</li>
+      <li>${S.account ? 'Fails glabājas šajā ierīcē; ar pogu ☁ to var saglabāt arī <b>tavā Google Drive</b>, lai tas būtu citās ierīcēs.' : 'Fails glabājas <b>tikai tavā pārlūkā</b>, uz internetu netiek sūtīts.'} Pirmajai PDF/DOCX apstrādei vajag internetu (ielādē lasīšanas bibliotēku).</li>
       <li>Skenētiem PDF bez teksta slāņa izvilkums nedarbosies.</li></ol>`)}
     <div class="grid cols-2" style="margin-bottom:16px">
       <section class="card">
@@ -2299,7 +2394,7 @@ async function exportAll() {
 async function importFile(file) {
   try {
     const data = JSON.parse(await file.text());
-    if (data.app !== 'terminalis' || !data.state) throw new Error('Tā nav Termināļa kopija');
+    if (data.app !== 'terminalis' || !data.state) throw new Error('Tā nav WriteVibe kopija');
     if (!confirm(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Tiks aizstāti darba “${curProj().title}” dati (citi darbi netiek skarti).`)) return;
     const acc = S.account, oldG = S.guidelines.map(g => g.id);
     S = applyGlobal(deepMerge(defaultState(), data.state)); S.account = acc; S.meta = { ...(S.meta || {}), updatedAt: Date.now(), lastRemote: 1 };
@@ -2377,16 +2472,16 @@ PAGES.palidziba = {
 PAGES.par = {
   render() {
     return `
-    <div class="page-head"><div><h1>Par rīku</h1><p>Terminālis v${APP_VERSION} · akadēmiskā darba panelis</p></div></div>
+    <div class="page-head"><div><h1>Par rīku</h1><p>WriteVibe v${APP_VERSION} · akadēmiskā darba panelis</p></div></div>
     <div class="grid cols-2">
-      <section class="card"><div class="card-head"><h2>${ico('info')} Kas ir Terminālis</h2></div>
-        <p>Terminālis ir bezmaksas tīmekļa panelis, kas palīdz studentam izstrādāt bakalaura, maģistra, diplomdarbu vai kursa darbu. Pašu darbu raksti Word. Panelī seko termiņam un progresam, pārbaudi darbu, kārto avotus, izvelc prasības no metodiskajām vadlīnijām un strādā fokusētos posmos.</p>
+      <section class="card"><div class="card-head"><h2>${ico('info')} Kas ir WriteVibe</h2></div>
+        <p>WriteVibe ir bezmaksas tīmekļa panelis, kas palīdz studentam izstrādāt bakalaura, maģistra, diplomdarbu vai kursa darbu. Pašu darbu raksti Word. Panelī seko termiņam un progresam, pārbaudi darbu, kārto avotus, izvelc prasības no metodiskajām vadlīnijām un strādā fokusētos posmos.</p>
         <p style="margin-top:10px">Panelis <b>neraksta darbu tavā vietā</b> un neaizstāj darba vadītāja, recenzenta vai augstskolas vadlīniju norādes. Automātiskās pārbaudes rāda, kur ir vērts paskatīties. Gala lēmumu pieņem cilvēks.</p></section>
       <section class="card"><div class="card-head"><h2>${ico('pen')} Izstrādātājs</h2></div>
         <div class="row nowrap" style="gap:14px;align-items:center"><div class="brand-mark" style="width:56px;height:56px;flex:none">${$('.brand-mark')?.innerHTML || ''}</div>
           <div><b style="font-size:18px">Jānis Eglis</b><div class="muted">Izstrāde, dizains un saturs</div></div></div>
         <hr class="sep"><div class="stack small">
-          <div>Pirmkods: <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">github.com/cadet-tools/TEACHING-PANEL</a></div>
+          <div>Pirmkods: <a href="https://github.com/cadet-tools/WriteVibe" target="_blank" rel="noopener">github.com/cadet-tools/WriteVibe</a></div>
           <div>Saistītais rīks: <a href="https://github.com/cadet-tools/cheaker" target="_blank" rel="noopener">CHEAKER</a> — darbu pārbaude instruktoriem un pasniedzējiem</div>
           <div>Ieteikumi un kļūdu ziņojumi: GitHub repozitorijā (Issues)</div></div></section>
       <section class="card"><div class="card-head"><h2>${ico('list')} Iespējas</h2></div><ul style="padding-left:18px" class="stack small">
@@ -2409,7 +2504,7 @@ PAGES.par = {
 };
 PAGES.privatums = {
   render() {
-    return `<div class="page-head"><div><h1>Privātuma politika</h1><p>Terminālis v${APP_VERSION} · <a href="privacy.html" target="_blank" rel="noopener">atvērt atsevišķā lapā</a></p></div></div>
+    return `<div class="page-head"><div><h1>Privātuma politika</h1><p>WriteVibe v${APP_VERSION} · <a href="privacy.html" target="_blank" rel="noopener">atvērt atsevišķā lapā</a></p></div></div>
     <section class="card pp">${PRIVACY_HTML}</section>`;
   },
 };
@@ -2613,13 +2708,16 @@ async function addWorkFile(file) {
     trackWords(); save(); checkAch(); track('work_upload', { format: kind, words: acad.mainWords });
     toast(prev ? `Jauna versija: ${nf(v.mainWords)} vārdi (${v.mainWords - (prev.mainWords || 0) >= 0 ? '+' : ''}${nf(v.mainWords - (prev.mainWords || 0))})` : `Darbs ielikts: ${nf(v.mainWords)} vārdi pamattekstā`);
     if (current === 'darbs' || current === 'parskats' || current === 'parbaude') refresh();
+    if (S.account && GOOGLE_ON) setTimeout(() => cloudWorkUp(true), 600);
   } catch (e) { console.error(e); toast('Neizdevās nolasīt failu: ' + e.message, 'err'); }
 }
 
 /* --- CHEAKER savienojums --- */
 let cheakerJob = null;
 async function sendToCheaker() {
-  const f = await idb.get('files', workFileId()); const v = lastVersion();
+  let f = await idb.get('files', workFileId()); const v = lastVersion();
+  if (!f?.blob && v && S.work.synced && S.account) { if (await cloudWorkDown()) f = await idb.get('files', workFileId()); }
+  if (!f?.blob && v) return toast(S.account ? 'Darba fails ir tikai tajā ierīcē, kur to ieliki. Tur atver “Mans darbs” un nospied “☁ Saglabāt Google Drive” — tad tas būs pieejams arī šeit.' : 'Darba fails ir citā ierīcē — ieliec to šeit vēlreiz.', 'err');
   if (!f?.blob || !v) return toast('Vispirms ieliec darba failu', 'err');
   if (location.protocol === 'file:') return toast('Savienojums ar CHEAKER darbojas, kad panelis atvērts no GitHub Pages (vai localhost), nevis no faila datorā.', 'err');
   let target; try { target = new URL(S.settings.cheakerUrl || 'https://cadet-tools.github.io/cheaker/', location.href); } catch (e) { return toast('Nepareiza CHEAKER adrese iestatījumos', 'err'); }
@@ -2656,7 +2754,7 @@ PAGES.darbs = {
       <li>Raksti darbu <b>Word</b>, LibreOffice vai Google Docs. Kad gribi redzēt progresu vai pārbaudīt — <b>ieliec failu</b>: .docx (ieteicams), .doc, .odt, .pdf, .rtf, .html vai .txt. No Google Docs: Fails → Lejupielādēt → Microsoft Word (.docx). Katra reize saglabājas kā <b>versija</b>.</li>
       <li>Panelis saskaita vārdus pamattekstā un pa nodaļām, pārbauda <b>struktūru</b>, <b>atsauces tekstā ↔ avotu sarakstu</b>, tabulu/attēlu numerāciju un noformējuma sīkumus. Nodaļas tiek atpazītas pēc Word <b>virsrakstu stiliem</b> (Virsraksts 1–3).</li>
       <li><b>Pārbaudīt CHEAKER</b> atver CHEAKER pārbaudes rīku jaunā cilnē un nodod tam failu — redzēsi to pašu, ko pārbaudītājs: metadatus, AI pazīmes, stila analīzi un jautājumus. Rezultāta kopsavilkums atgriežas šeit.</li>
-      <li>Fails glabājas tikai tavā pārlūkā. Tas, ko rāda automātika, ir norāde, kur paskatīties — <b>pārbaudi pats</b>.</li></ol>`)}
+      <li>${S.account ? 'Fails glabājas šajā ierīcē un automātiski arī <b>tavā Google Drive</b> (slēptā rīka mapē), lai to varētu atvērt telefonā vai citā datorā.' : 'Fails glabājas tikai tavā pārlūkā.'} Tas, ko rāda automātika, ir norāde, kur paskatīties — <b>pārbaudi pats</b>.</li></ol>`)}
     ${!v ? `<div class="drop" id="work-drop" data-act="pickWork" style="padding:48px 20px">${ico('upload', 'style="width:36px;height:36px"')}<div style="margin-top:10px;font-size:17px"><b>Ievelc savu darbu šeit</b> vai uzspied, lai izvēlētos</div><div class="small" style="margin-top:4px">Word (.docx, .doc) · LibreOffice (.odt) · PDF · RTF · HTML · TXT — fails paliek tikai tavā datorā</div></div>` : `
     <div class="drop" id="work-drop" data-act="pickWork" style="padding:12px;margin-bottom:16px">${ico('upload')} <b>Ievelc jaunu versiju šeit</b> <span class="small">vai uzspied</span></div>
     <div class="grid cols-4" style="margin-bottom:16px">
@@ -2723,7 +2821,7 @@ function cloudWorkRow() {
   if (sy && (!WORK || (WORK.syncedAt !== sy.at && (WORK.addedAt || 0) < sy.at)))
     return `<div class="cloud-row down">${ico('download')}<div><b>Citā ierīcē sinhronizēts darba fails</b><div class="small muted">${esc(sy.name)} · ${fmtDT(sy.at)}</div></div><button class="btn sm primary" data-act="cloudWorkDown">Lejupielādēt šajā ierīcē</button></div>`;
   if (WORK && sy && WORK.syncedAt === sy.at) return `<div class="cloud-row ok">${ico('check')}<div><b>Darba fails pieejams arī citās tavās ierīcēs</b><div class="small muted">${esc(sy.name)} · ${fmtDT(sy.at)}</div></div></div>`;
-  if (WORK) return `<div class="cloud-row">${ico('upload')}<div><b>Vēlies redzēt šo darbu arī telefonā vai citā datorā?</b><div class="small muted">Fails tiks saglabāts tavā Google Drive slēptā mapē. Progress un vēsture sinhronizējas arī bez tā.</div></div><button class="btn sm" data-act="cloudWorkUp">☁ Sinhronizēt failu</button></div>`;
+  if (WORK) return `<div class="cloud-row">${ico('upload')}<div><b>Vēlies redzēt šo darbu arī telefonā vai citā datorā?</b><div class="small muted">Fails tiks saglabāts tavā Google Drive slēptā mapē. Progress un vēsture sinhronizējas arī bez tā.</div></div><button class="btn sm primary" data-act="cloudWorkUp">☁ Saglabāt Google Drive</button></div>`;
   return '';
 }
 
@@ -2981,20 +3079,20 @@ const TOOLS = [
   { id: 'gemini', cat: 'AI palīgi', name: 'Gemini', url: 'https://gemini.google.com/', free: 'Bezmaksas ar Google kontu',
     desc: 'Google AI asistents, saistīts ar tavu Google kontu, Docs un Drive.',
     feats: ['Darbs ar Google Docs un Drive failiem', 'Garu dokumentu analīze', 'Iespēja iegūt API atslēgu un pieslēgt panelim (Iestatījumi → AI)'],
-    tips: ['Ar to pašu Google kontu vari izveidot bezmaksas atslēgu Google AI Studio un pieslēgt Terminālim'] },
+    tips: ['Ar to pašu Google kontu vari izveidot bezmaksas atslēgu Google AI Studio un pieslēgt WriteVibe'] },
   /* --- Rakstīšana --- */
   { id: 'word', cat: 'Rakstīšana un noformēšana', name: 'Microsoft Word', url: 'https://www.office.com/', free: 'Bieži bezmaksas caur augstskolu',
     desc: 'Galvenais rīks darba rakstīšanai un noformēšanai.',
-    feats: ['Stili “Virsraksts 1–3” — automātisks saturs un pareiza nodaļu atpazīšana Terminālī', 'Atsauces → Paraksti tabulām un attēliem ar automātisku numerāciju', 'Ielīmēt kā tekstu: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (noņem svešu formatējumu)', 'Pārskatīšana → Izsekot izmaiņas, darbam ar vadītāju'],
+    feats: ['Stili “Virsraksts 1–3” — automātisks saturs un pareiza nodaļu atpazīšana WriteVibe', 'Atsauces → Paraksti tabulām un attēliem ar automātisku numerāciju', 'Ielīmēt kā tekstu: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (noņem svešu formatējumu)', 'Pārskatīšana → Izsekot izmaiņas, darbam ar vadītāju'],
     tips: ['Nodaļu virsrakstiem lieto stilus, nevis tikai treknrakstu', 'Saturu atjauno pirms iesniegšanas (labais klikšķis → Atjaunināt lauku)'] },
   { id: 'gdocs', cat: 'Rakstīšana un noformēšana', name: 'Google Docs', url: 'https://docs.google.com/', free: 'Bezmaksas',
     desc: 'Rakstīšana tiešsaistē, kopīga rediģēšana ar vadītāju.',
-    feats: ['Komentāri un ieteikumu režīms', 'Versiju vēsture', 'Lejupielāde kā .docx vai PDF Terminālim'],
-    tips: ['Ieliekot darbu Terminālī: Fails → Lejupielādēt → Microsoft Word (.docx)'] },
+    feats: ['Komentāri un ieteikumu režīms', 'Versiju vēsture', 'Lejupielāde kā .docx vai PDF ielikšanai WriteVibe'],
+    tips: ['Ieliekot darbu WriteVibe: Fails → Lejupielādēt → Microsoft Word (.docx)'] },
   { id: 'overleaf', cat: 'Rakstīšana un noformēšana', name: 'Overleaf (LaTeX)', url: 'https://www.overleaf.com/', free: 'Bezmaksas',
     desc: 'LaTeX redaktors tiešsaistē — standarts inženierzinātnēs, IT, matemātikā un fizikā.',
     feats: ['Formulas, automātiska numerācija un atsauces', 'Augstskolu veidnes', 'Kopīga rediģēšana'],
-    tips: ['Terminālī ieliec gatavo PDF'] },
+    tips: ['WriteVibe ieliec gatavo PDF'] },
 ];
 const AI_PROMPTS = [
   ['Kritisks recenzents', 'Tu esi kritisks recenzents [bakalaura/maģistra] darbiem [nozarē]. Novērtē pievienoto darbu (vai nodaļu) pēc kritērijiem: mērķa un uzdevumu atbilstība secinājumiem, metodoloģijas pamatotība, literatūras apskata kvalitāte un aktualitāte, terminoloģijas precizitāte un konsekvence, argumentācijas loģika, noformējums. Katram kritērijam norādi konkrētas vietas (nodaļa, rindkopa), kas jāuzlabo, un kāpēc. Neuzslavē — koncentrējies uz trūkumiem. Beigās uzraksti 5 jautājumus, ko recenzents varētu uzdot aizstāvēšanā.'],
@@ -3235,7 +3333,7 @@ PAGES.struktura = {
     <div class="page-head"><div><h1>Struktūras paraugi</h1><p>Tipiska akadēmisko darbu uzbūve dažādās nozarēs</p></div>
       <div class="head-actions"><button class="btn" data-act="structCopy">${ico('copy')} Kopēt struktūru</button><button class="btn primary" data-act="structDoc">${ico('download')} Word veidne (.doc)</button></div></div>
     ${warnBox('Šie ir <b>vispārīgi paraugi</b>, kas balstīti uz izplatītu praksi Latvijas augstskolās. Noteicošās vienmēr ir <b>tavas augstskolas metodiskās vadlīnijas</b> un darba vadītāja norādes.')}
-    ${hint('struktura', 'Kā izmantot paraugus', `<ol><li>Izvēlies savu <b>nozari</b> un <b>darba veidu</b> — redzēsi tipisku nodaļu secību, apjomu un saturu.</li><li><b>Word veidne</b> izveido dokumentu ar pareiziem virsrakstu stiliem (Virsraksts 1/2), Times New Roman 12 pt, 1,5 rindstarpu — tad Word var automātiski veidot saturu, un Terminālis precīzi atpazīst nodaļas.</li><li>Iestatījumos izvēlētais profils pielāgo vārdu un avotu mērķi, citēšanas stilu un struktūras pārbaudi sadaļā “Mans darbs”.</li></ol>`)}
+    ${hint('struktura', 'Kā izmantot paraugus', `<ol><li>Izvēlies savu <b>nozari</b> un <b>darba veidu</b> — redzēsi tipisku nodaļu secību, apjomu un saturu.</li><li><b>Word veidne</b> izveido dokumentu ar pareiziem virsrakstu stiliem (Virsraksts 1/2), Times New Roman 12 pt, 1,5 rindstarpu — tad Word var automātiski veidot saturu, un WriteVibe precīzi atpazīst nodaļas.</li><li>Iestatījumos izvēlētais profils pielāgo vārdu un avotu mērķi, citēšanas stilu un struktūras pārbaudi sadaļā “Mans darbs”.</li></ol>`)}
     <div class="card" style="margin-bottom:16px"><div class="row">
       <label class="f" style="flex:2;min-width:240px">Nozare<select data-change="structView">${PROFILES.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="f" style="flex:1;min-width:200px">Darba veids<select data-bind="settings.workTypeId" data-rerender="1">${Object.entries(WORK_TYPES).map(([k, w]) => `<option value="${k}" ${(S.settings.workTypeId || 'bakalaura') === k ? 'selected' : ''}>${w.name}</option>`).join('')}</select></label>
@@ -3295,7 +3393,7 @@ function schoolCardHTML() {
     ${sc.id === 'other' || sc.custom ? `<label class="f">Nosaukums<input data-bind="school.name" value="${esc(sc.name || '')}" placeholder="Augstskolas vai koledžas nosaukums"></label>` : ''}
     <div class="list">${(sc.links || []).map((l, i) => `<div class="row nowrap"><input value="${esc(l[0])}" data-schoollink="${i}" data-k="0" style="flex:1;padding:6px 8px;font-size:13px"><input value="${esc(l[1])}" data-schoollink="${i}" data-k="1" style="flex:2;padding:6px 8px;font-size:13px"><button class="btn sm ghost icon danger" data-act="schoolLinkDel" data-i="${i}" title="Dzēst">${ico('x')}</button></div>`).join('')}</div>
     ${sc.id ? `<div class="row"><button class="btn sm" data-act="schoolLinkAdd">${ico('plus')} Pievienot saiti</button><span class="help">Piem., e-studijas, noslēguma darbu noteikumi, vadītāja e-pasts (mailto:)</span></div>` : ''}
-    <p class="help">Terminālis nevar tieši pieslēgties skolas sistēmām (tās prasa skolas paroli), tāpēc veido <b>īsceļus</b> — tie redzami Pārskatā.</p></div></section>`;
+    <p class="help">WriteVibe nevar tieši pieslēgties skolas sistēmām (tās prasa skolas paroli), tāpēc veido <b>īsceļus</b> — tie redzami Pārskatā.</p></div></section>`;
 }
 function schoolShortcutsHTML() {
   const sc = S.school; if (!sc || !(sc.links || []).length) return '';
@@ -3384,6 +3482,7 @@ let aiResults = {};
 async function runAi(taskId) {
   const t = AI_TASKS.find(x => x.id === taskId); if (!t) return;
   if (!aiReady()) { toast('Vispirms pieslēdz AI iestatījumos', 'err'); return go('iestatijumi'); }
+  if (!WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
   if (!WORK?.mainText) return toast('Vispirms ieliec darba failu', 'err');
   if (!S.settings.ai.consent) {
     if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name} analīzei, izmantojot tavu atslēgu.\n\n• Pārliecinies, ka tas atbilst tavas augstskolas AI noteikumiem.\n• Tekstā nedrīkst būt pētījuma dalībnieku personas datu.\n• AI var kļūdīties — pārbaudi tā ieteikumus.\n\nTurpināt?`)) return;
@@ -3425,7 +3524,7 @@ function aiSettingsHTML() {
     </div>
     ${pr ? `<div class="warn-box" style="margin-top:12px;background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 30%,transparent)">${ico('info')}<div>${pr.note}${pr.keyUrl ? ` <a href="${pr.keyUrl}" target="_blank" rel="noopener"><b>Iegūt atslēgu →</b></a>` : ''}${c.provider === 'gemini' ? '<ol style="padding-left:18px;margin-top:6px"><li>Atver saiti un piesakies ar savu Google kontu.</li><li>Spied <b>“Create API key”</b> un nokopē atslēgu.</li><li>Ielīmē to šeit un spied ⟳ pie modeļa.</li></ol>' : ''}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary" data-act="aiTest" ${aiReady() ? '' : 'disabled'}>${ico('check')} Pārbaudīt savienojumu</button>${k ? `<button class="btn sm danger" data-act="aiForget">${ico('trash')} Dzēst atslēgu no ierīces</button>` : ''}</div>
-    <p class="help" style="margin-top:8px">Analīzei tiek nosūtīts darba pamatteksts tieši uz izvēlēto pakalpojumu (ne caur Termināli). Ievēro savas augstskolas AI noteikumus un neiekļauj pētījuma dalībnieku personas datus.</p>` : ''}
+    <p class="help" style="margin-top:8px">Analīzei tiek nosūtīts darba pamatteksts tieši uz izvēlēto pakalpojumu (ne caur WriteVibe). Ievēro savas augstskolas AI noteikumus un neiekļauj pētījuma dalībnieku personas datus.</p>` : ''}
   </section>`;
 }
 document.addEventListener('change', e => { if (e.target.id === 'ai-key') { try { localStorage.setItem(AI_KEY_STORE, e.target.value.trim()); } catch (_) { } refresh(); } });
@@ -3663,6 +3762,7 @@ function syncStripHTML() {
   return `<div class="sync-strip" id="sync-strip">${ico('refresh')}<span><b>Sinhronizācija apturēta.</b> Lai redzētu izmaiņas no citām ierīcēm un saglabātu šīs, apstiprini savu Google kontu.</span><button class="btn sm primary" data-act="cloudReconnect">Turpināt kā ${esc((S.account.name || '').split(' ')[0])}</button></div>`;
 }
 function updateSyncUI() {
+  paintConn();
   const l = syncLabel(), t = $('#save-text'), d = $('#save-dot');
   if (l && t) { t.textContent = l; if (d) { d.classList.toggle('busy', syncState === 'busy' || syncState === 'auth'); d.style.background = syncState === 'error' ? 'var(--red)' : ''; } }
   const main = $('#main'); if (!main) return;
@@ -3675,7 +3775,7 @@ function gateHTML() {
   const local = isLocalDev();
   if (!GOOGLE_ON) return `<div class="gate-card">
     <div class="gate-logo">${$('.brand-mark')?.innerHTML || ''}</div>
-    <h1>Terminālis</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
+    <h1>WriteVibe</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
     <button class="gate-btn google" data-act="googleNotReady">${ico('link')} <span>Pieslēgties ar Google</span></button>
     <div class="warn-box" style="text-align:left;margin-top:14px">${ico('alert')}<div><b>Google pieslēgšanās vēl tiek iestatīta.</b> Administratoram jāieraksta Google Client ID failā <code>config.js</code> (sk. README “Google iestatīšana”). Pēc tam šī poga pieslēgs tavu Google kontu un dati sinhronizēsies visās ierīcēs.</div></div>
     <button class="btn ghost" data-act="gateLocal" style="margin-top:6px">Pagaidām turpināt bez pieslēgšanās (dati tikai šajā ierīcē)</button>
@@ -3687,7 +3787,7 @@ function gateHTML() {
   </div>`;
   return `<div class="gate-card">
     <div class="gate-logo">${$('.brand-mark')?.innerHTML || ''}</div>
-    <h1>Terminālis</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
+    <h1>WriteVibe</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
     ${local ? `<div class="warn-box" style="text-align:left">${ico('alert')}<div>Panelis atvērts no faila datorā. Google pieslēgšanās darbojas tikai no interneta adreses (GitHub Pages).</div></div><button class="btn primary gate-btn" data-act="gateLocal">Turpināt bez sinhronizācijas</button>` :
       `<button class="gate-btn google" data-act="googleLogin">${ico('link')} <span>Pieslēgties ar Google</span></button>
     <p class="gate-err" id="gate-err" role="alert"></p>`}
@@ -3703,21 +3803,24 @@ function showGate() { if ($('#gate')) return; const g = document.createElement('
 function closeGate() { const g = $('#gate'); if (g) { g.classList.add('out'); setTimeout(() => g.remove(), 400); } document.body.classList.remove('gated'); }
 
 /* ---------- Lielie faili pēc pieprasījuma ---------- */
-async function cloudWorkUp() {
-  if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+let workUpBusy = false;
+async function cloudWorkUp(auto) {
+  if (!tokenValid()) { if (auto) return; try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+  if (workUpBusy) return; workUpBusy = true;
   const f = await idb.get('files', workFileId()); if (!f?.blob || !WORK) return toast('Nav darba faila, ko sinhronizēt', 'err');
-  toast('Augšupielādē darbu tavā Google Drive…');
+  toast(auto ? 'Saglabā darbu tavā Google Drive, lai tas būtu arī telefonā…' : 'Augšupielādē darbu tavā Google Drive…', 'info');
   try {
     await dPut(driveName('terminalis-work.bin'), f.blob, f.blob.type || 'application/octet-stream');
     const at = Date.now(); WORK.syncedAt = at;
     await dPut(driveName('terminalis-work.json'), JSON.stringify({ ...WORK, fileName: f.name }), 'application/json');
     await idb.put('docs', WORK);
     S.work.synced = { name: WORK.name, at, vid: lastVersion()?.id || '' }; save(); track('sync_files', { type: 'work' });
-    toast('Darbs pieejams arī citās tavās ierīcēs'); refresh();
+    toast('Darbs saglabāts Google Drive — pieejams arī citās tavās ierīcēs'); refresh();
   } catch (e) { toast(e.auth ? 'Jāapstiprina Google konts vēlreiz' : 'Neizdevās augšupielādēt: ' + e.message, 'err'); }
+  finally { workUpBusy = false; }
 }
 async function cloudWorkDown() {
-  if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+  if (!tokenValid()) { try { await requestToken(); } catch (e) { toast(e.message, 'err'); return false; } }
   toast('Lejupielādē darbu no Google Drive…');
   try {
     const fj = await dFind(driveName('terminalis-work.json')), fb = await dFind(driveName('terminalis-work.bin')); if (!fj || !fb) throw new Error('fails nav atrasts');
@@ -3725,8 +3828,8 @@ async function cloudWorkDown() {
     const file = new File([blob], data.fileName || data.name || 'darbs', { type: blob.type });
     WORK = { ...data, id: workDocId(), syncedAt: S.work.synced?.at || data.syncedAt, addedAt: Date.now() }; delete WORK.fileName;
     await idb.put('docs', WORK); await idb.put('files', { id: workFileId(), name: file.name, blob: file });
-    toast('Darbs lejupielādēts šajā ierīcē'); refresh();
-  } catch (e) { toast('Neizdevās lejupielādēt: ' + e.message, 'err'); }
+    toast('Darbs lejupielādēts šajā ierīcē'); refresh(); return true;
+  } catch (e) { toast('Neizdevās lejupielādēt: ' + e.message, 'err'); return false; }
 }
 async function cloudGuideUp(id) {
   if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
@@ -3768,7 +3871,7 @@ function initConsent() {
 function showConsent() {
   if ($('#consent')) return;
   const el = document.createElement('div'); el.id = 'consent'; el.setAttribute('role', 'dialog');
-  el.innerHTML = `<div class="consent-ico">${ico('target')}</div><div class="consent-body"><b>Palīdzi uzlabot Termināli</b><p>Vai drīkstam anonīmi skaitīt, kuras sadaļas tiek lietotas? Tam izmanto Google Analytics un sīkdatnes. Tavs darbs, piezīmes un e-pasts netiek sūtīti. <a href="privacy.html" target="_blank" rel="noopener">Vairāk</a></p></div>
+  el.innerHTML = `<div class="consent-ico">${ico('target')}</div><div class="consent-body"><b>Palīdzi uzlabot WriteVibe</b><p>Vai drīkstam anonīmi skaitīt, kuras sadaļas tiek lietotas? Tam izmanto Google Analytics un sīkdatnes. Tavs darbs, piezīmes un e-pasts netiek sūtīti. <a href="privacy.html" target="_blank" rel="noopener">Vairāk</a></p></div>
     <div class="consent-acts"><button class="btn sm primary" data-act="consentYes">Piekrītu</button><button class="btn sm" data-act="consentNo">Nē, paldies</button></div>`;
   document.body.appendChild(el);
 }
@@ -3832,7 +3935,7 @@ Object.assign(ACT_EXTRA, {
   },
   async logoutKeep() { await doLogout(false); }, async logoutWipe() { await doLogout(true); },
   async cloudWipe() {
-    if (!confirm('Dzēst VISUS Termināļa datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.')) return;
+    if (!confirm('Dzēst VISUS WriteVibe datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.')) return;
     if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
     try { for (const f of await dList()) await dDelete(f.id); S.meta.lastRemote = 0; S.work.synced = null; S.guidelines.forEach(g => delete g.cloud); persistRaw(); toast('Dati izdzēsti no Google Drive'); refresh(); }
     catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
@@ -4069,13 +4172,94 @@ Object.assign(ACT_EXTRA, {
 });
 
 /* =========================================================
+   INSTALĒŠANA (PWA) + SAVIENOJUMA JOSLA (kā E-VAM)
+   ========================================================= */
+let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; updateInstallBtn(); if (current === 'instalet') refresh(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallBtn(); track('app_installed'); toast('WriteVibe instalēts! Atver to no sākuma ekrāna vai lietotņu saraksta.'); if (current === 'instalet') refresh(); });
+
+function deviceInfo() {
+  const u = navigator.userAgent, iPadOS = /Macintosh/.test(u) && navigator.maxTouchPoints > 1;
+  const os = /iPhone|iPod/.test(u) ? 'ios' : (/iPad/.test(u) || iPadOS) ? 'ipad' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : /CrOS/.test(u) ? 'chromeos' : /Linux/.test(u) ? 'linux' : 'other';
+  const br = /EdgA?\//.test(u) ? 'edge' : /SamsungBrowser/.test(u) ? 'samsung' : /OPR\/|Opera/.test(u) ? 'opera' : /Firefox|FxiOS/.test(u) ? 'firefox' : /CriOS|Chrome/.test(u) ? 'chrome' : /Safari/.test(u) ? 'safari' : 'other';
+  return { os, br };
+}
+const INSTALL_GUIDES = [
+  { id: 'ios', title: 'iPhone', icon: '📱', match: d => d.os === 'ios', steps: [
+    'Atver šo lapu <b>Safari</b> (iOS 16.4+ der arī Chrome vai Edge).',
+    'Apakšā (vai augšā adreses joslā) spied <b>Kopīgot</b> — kvadrāts ar bultiņu uz augšu.',
+    'Ritini uz leju un izvēlies <b>Pievienot sākuma ekrānam</b> (“Add to Home Screen”).',
+    'Pārliecinies, ka nosaukums ir <b>WriteVibe</b>, un spied <b>Pievienot</b>.',
+    'Atver WriteVibe no sākuma ekrāna un <b>pieslēdzies ar to pašu Google kontu</b> — dati parādīsies paši.'] },
+  { id: 'ipad', title: 'iPad', icon: '📱', match: d => d.os === 'ipad', steps: [
+    'Atver šo lapu <b>Safari</b>.', 'Augšā labajā pusē spied <b>Kopīgot</b> (kvadrāts ar bultiņu).',
+    'Izvēlies <b>Pievienot sākuma ekrānam</b> → <b>Pievienot</b>.', 'Atver WriteVibe no sākuma ekrāna un pieslēdzies ar savu Google kontu.'] },
+  { id: 'android', title: 'Android telefons vai planšete', icon: '🤖', match: d => d.os === 'android', steps: [
+    'Atver šo lapu <b>Chrome</b> (der arī Samsung Internet vai Edge).',
+    'Ja apakšā parādās <b>Instalēt WriteVibe</b> — spied to. Vai arī spied pogu <b>Instalēt</b> šajā lapā augšā.',
+    'Citādi spied <b>⋮</b> (augšā labajā stūrī) → <b>Instalēt lietotni</b> vai <b>Pievienot sākuma ekrānam</b>.',
+    'Apstiprini <b>Instalēt</b>. Ikona parādīsies sākuma ekrānā un lietotņu sarakstā.',
+    'Atver WriteVibe un pieslēdzies ar to pašu Google kontu.'] },
+  { id: 'windows', title: 'Windows dators', icon: '💻', match: d => d.os === 'windows' || d.os === 'linux' || d.os === 'chromeos', steps: [
+    'Atver šo lapu <b>Chrome</b> vai <b>Microsoft Edge</b>.',
+    'Adreses joslas labajā malā spied <b>instalēšanas ikonu</b> (monitors ar bultiņu) vai pogu <b>Instalēt</b> šajā lapā.',
+    'Edge: <b>…</b> → <b>Lietojumprogrammas</b> → <b>Instalēt šo vietni kā lietojumprogrammu</b>. Chrome: <b>⋮</b> → <b>Saglabāt un kopīgot</b> → <b>Instalēt lapu kā lietotni</b>.',
+    'WriteVibe atvērsies atsevišķā logā un parādīsies Sākt izvēlnē. Vari to piespraust uzdevumjoslai.'] },
+  { id: 'mac', title: 'Mac dators', icon: '🖥️', match: d => d.os === 'mac', steps: [
+    '<b>Safari</b> (macOS Sonoma 14+): izvēlne <b>Fails</b> → <b>Pievienot dokam</b> (“Add to Dock”) → <b>Pievienot</b>.',
+    '<b>Chrome</b> vai <b>Edge</b>: adreses joslā spied instalēšanas ikonu vai <b>⋮</b> → <b>Saglabāt un kopīgot</b> → <b>Instalēt lapu kā lietotni</b>.',
+    'WriteVibe parādīsies dokā un mapē Programmas (Chrome lietotnes).'] },
+];
+function installCardsHTML() {
+  const d = deviceInfo(), mine = INSTALL_GUIDES.find(g => g.match(d));
+  const ffDesk = d.br === 'firefox' && !['android', 'ios', 'ipad'].includes(d.os);
+  const order = mine ? [mine, ...INSTALL_GUIDES.filter(g => g !== mine)] : INSTALL_GUIDES;
+  return `${ffDesk ? warnBox('Firefox datorā lietotnes instalēšanu neatbalsta. Atver šo adresi <b>Chrome</b> vai <b>Edge</b> un instalē tur — dati sinhronizēsies caur tavu Google kontu.') : ''}
+    <div class="inst-grid">${order.map(g => `<section class="card inst ${g === mine ? 'mine' : ''}"><div class="card-head"><h2><span class="inst-ico">${g.icon}</span> ${g.title}</h2>${g === mine ? '<span class="chip ok">tava ierīce</span>' : ''}</div><ol class="inst-steps">${g.steps.map(s => `<li>${s}</li>`).join('')}</ol></section>`).join('')}</div>`;
+}
+PAGES.instalet = {
+  render() {
+    const st = isStandalone();
+    return `<div class="page-head"><div><h1>Instalēt lietotni</h1><p class="sub">WriteVibe var uzstādīt kā lietotni telefonā, planšetē un datorā — ar savu ikonu, atsevišķā logā un ātrāk atveramu.</p></div>
+      <div class="head-actions">${st ? `<span class="chip ok" style="font-size:14px;padding:8px 12px">${ico('check')} Tu jau lieto instalēto lietotni</span>` : deferredInstall ? `<button class="btn primary" data-act="installApp">${ico('download')} Instalēt WriteVibe</button>` : ''}</div></div>
+      <div class="inst-hero card"><img src="icons/icon-192.png" alt="" width="72" height="72"><div><b>WriteVibe</b><p class="muted small">Pēc instalēšanas atver lietotni un <b>pieslēdzies ar to pašu Google kontu</b>, ar kuru strādā šeit. Darbi, avoti, uzdevumi un progress parādīsies automātiski, jo tie sinhronizējas caur <b>tavu Google Drive</b>. Lietotne aizņem maz vietas un atjaunojas pati.</p></div></div>
+      ${installCardsHTML()}
+      <section class="card" style="margin-top:16px"><div class="card-head"><h2>${ico('help')} Biežāk uzdotie jautājumi</h2></div><ul class="inst-faq">
+        <li><b>Vai jāmaksā vai jāreģistrējas veikalā?</b> Nē. Lietotne tiek uzstādīta tieši no šīs lapas, bez App Store vai Google Play.</li>
+        <li><b>Kā noņemt?</b> Kā jebkuru lietotni: telefonā turi ikonu → <i>Noņemt</i>; datorā lietotnes logā <b>⋮</b> → <i>Atinstalēt</i>. Tavi dati paliek tavā Google Drive.</li>
+        <li><b>Ikona izskatās citādi?</b> Daži telefoni ikonu apgriež pēc savas formas (aplis, kvadrāts) vai tonē tumšajā režīmā — zīme “W” ar pildspalvu paliek skaidri redzama.</li>
+        <li><b>Vai darbojas bez interneta?</b> Lietotne atveras un dati ir redzami arī bezsaistē. Izmaiņas sinhronizēsies, kad atgriezīsies internets — to rāda savienojuma josla augšā.</li></ul></section>`;
+  },
+};
+function updateInstallBtn() { const b = $('#install-btn'); if (b) b.hidden = isStandalone(); }
+Object.assign(ACT_EXTRA, {
+  async installApp() { if (!deferredInstall) return go('instalet'); deferredInstall.prompt(); const r = await deferredInstall.userChoice.catch(() => null); track('install_prompt', { outcome: r?.outcome || 'unknown' }); deferredInstall = null; refresh(); },
+  connClick() { if (!navigator.onLine) return toast('Nav interneta. Darbs turpinās — izmaiņas saglabājas šajā ierīcē un sinhronizēsies, kad savienojums atjaunosies.', 'info'); if (S.account && !tokenValid()) return reconnect(); if (S.account) return ACT.cloudSync(); go('iestatijumi'); },
+});
+
+/* ---------- Savienojuma josla ---------- */
+function connState() {
+  if (!navigator.onLine) return ['offline', 'Bezsaistē — saglabāts ierīcē'];
+  if (!GOOGLE_ON || !S?.account) return ['online', S?.localMode || !GOOGLE_ON ? 'Tiešsaistē · dati šajā ierīcē' : 'Tiešsaistē'];
+  return { busy: ['pending', 'Sinhronizē…'], auth: ['pending', 'Gaida Google apstiprinājumu'], error: ['unavailable', 'Sinhronizācijas kļūda'], offline: ['offline', 'Bezsaistē — saglabāts ierīcē'], ok: ['online', `Sinhronizēts${lastSync ? ' ' + new Date(lastSync).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }) : ''}`], off: ['pending', 'Savienojas…'] }[syncState] || ['pending', 'Savienojas…'];
+}
+function paintConn() {
+  const [st, label] = connState();
+  for (const el of document.querySelectorAll('.conn-head')) el.dataset.connection = st;
+  for (const el of document.querySelectorAll('.conn-text')) { el.textContent = label; el.title = st === 'offline' ? 'Nav interneta — darbs turpinās, dati glabājas ierīcē' : st === 'pending' && syncState === 'auth' ? 'Pieskaries, lai apstiprinātu Google kontu un sinhronizētu' : 'Savienojums un sinhronizācija'; }
+}
+window.addEventListener('online', () => { paintConn(); toast('Internets atjaunots' + (S?.account ? ' — sinhronizē izmaiņas' : ''), 'ok'); });
+window.addEventListener('offline', () => { paintConn(); toast('Nav interneta. Darbs turpinās — dati glabājas šajā ierīcē un sinhronizēsies vēlāk.', 'info'); });
+
+/* =========================================================
    MEKLĒŠANA: viss panelis vienā logā (Ctrl+K)
    Meklē sadaļās, uzdevumos, avotos, prasībās, vadlīnijās,
    darba tekstā, rīkos. Meklējums tiek saglabāts adresē (?q=)
    un nosūtīts analītikai kā vietnes meklēšana.
    ========================================================= */
 const PAGE_WORDS = {
-  darbi: 'mani darbi vairāki darbi projekti pārslēgt pievienot noņemt kursa darbs bakalaura maģistra', parskats: 'pārskats termiņš atskaite progress sērija sasniegumi motivācija temps', darbs: 'mans darbs ielikt word pdf pārbaude nodaļas versijas termini terminoloģija ai cheaker vadītāja piezīmes',
+  instalet: 'instalēt lietotne app telefons iphone android sākuma ekrāns dators pwa', darbi: 'mani darbi vairāki darbi projekti pārslēgt pievienot noņemt kursa darbs bakalaura maģistra', parskats: 'pārskats termiņš atskaite progress sērija sasniegumi motivācija temps', darbs: 'mans darbs ielikt word pdf pārbaude nodaļas versijas termini terminoloģija ai cheaker vadītāja piezīmes',
   uzdevumi: 'uzdevumi darāmie darbi termiņš prioritāte', fokuss: 'fokuss pomodoro taimeris mūzika radio pauze', riki: 'rīki grammarly tulkošana tilde deepl google translate hugo termini zotero ai chatgpt claude gemini saišu tīrītājs formatējums notepad humanize',
   avoti: 'avotu bibliotēka apa iso 690 doi isbn citēšana atsauce ģenerators', parbaude: 'avotu pārbaude kļūdas necitēti atsauces statistika', datubazes: 'datu bāzes google scholar pubmed eric ebsco meklēšanas žurnāls',
   struktura: 'struktūras paraugi nozare veidne word ievads mērķis uzdevumi hipotēze secinājumi anotācija', vadlinijas: 'vadlīniju izvilkums metodiskie norādījumi pdf nolikums prasības', prasibas: 'prasību saraksts pārbaudes saraksts iesniegšana',
@@ -4104,7 +4288,7 @@ function searchAll(q) {
 }
 let searchSel = 0, searchList = [], searchTimer = null;
 function openSearch(q = '') {
-  openModal({ title: `${ico('search')} Meklēt Terminālī`, body: `<input id="s-q" class="search-input" placeholder="Meklē uzdevumos, avotos, prasībās, vadlīnijās, darbā, rīkos…" value="${esc(q)}" autocomplete="off"><div id="s-res" class="search-res"></div><p class="help" style="margin-top:10px"><kbd>↑</kbd> <kbd>↓</kbd> izvēlēties · <kbd>Enter</kbd> atvērt · <kbd>Esc</kbd> aizvērt · <kbd>Ctrl</kbd>+<kbd>K</kbd> jebkurā vietā</p>` });
+  openModal({ title: `${ico('search')} Meklēt WriteVibe`, body: `<input id="s-q" class="search-input" placeholder="Meklē uzdevumos, avotos, prasībās, vadlīnijās, darbā, rīkos…" value="${esc(q)}" autocomplete="off"><div id="s-res" class="search-res"></div><p class="help" style="margin-top:10px"><kbd>↑</kbd> <kbd>↓</kbd> izvēlēties · <kbd>Enter</kbd> atvērt · <kbd>Esc</kbd> aizvērt · <kbd>Ctrl</kbd>+<kbd>K</kbd> jebkurā vietā</p>` });
   const inp = $('#s-q'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
   inp.addEventListener('input', () => { drawSearch(inp.value); clearTimeout(searchTimer); searchTimer = setTimeout(() => logSearch(inp.value), 1200); });
   inp.addEventListener('keydown', e => {
@@ -4279,7 +4463,7 @@ const ACT = {
   importPick() { $('#file-import').click(); },
   async fsConnect() {
     try {
-      fsHandle = await showSaveFilePicker({ suggestedName: 'terminalis-dati.json', types: [{ description: 'Termināļa dati', accept: { 'application/json': ['.json'] } }] });
+      fsHandle = await showSaveFilePicker({ suggestedName: 'terminalis-dati.json', types: [{ description: 'WriteVibe dati', accept: { 'application/json': ['.json'] } }] });
       await idb.put('files', { id: fsKeyId(), handle: fsHandle }); S.fsName = fsHandle.name; save(); await writeFs(); toast('Fails piesaistīts — izmaiņas tiks rakstītas arī datorā'); refresh();
     } catch (e) { if (e.name !== 'AbortError') toast('Neizdevās: ' + e.message, 'err'); }
   },
@@ -4334,13 +4518,13 @@ async function init() {
   const started = Date.now();
   if (window.ACAD) { const st = document.createElement('style'); st.textContent = ACAD.css; document.head.appendChild(st); }
   load();
-  $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x'); $('#search-btn-top').innerHTML = ico('search'); $('.sb-ico').innerHTML = ico('search');
+  $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x'); $('#search-btn-top').innerHTML = ico('search'); $('#install-ico').innerHTML = ico('download'); $('.sb-ico').innerHTML = ico('search');
   applyTheme(); today(); trackWords();
   try { await idb.open(); await loadDocs(); await loadWork(); const h = await idb.get('files', fsKeyId()); if (h?.handle) { fsHandle = h.handle; fsNeedsPerm = (await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted'; } }
   catch (e) { console.warn('IndexedDB nav pieejams', e); }
   // Sinhronizē dokumentu sarakstu ar IndexedDB
   S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && !String(g.id).startsWith('__work'));
-  renderProjSwitch(); render(); updateSavePill(); checkAch(); initCloud();
+  renderProjSwitch(); updateInstallBtn(); paintConn(); render(); updateSavePill(); checkAch(); initCloud();
   const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(`Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
   const q0 = new URLSearchParams(location.search).get('q'); if (q0 && !$('#gate')) setTimeout(() => openSearch(q0), 3100);
   try { navigator.storage?.persist?.(); } catch (e) { }
