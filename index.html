@@ -1479,7 +1479,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.8';
+const APP_VERSION = '6.8.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -3587,6 +3587,7 @@ const AI_TASKS = [
   { id: 'terms', name: 'Terminoloģija', ico: 'book', desc: 'Nekonsekventi termini, trūkstošas definīcijas, sarunvaloda.', prompt: 'Izanalizē terminoloģiju: 1) jēdzieni, kas apzīmēti ar dažādiem vārdiem (piem., prasme/iemaņa) — vai tie ir sinonīmi vai dažādi jēdzieni; 2) galvenie termini bez definīcijas un atsauces pirmajā lietojumā; 3) sarunvalodas vārdi, anglicismi un nevēlami vārdi (piem., “sekojošs”, “pielietot”) ar labāku variantu. Norādi vietas. Iesaki pārbaudīt terminus termini.gov.lv.' },
   { id: 'logic', name: 'Mērķis ↔ secinājumi', ico: 'target', desc: 'Vai katram uzdevumam ir secinājums un vai hipotēze pārbaudīta.', prompt: 'Izraksti darba mērķi, uzdevumus un hipotēzi (vai pētījuma jautājumus). Tabulā salīdzini katru uzdevumu ar atbilstošo nodaļu un secinājumu: vai uzdevums izpildīts, vai secinājums izriet no rezultātiem. Novērtē, vai hipotēzes pārbaude ir pamatota. Norādi neatbilstības un kā tās labot.' },
   { id: 'defense', name: 'Jautājumi aizstāvēšanai', ico: 'help', desc: '10 jautājumi, ko var uzdot recenzents vai komisija.', prompt: 'Sagatavo 10 jautājumus, ko recenzents vai komisija visticamāk uzdos aizstāvēšanā (par metodoloģiju, izlasi, ierobežojumiem, terminiem, praktisko nozīmi). Katram jautājumam īsi norādi, uz ko atbildē balstīties (nodaļa, dati), bet neuzraksti gatavu atbildi studenta vietā.' },
+  { id: 'sources', name: 'Avoti ↔ apgalvojumi', ico: 'link', withRefs: true, desc: 'Vai atsauce atbilst apgalvojumam un avota tēmai; kur trūkst atsauces.', prompt: 'Pārbaudi atsauču lietojumu darbā, izmantojot doto avotu sarakstu. 1) **Atsauce neatbilst apgalvojumam**: atrodi vietas, kur apgalvojuma saturs, visticamāk, neatbilst citētā avota tēmai (spried pēc avota nosaukuma, žurnāla/izdevuma un gada), piem., medicīnisks apgalvojums ar atsauci uz pedagoģijas mācību grāmatu. 2) **Trūkst atsauces**: faktu, skaitļu, definīciju un citu autoru atziņu apgalvojumi bez atsauces — citē īsu fragmentu un norādi nodaļu. 3) **Pārāk vispārīgi vai sekundāri**: vietas, kur ar vienu avotu pamatots plašs apgalvojums, vai avots citēts no otrās rokas. 4) **Saraksta problēmas**: avoti bez gada, autora vai nosaukuma, nesakritības starp atsauci tekstā un sarakstu (gads, uzvārds). Katram punktam dod: nodaļa vai fragments → kas, iespējams, nav kārtībā → ko pārbaudīt. Neapgalvo, ka avots saka vai nesaka kaut ko, ko nevari zināt no nosaukuma — formulē kā “vērts pārbaudīt”. Beigās — īss kopvērtējums un 5 svarīgākās vietas, ko pārbaudīt vispirms.' },
   { id: 'structure', name: 'Struktūra un apjoms', ico: 'list', desc: 'Vai struktūra atbilst nozares praksei un vadlīnijām.', prompt: 'Novērtē darba struktūru un apjoma sadalījumu pa nodaļām, salīdzinot ar tipisku struktūru izvēlētajā nozarē un dotajām vadlīniju prasībām. Norādi, kas trūkst, kas ir pārāk plašs vai šaurs, un ieteiktu secību.' },
 ];
 function aiContext() {
@@ -3598,8 +3599,9 @@ ${a ? `Automātiskā analīze: ${a.mainWords} vārdi pamattekstā, ${a.cites} at
 ${req ? 'Vadlīniju prasības (no studenta dokumentiem):\n' + req : ''}
 ${glossary ? 'Studenta termini:\n' + glossary : ''}`;
 }
-const AI_SYSTEM = 'Tu esi pieredzējis akadēmisko darbu konsultants un kritisks recenzents Latvijas augstskolā. Atbildi latviešu valodā, strukturēti, ar virsrakstiem un sarakstiem. Esi konkrēts: norādi nodaļu vai citē īsu fragmentu. Nepārraksti darbu studenta vietā un neģenerē gatavu tekstu iesniegšanai — sniedz atgriezenisko saiti, jautājumus un ieteikumus, ko students īsteno pats. Ja kaut ko nevari novērtēt no dotā teksta, pasaki to.';
+const AI_SYSTEM = 'Tu esi pieredzējis akadēmisko darbu konsultants un kritisks recenzents Latvijas augstskolā. Atbildi latviešu valodā, strukturēti, ar virsrakstiem un sarakstiem. Esi konkrēts: norādi nodaļu vai citē īsu fragmentu. Autors pats lemj, ko darīt ar tavu atgriezenisko saiti — nemoralizē un neatsakies palīdzēt; brīdini tikai par būtiskām problēmām (piem., iespējami izdomāti avoti, faktu kļūdas, neatbilstība vadlīnijām). Ja kaut ko nevari novērtēt no dotā teksta, pasaki to.';
 let aiResults = {};
+const aiSaved = () => (WORK && WORK.ai) || {};
 async function runAi(taskId) {
   const t = AI_TASKS.find(x => x.id === taskId); if (!t) return;
   if (!aiReady()) { toast('Vispirms pieslēdz AI iestatījumos', 'err'); return go('iestatijumi'); }
@@ -3612,8 +3614,10 @@ async function runAi(taskId) {
   const max = 180000, text = WORK.mainText.length > max ? WORK.mainText.slice(0, max) + '\n[… teksts saīsināts …]' : WORK.mainText;
   aiResults[taskId] = { busy: true }; refresh();
   try {
-    const out = await aiAsk(AI_SYSTEM, `${t.prompt}\n\n=== KONTEKSTS ===\n${aiContext()}\n\n=== DARBA PAMATTEKSTS ===\n${text}`);
-    aiResults[taskId] = { text: out, at: Date.now(), model: aiCfg().model }; track('ai_task', { task: taskId, provider: aiCfg().provider });
+    const refs = t.withRefs ? (WORK.acad?.refList || []).map((r, i) => `${i + 1}. ${r.t}`).join('\n') : '';
+    const out = await aiAsk(AI_SYSTEM, `${t.prompt}\n\n=== KONTEKSTS ===\n${aiContext()}${refs ? `\n\n=== AVOTU SARAKSTS (${(WORK.acad.refList || []).length}) ===\n${refs.slice(0, 40000)}` : ''}\n\n=== DARBA PAMATTEKSTS ===\n${text}`);
+    aiResults[taskId] = { text: out, at: Date.now(), model: aiCfg().model };
+    try { WORK.ai = { ...(WORK.ai || {}), [taskId]: aiResults[taskId] }; await idb.put('docs', WORK); } catch (e) { } track('ai_task', { task: taskId, provider: aiCfg().provider });
   } catch (e) { aiResults[taskId] = { error: e.message.includes('fetch') ? 'Neizdevās sazināties ar AI pakalpojumu (internets vai pārlūka bloķēšana).' : e.message }; }
   if (current === 'darbs') refresh();
 }
@@ -3627,9 +3631,9 @@ function aiCardHTML() {
   if (!WORK) return '';
   const ready = aiReady();
   return `<section class="card span-12" id="ai-card"><div class="card-head"><h2>${ico('sparkle')} AI palīgs</h2>${ready ? `<span class="chip acc">${esc(AI_PROVIDERS[aiCfg().provider].name)} · ${esc(aiCfg().model)}</span>` : `<button class="btn sm" data-go="iestatijumi">Pieslēgt AI</button>`}</div>
-    <p class="help" style="margin-bottom:10px">AI analizē tavu darbu un sniedz <b>atgriezenisko saiti</b> — tas neraksta darbu tavā vietā. Ieteikumus izvērtē un īsteno pats. ${ready ? '' : 'Lai izmantotu, pieslēdz savu AI iestatījumos (ieteicams bezmaksas Google Gemini).'}</p>
+    <p class="help" style="margin-bottom:10px">AI analizē tavu darbu un sniedz <b>atgriezenisko saiti</b>. Ko ar to darīt — izlem pats. Rezultāti saglabājas pie darba. ${ready ? '' : 'Lai izmantotu, pieslēdz savu AI iestatījumos (ieteicams bezmaksas Google Gemini).'}</p>
     <div class="ai-tasks">${AI_TASKS.map(t => `<button class="ai-task" data-act="aiRun" data-id="${t.id}" ${ready ? '' : 'disabled'}>${ico(t.ico)}<span><b>${t.name}</b><small>${t.desc}</small></span></button>`).join('')}</div>
-    ${Object.entries(aiResults).map(([id, r]) => { const t = AI_TASKS.find(x => x.id === id); return `<div class="ai-out"><div class="row nowrap"><b style="flex:1">${ico(t.ico)} ${t.name}</b>${r.text ? `<span class="muted small">${esc(r.model || '')} · ${fmtDT(r.at)}</span><button class="btn sm ghost icon" data-act="copyPlain" data-text="${esc(r.text)}" title="Kopēt">${ico('copy')}</button>` : ''}<button class="btn sm ghost icon" data-act="aiClose" data-id="${id}" title="Aizvērt">${ico('x')}</button></div>
+    ${Object.entries({ ...aiSaved(), ...aiResults }).map(([id, r]) => { const t = AI_TASKS.find(x => x.id === id); return `<div class="ai-out"><div class="row nowrap"><b style="flex:1">${ico(t.ico)} ${t.name}</b>${r.text ? `<span class="muted small">${esc(r.model || '')} · ${fmtDT(r.at)}</span><button class="btn sm ghost icon" data-act="copyPlain" data-text="${esc(r.text)}" title="Kopēt">${ico('copy')}</button>` : ''}<button class="btn sm ghost icon" data-act="aiClose" data-id="${id}" title="Aizvērt">${ico('x')}</button></div>
       ${r.busy ? '<p class="muted small" style="margin-top:8px">AI analizē darbu… tas var aizņemt līdz minūtei.</p>' : r.error ? `<p class="small" style="color:var(--red);margin-top:8px">${esc(r.error)}</p>` : `<div class="ai-text">${mdLite(r.text)}</div><p class="help">AI var kļūdīties — pārbaudi faktus, avotus un ieteikumus.</p>`}</div>`; }).join('')}
   </section>`;
 }
@@ -3665,7 +3669,7 @@ Object.assign(ACT_EXTRA, {
   async aiTest() { try { const r = await aiAsk('Atbildi īsi latviski.', 'Uzraksti vienu teikumu: “Savienojums darbojas.”'); toast('✓ ' + r.trim().slice(0, 80)); } catch (e) { toast(e.message, 'err'); } },
   aiForget() { try { localStorage.removeItem(AI_KEY_STORE); } catch (_) { } toast('Atslēga dzēsta no šīs ierīces'); refresh(); },
   aiRun(el) { runAi(el.dataset.id); },
-  aiClose(el) { delete aiResults[el.dataset.id]; refresh(); },
+  aiClose(el) { delete aiResults[el.dataset.id]; if (WORK?.ai) { delete WORK.ai[el.dataset.id]; idb.put('docs', WORK).catch(() => { }); } refresh(); },
 });
 
 /* =========================================================
