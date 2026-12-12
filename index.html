@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E %3Cdefs%3E  %3ClinearGradient id=%22tg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E   %3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E   %3Cstop offset=%221%22 stop-color=%22%230b4f49%22/%3E  %3C/linearGradient%3E %3C/defs%3E %3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url%28%23tg%29%22/%3E %3Crect x=%22120%22 y=%22124%22 width=%22272%22 height=%2260%22 rx=%2216%22 fill=%22%23ffffff%22/%3E %3Cpath d=%22M222 184h68v148l-34 66-34-66z%22 fill=%22%23ffffff%22/%3E %3Cpath d=%22M256 304v74%22 stroke=%22%230e6b63%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E %3Ccircle cx=%22256%22 cy=%22300%22 r=%2212%22 fill=%22%230e6b63%22/%3E %3Crect class=%22cursor%22 x=%22318%22 y=%22376%22 width=%2274%22 height=%2218%22 rx=%229%22 fill=%22%23fbbf24%22/%3E%3C/svg%3E">
-<script>try{var s=JSON.parse(localStorage.getItem('terminalis_v5')||'{}');var t=(s.settings&&s.settings.theme)||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=s.settings&&s.settings.colorCSS;if(c){var st=document.createElement('style');st.id='custom-theme';st.textContent=c;document.head.appendChild(st);}}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem('terminalis_global')||localStorage.getItem('terminalis_v5')||'{}');var t=(s.settings&&s.settings.theme)||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=s.settings&&s.settings.colorCSS;if(c){var st=document.createElement('style');st.id='custom-theme';st.textContent=c;document.head.appendChild(st);}}catch(e){}</script>
 <style>
 :root{
   --bg:#f5f4ef; --surface:#ffffff; --surface-2:#f0eee7; --surface-3:#e8e5dc;
@@ -492,6 +492,29 @@ body.gated{overflow:hidden}
 @media (min-width:1300px){.task-grid{grid-template-columns:minmax(220px,3fr) repeat(3,minmax(130px,1fr)) auto}.task-grid>label:first-child{grid-column:auto}}
 @media (max-width:760px){.form-grid{grid-template-columns:1fr!important}.card .row>label.f{min-width:0!important;flex-basis:100%}}
 
+/* ---------- Vairāki darbi ---------- */
+.proj-switch{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;text-align:left;font:inherit;transition:border-color .15s,background .15s}
+.proj-switch:hover{border-color:var(--accent)}
+.proj-switch svg{width:16px;height:16px;flex:none;opacity:.6;margin-left:auto}
+.pj-dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent)}
+.pj-nm{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.pj-nm small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.pj-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.pj-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.pj-card{border-top:4px solid var(--pj)}
+.pj-card.cur{box-shadow:0 0 0 2px var(--pj),var(--shadow)}
+.pj-top{display:flex;gap:12px;align-items:flex-start}.pj-top .pj-dot{margin-top:8px}
+.pj-top h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.pj-stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 8px;font-size:14px;color:var(--muted)}
+.pj-stats b{color:var(--text)}.pj-stats .bad b{color:var(--red)}.pj-stats .warnc b{color:var(--amber,#b45309)}
+.pj-colors{display:inline-flex;gap:5px;align-items:center}
+.pj-c{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.pj-c.on{border-color:var(--text);box-shadow:0 0 0 2px var(--surface) inset}
+.pj-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;border:2px dashed var(--border);background:transparent;cursor:pointer;color:var(--text);font:inherit}
+.pj-add:hover{border-color:var(--accent);color:var(--accent)}.pj-add svg{width:28px;height:28px}
+
+.sync-strip.err{border-color:var(--red);background:var(--red-soft)}.sync-strip.err svg{color:var(--red)}
+
 </style>
 </head>
 <body>
@@ -538,6 +561,7 @@ body.gated{overflow:hidden}
       <div><b>Terminālis</b><small>akadēmiskā darba panelis</small></div>
     </div>
     <button class="acct-chip" id="acct-chip" data-act="acctChip"></button>
+    <button class="proj-switch" id="proj-switch" data-act="projSwitch"></button>
     <button class="search-btn" data-act="search" title="Meklēt (Ctrl+K)"><span class="sb-ico"></span><span class="sb-l">Meklēt…</span><kbd>Ctrl K</kbd></button>
     <nav id="nav"></nav>
     <div class="sidebar-foot">
@@ -1051,6 +1075,7 @@ const ICONS = {
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
   eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
   sparkle: '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
 };
 const ico = (n, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${ICONS[n] || ''}</svg>`;
@@ -1082,7 +1107,7 @@ const idb = {
 };
 
 /* ---------- Noklusējuma dati ---------- */
-const KEY = 'terminalis_v5';
+let KEY = 'terminalis_v5';
 const defaultChapters = () => ['Anotācija', 'Ievads', '1. Teorētiskā daļa', '2. Pētījuma metodoloģija', '3. Rezultāti un analīze', 'Secinājumi', 'Priekšlikumi', 'Summary (EN)']
   .map(t => ({ id: uid(), title: t, text: '', goal: 0 }));
 
@@ -1167,13 +1192,16 @@ function migrateOld(st) {
   } catch (e) { return false; }
 }
 function load() {
+  projInit();
   let raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
   S = raw ? deepMerge(defaultState(), raw) : defaultState();
-  if (!raw && migrateOld(S)) setTimeout(() => toast('Ielādēti dati no iepriekšējās paneļa versijas'), 800);
+  applyGlobal(S);
+  if (!raw && KEY === BASE_KEY && migrateOld(S)) setTimeout(() => toast('Ielādēti dati no iepriekšējās paneļa versijas'), 800);
 }
 let saveFailed = false;
 const persist = debounce(() => {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; }
+  if (noPersist) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); saveFailed = false; }
   catch (e) { saveFailed = true; toast('Pārlūka atmiņa ir pilna! Lejupielādē kopiju (Iestatījumi → Dati).', 'err'); }
   setSaving(false); writeFsSoon();
 }, 450);
@@ -1252,7 +1280,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 
 /* ---------- Navigācija ---------- */
 const NAV = [
-  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer'], ['riki', 'Rīki', 'sparkle']] },
+  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbi', 'Mani darbi', 'swap'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer'], ['riki', 'Rīki', 'sparkle']] },
   { group: 'Avoti', items: [['avoti', 'Avotu bibliotēka', 'book'], ['parbaude', 'Avotu pārbaude', 'shield'], ['datubazes', 'Datu bāzes', 'database']] },
   { group: 'Vadlīnijas', items: [['struktura', 'Struktūras paraugi', 'target'], ['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
   { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help'], ['par', 'Par rīku', 'info'], ['privatums', 'Privātuma politika', 'shield']] },
@@ -1280,7 +1308,7 @@ function render() {
   let p = location.hash.slice(1) || 'parskats'; if (p === 'rakstisana') p = 'darbs';
   current = PAGES[p] ? p : 'parskats';
   renderNav();
-  $('#top-title').textContent = PAGE_TITLES[current] || 'Terminālis';
+  $('#top-title').innerHTML = (typeof PROJ !== 'undefined' && PROJ?.list.length > 1 ? `<i class="pj-dot" style="background:${curProj().color};display:inline-block;margin-right:8px" title="${esc(curProj().title)}"></i>` : '') + esc(PAGE_TITLES[current] || 'Terminālis');
   const main = $('#main');
   main.innerHTML = syncStripHTML() + PAGES[current].render() + footerHTML();
   PAGES[current].mount?.(); trackPage();
@@ -1342,7 +1370,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.3.1';
+const APP_VERSION = '6.4';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2032,7 +2060,7 @@ const CATS = [
 ];
 const OBLIG = /\bjā\p{L}+|nepieciešam|obligāt|drīkst|nedrīkst|ne mazāk|ne vairāk|vismaz|ieteicam|jābūt/iu;
 
-async function loadDocs() { DOCS.clear(); (await idb.all('docs')).forEach(d => { if (d.id !== '__work') DOCS.set(d.id, d); }); }
+async function loadDocs() { DOCS.clear(); (await idb.all('docs')).forEach(d => { if (!String(d.id).startsWith('__work')) DOCS.set(d.id, d); }); }
 async function ensurePdfjs() {
   if (window.pdfjsLib) return;
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
@@ -2261,22 +2289,26 @@ function setPath(path, v) { const ks = path.split('.'), last = ks.pop(); ks.redu
 /* --- Kopijas, imports, fails datorā --- */
 const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
 async function exportAll() {
-  const docs = await idb.all('docs'), files = await idb.all('files'), snaps = await idb.all('snapshots'), filesOut = [];
+  const mine = new Set([workDocId(), workFileId(), ...S.guidelines.map(g => g.id)]);
+  const docs = (await idb.all('docs')).filter(d => mine.has(d.id)), files = (await idb.all('files')).filter(f => mine.has(f.id)), snaps = await idb.all('snapshots'), filesOut = [];
   for (const f of files) if (f.blob) filesOut.push({ id: f.id, name: f.name, data: await blobToDataURL(f.blob) });
   S.lastBackup = Date.now();
-  download(JSON.stringify({ app: 'terminalis', version: 5, exported: new Date().toISOString(), state: S, docs, files: filesOut, snapshots: snaps }), `terminalis-kopija-${dKey()}.json`, 'application/json');
+  download(JSON.stringify({ app: 'terminalis', version: 5, exported: new Date().toISOString(), project: curProj().title, state: S, docs, files: filesOut, snapshots: snaps }), `terminalis-${curProj().title.replace(/[^\p{L}\d]+/gu, '-').slice(0, 40)}-${dKey()}.json`, 'application/json');
   save(); track('export_backup'); toast('Kopija lejupielādēta'); if (current === 'parskats' || current === 'iestatijumi') refresh();
 }
 async function importFile(file) {
   try {
     const data = JSON.parse(await file.text());
     if (data.app !== 'terminalis' || !data.state) throw new Error('Tā nav Termināļa kopija');
-    if (!confirm(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Pašreizējie dati tiks aizstāti.`)) return;
-    S = deepMerge(defaultState(), data.state);
-    if (data.docs) { await idb.clear('docs'); for (const d of data.docs) await idb.put('docs', d); }
-    if (data.files) { for (const f of data.files) { const b = await (await fetch(f.data)).blob(); await idb.put('files', { id: f.id, name: f.name, blob: b }); } }
+    if (!confirm(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Tiks aizstāti darba “${curProj().title}” dati (citi darbi netiek skarti).`)) return;
+    const acc = S.account, oldG = S.guidelines.map(g => g.id);
+    S = applyGlobal(deepMerge(defaultState(), data.state)); S.account = acc; S.meta = { ...(S.meta || {}), updatedAt: Date.now(), lastRemote: 1 };
+    const remap = id => String(id).startsWith('__workfile') ? workFileId() : String(id).startsWith('__work') ? workDocId() : id;
+    for (const id of [workDocId(), workFileId(), ...oldG]) { await idb.del('docs', id); await idb.del('files', id); }
+    if (data.docs) { for (const d of data.docs) await idb.put('docs', { ...d, id: remap(d.id) }); }
+    if (data.files) { for (const f of data.files.filter(x => !String(x.id).startsWith('fsHandle'))) { f.id = remap(f.id); const b = await (await fetch(f.data)).blob(); await idb.put('files', { id: f.id, name: f.name, blob: b }); } }
     if (data.snapshots) for (const s of data.snapshots) await idb.put('snapshots', s);
-    await loadDocs(); await loadWork(); localStorage.setItem(KEY, JSON.stringify(S)); applyTheme(); render(); toast('Kopija ielādēta');
+    await loadDocs(); await loadWork(); localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); applyTheme(); render(); scheduleSync(); toast('Kopija ielādēta');
   } catch (e) { toast('Neizdevās ielādēt: ' + e.message, 'err'); }
 }
 const writeFsSoon = debounce(() => writeFs(), 2500);
@@ -2560,7 +2592,7 @@ const ST = Object.fromEntries(STATUSES.map(s => [s[0], s]));
 const workTexts = () => WORK ? [{ title: 'Darbs', text: WORK.mainText || '' }] : [];
 const mainSections = () => (WORK?.acad?.chapters || (WORK?.acad?.sections || []).filter(s => s.kind === 'main')).filter(s => s.words >= 25);
 const workChapters = () => mainSections().map(s => s.title);
-async function loadWork() { try { WORK = (await idb.get('docs', '__work')) || null; } catch (e) { WORK = null; } }
+async function loadWork() { try { WORK = (await idb.get('docs', workDocId())) || null; } catch (e) { WORK = null; } }
 
 async function addWorkFile(file) {
   toast('Analizē darbu…');
@@ -2570,9 +2602,9 @@ async function addWorkFile(file) {
     const acad = ACAD.analyze(units, { glossary: S.terms });
     if (acad.words < 30) toast('Failā gandrīz nav teksta (skenēts PDF?). Analīze būs nepilnīga.', 'err');
     const mainText = acad.mainText; delete acad.mainText;
-    WORK = { id: '__work', name: file.name, units, acad, mainText, headings, addedAt: Date.now() };
+    WORK = { id: workDocId(), name: file.name, units, acad, mainText, headings, addedAt: Date.now() };
     await idb.put('docs', WORK);
-    await idb.put('files', { id: '__workfile', name: file.name, blob: file });
+    await idb.put('files', { id: workFileId(), name: file.name, blob: file });
     const prev = lastVersion();
     const v = { id: uid(), at: Date.now(), name: file.name, kind, size: file.size, words: acad.words, mainWords: acad.mainWords, pagesEst: acad.pagesEst, cites: acad.cites, refs: acad.refsCount, orphan: acad.orphan.length, uncited: acad.uncited.length, counts: acad.counts, headings, cheaker: null };
     S.work.versions.unshift(v); S.work.versions = S.work.versions.slice(0, 100);
@@ -2587,7 +2619,7 @@ async function addWorkFile(file) {
 /* --- CHEAKER savienojums --- */
 let cheakerJob = null;
 async function sendToCheaker() {
-  const f = await idb.get('files', '__workfile'); const v = lastVersion();
+  const f = await idb.get('files', workFileId()); const v = lastVersion();
   if (!f?.blob || !v) return toast('Vispirms ieliec darba failu', 'err');
   if (location.protocol === 'file:') return toast('Savienojums ar CHEAKER darbojas, kad panelis atvērts no GitHub Pages (vai localhost), nevis no faila datorā.', 'err');
   let target; try { target = new URL(S.settings.cheakerUrl || 'https://cadet-tools.github.io/cheaker/', location.href); } catch (e) { return toast('Nepareiza CHEAKER adrese iestatījumos', 'err'); }
@@ -3448,7 +3480,7 @@ function markChanged() {
   prevIds = cur; scheduleSync();
 }
 const scheduleSync = debounce(() => { if (S.account && tokenValid()) syncNow(); else if (S.account && GOOGLE_ON) setSync('auth'); }, 3500);
-function persistRaw() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function persistRaw() { if (noPersist) return; try { localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); } catch (e) { } }
 
 /* ---------- Google pieteikšanās ---------- */
 async function ensureGis() { if (!window.google?.accounts?.oauth2) await loadScript('https://accounts.google.com/gsi/client'); }
@@ -3469,8 +3501,26 @@ async function gfetch(url, opt = {}) {
   if (!tokenValid()) throw Object.assign(new Error('auth'), { auth: true });
   const r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + gTok } });
   if (r.status === 401) { gTok = null; throw Object.assign(new Error('auth'), { auth: true }); }
-  if (!r.ok) throw new Error('Google Drive kļūda ' + r.status);
+  if (!r.ok) {
+    let reason = '', msg = '';
+    try { const j = await r.json(); const e = j.error || {}; reason = (e.errors?.[0]?.reason) || (e.details || []).find(d => d.reason)?.reason || e.status || ''; msg = e.message || ''; } catch (e) { }
+    console.warn('Drive', r.status, reason, msg);
+    throw Object.assign(new Error(driveErrText(r.status, reason, msg)), { status: r.status, reason });
+  }
   return r;
+}
+const CLOUD_PROJECT = (CFG.googleClientId || '').split('-')[0];
+function driveErrText(status, reason, msg) {
+  const R = String(reason);
+  if (/accessNotConfigured|SERVICE_DISABLED/i.test(R) || /has not been used|is disabled/i.test(msg))
+    return 'Google Cloud projektā nav ieslēgts Google Drive API. Administratoram: console.cloud.google.com → API un pakalpojumi → Bibliotēka → “Google Drive API” → Iespējot (projekts ' + CLOUD_PROJECT + '). Pēc 2–5 min mēģini vēlreiz.';
+  if (/insufficient|SCOPE/i.test(R) || /insufficient/i.test(msg))
+    return 'Google nedeva atļauju glabāt failus Drive. Izrakstīties un pieslēgties vēlreiz, Google logā atzīmējot VISAS atļaujas (arī “skatīt un pārvaldīt lietotnes datus”).';
+  if (/storageQuota|quotaExceeded/i.test(R)) return 'Tavā Google Drive nav brīvas vietas. Atbrīvo vietu un mēģini vēlreiz.';
+  if (/rateLimit|userRateLimit|RATE_LIMIT/i.test(R) || status === 429) return 'Google īslaicīgi ierobežoja pieprasījumus. Pagaidi minūti un mēģini vēlreiz.';
+  if (status === 413) return 'Fails ir pārāk liels augšupielādei.';
+  if (status === 403) return 'Google Drive atteica piekļuvi (403' + (R ? ', ' + R : '') + '). ' + (msg ? msg.slice(0, 160) : '');
+  return 'Google Drive kļūda ' + status + (R ? ' (' + R + ')' : '');
 }
 async function sha(text) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32); }
 
@@ -3482,8 +3532,8 @@ async function googleLogin(btn) {
     const info = await (await gfetch('https://www.googleapis.com/oauth2/v3/userinfo')).json();
     if (S.account && S.account.sub !== info.sub) {
       // cits konts šajā ierīcē — iepriekšējā konta dati netiek sajaukti
-      const keepTheme = S.settings.theme; S = defaultState(); S.settings.theme = keepTheme;
-      for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); DOCS.clear(); WORK = null;
+      const keepTheme = S.settings.theme; wipeAllProjectsLocal(); projInit(); S = defaultState(); S.settings.theme = keepTheme;
+      for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); DOCS.clear(); WORK = null; renderProjSwitch();
     }
     S.localMode = false;
     S.account = { sub: info.sub, uid: await sha('terminalis:' + info.sub), email: info.email || '', name: info.name || info.email || 'Lietotājs', picture: info.picture || '', since: S.account?.since || Date.now() };
@@ -3509,11 +3559,20 @@ async function dList() { const r = await (await gfetch(`${DRIVE}/files?spaces=ap
 async function dRead(id, as = 'json') { const r = await gfetch(`${DRIVE}/files/${id}?alt=media`); return as === 'json' ? r.json() : r.blob(); }
 async function dWrite(name, body, mime, id) {
   const blob = body instanceof Blob ? body : new Blob([body], { type: mime });
+  if (blob.size > 4 * 1048576) return dResumable(name, blob, mime, id);
   if (id) { await gfetch(`${UPLOAD}/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': mime || 'application/octet-stream' }, body: blob }); return id; }
   const fd = new FormData();
   fd.append('metadata', new Blob([JSON.stringify({ name, parents: ['appDataFolder'] })], { type: 'application/json' }));
   fd.append('file', blob);
   return (await (await gfetch(`${UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', body: fd })).json()).id;
+}
+async function dResumable(name, blob, mime, id) {
+  const init = await gfetch(id ? `${UPLOAD}/files/${id}?uploadType=resumable` : `${UPLOAD}/files?uploadType=resumable&fields=id`, {
+    method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': mime || 'application/octet-stream', 'X-Upload-Content-Length': String(blob.size) },
+    body: JSON.stringify(id ? {} : { name, parents: ['appDataFolder'] }) });
+  const loc = init.headers.get('Location'); if (!loc) throw new Error('Google Drive neatgrieza augšupielādes adresi');
+  const r = await gfetch(loc, { method: 'PUT', headers: { 'Content-Type': mime || 'application/octet-stream' }, body: blob });
+  return id || (await r.json()).id;
 }
 async function dDelete(id) { await gfetch(`${DRIVE}/files/${id}`, { method: 'DELETE' }).catch(() => { }); }
 async function dPut(name, body, mime) { const f = await dFind(name); return dWrite(name, body, mime, f?.id); }
@@ -3566,7 +3625,8 @@ async function syncNow(manual) {
   syncing = true; setSync('busy');
   try {
     S.meta = S.meta || { updatedAt: 0, lastRemote: 0, tomb: {} };
-    const f = await dFind(STATE_FILE); let changed = false;
+    await syncProjects();
+    const f = await dFind(driveName(STATE_FILE)); let changed = false;
     if (f) {
       const remote = await dRead(f.id), rs = remote && remote.app === 'terminalis' ? remote.state : null;
       if (rs && rs.meta && rs.meta.updatedAt && rs.meta.updatedAt !== S.meta.lastRemote) {
@@ -3575,7 +3635,7 @@ async function syncNow(manual) {
     }
     if (!f || changed || S.meta.updatedAt !== S.meta.lastRemote) {
       const payload = JSON.stringify({ app: 'terminalis', v: 1, at: Date.now(), device: deviceName(), state: pickSync(S) });
-      await dWrite(STATE_FILE, payload, 'application/json', f?.id);
+      await dWrite(driveName(STATE_FILE), payload, 'application/json', f?.id);
     }
     S.meta.lastRemote = S.meta.updatedAt; persistRaw(); prevIds = collectIds();
     lastSync = Date.now(); setSync('ok');
@@ -3598,6 +3658,7 @@ function syncLabel() {
   return { busy: 'Sinhronizē…', ok: `Sinhronizēts ${lastSync ? new Date(lastSync).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }) : ''}`, auth: 'Pieskaries, lai sinhronizētu', offline: 'Bezsaistē — saglabāts ierīcē', error: 'Sinhronizācijas kļūda', off: 'Sinhronizācija' }[syncState] || 'Sinhronizācija';
 }
 function syncStripHTML() {
+  if (GOOGLE_ON && S.account && syncState === 'error' && syncMsg) return `<div class="sync-strip err" id="sync-strip">${ico('alert')}<span><b>Sinhronizācija neizdevās.</b> ${esc(syncMsg)}</span><button class="btn sm" data-act="cloudSync">Mēģināt vēlreiz</button></div>`;
   if (!GOOGLE_ON || !S.account || syncState !== 'auth') return '';
   return `<div class="sync-strip" id="sync-strip">${ico('refresh')}<span><b>Sinhronizācija apturēta.</b> Lai redzētu izmaiņas no citām ierīcēm un saglabātu šīs, apstiprini savu Google kontu.</span><button class="btn sm primary" data-act="cloudReconnect">Turpināt kā ${esc((S.account.name || '').split(' ')[0])}</button></div>`;
 }
@@ -3606,7 +3667,7 @@ function updateSyncUI() {
   if (l && t) { t.textContent = l; if (d) { d.classList.toggle('busy', syncState === 'busy' || syncState === 'auth'); d.style.background = syncState === 'error' ? 'var(--red)' : ''; } }
   const main = $('#main'); if (!main) return;
   const old = $('#sync-strip'), html = syncStripHTML();
-  if (old && !html) old.remove(); else if (!old && html) main.insertAdjacentHTML('afterbegin', html);
+  if (old) old.remove(); if (html) main.insertAdjacentHTML('afterbegin', html);
 }
 
 /* ---------- Pieteikšanās ekrāns ---------- */
@@ -3644,12 +3705,12 @@ function closeGate() { const g = $('#gate'); if (g) { g.classList.add('out'); se
 /* ---------- Lielie faili pēc pieprasījuma ---------- */
 async function cloudWorkUp() {
   if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
-  const f = await idb.get('files', '__workfile'); if (!f?.blob || !WORK) return toast('Nav darba faila, ko sinhronizēt', 'err');
+  const f = await idb.get('files', workFileId()); if (!f?.blob || !WORK) return toast('Nav darba faila, ko sinhronizēt', 'err');
   toast('Augšupielādē darbu tavā Google Drive…');
   try {
-    await dPut('terminalis-work.bin', f.blob, f.blob.type || 'application/octet-stream');
+    await dPut(driveName('terminalis-work.bin'), f.blob, f.blob.type || 'application/octet-stream');
     const at = Date.now(); WORK.syncedAt = at;
-    await dPut('terminalis-work.json', JSON.stringify({ ...WORK, fileName: f.name }), 'application/json');
+    await dPut(driveName('terminalis-work.json'), JSON.stringify({ ...WORK, fileName: f.name }), 'application/json');
     await idb.put('docs', WORK);
     S.work.synced = { name: WORK.name, at, vid: lastVersion()?.id || '' }; save(); track('sync_files', { type: 'work' });
     toast('Darbs pieejams arī citās tavās ierīcēs'); refresh();
@@ -3659,11 +3720,11 @@ async function cloudWorkDown() {
   if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
   toast('Lejupielādē darbu no Google Drive…');
   try {
-    const fj = await dFind('terminalis-work.json'), fb = await dFind('terminalis-work.bin'); if (!fj || !fb) throw new Error('fails nav atrasts');
+    const fj = await dFind(driveName('terminalis-work.json')), fb = await dFind(driveName('terminalis-work.bin')); if (!fj || !fb) throw new Error('fails nav atrasts');
     const data = await dRead(fj.id), blob = await dRead(fb.id, 'blob');
     const file = new File([blob], data.fileName || data.name || 'darbs', { type: blob.type });
-    WORK = { ...data, id: '__work', syncedAt: S.work.synced?.at || data.syncedAt, addedAt: Date.now() }; delete WORK.fileName;
-    await idb.put('docs', WORK); await idb.put('files', { id: '__workfile', name: file.name, blob: file });
+    WORK = { ...data, id: workDocId(), syncedAt: S.work.synced?.at || data.syncedAt, addedAt: Date.now() }; delete WORK.fileName;
+    await idb.put('docs', WORK); await idb.put('files', { id: workFileId(), name: file.name, blob: file });
     toast('Darbs lejupielādēts šajā ierīcē'); refresh();
   } catch (e) { toast('Neizdevās lejupielādēt: ' + e.message, 'err'); }
 }
@@ -3781,7 +3842,7 @@ async function doLogout(wipe) {
   closeModal();
   if (tokenValid()) { try { await syncNow(); } catch (e) { } try { google.accounts.oauth2.revoke(gTok, () => { }); } catch (e) { } }
   gTok = null; gExp = 0;
-  if (wipe) { localStorage.removeItem(KEY); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload(); return; }
+  if (wipe) { wipeAllProjectsLocal(); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload(); return; }
   S.account = null; persistRaw(); location.reload();
 }
 
@@ -3801,13 +3862,220 @@ function initCloud() {
 }
 
 /* =========================================================
+   VAIRĀKI DARBI: katram darbam savi avoti, uzdevumi, vadlīnijas,
+   darba fails, termiņš un statistika. Kopīgi visiem darbiem:
+   konts, izskats, rīki, datu bāzes, AI, sasniegumi.
+   ========================================================= */
+const PKEY = 'terminalis_projects', GKEY = 'terminalis_global', BASE_KEY = 'terminalis_v5';
+const GLOBAL_KEYS = ['account', 'localMode', 'ui', 'toolsCustom', 'toolsHidden', 'cleanOpts', 'radios', 'databases', 'pomo', 'hintsSeen', 'stats', 'ach'];
+const GLOBAL_SETTINGS = ['theme', 'editorFont', 'editorSize', 'cheakerUrl', 'showQuotes', 'sound', 'customQuotes', 'colors', 'radius', 'colorCSS', 'ai'];
+const PROJ_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#c2410c', '#be185d', '#15803d', '#a16207', '#0e7490'];
+let PROJ = null, noPersist = false;
+
+const projKey = id => id === 'p0' ? BASE_KEY : BASE_KEY + ':' + id;
+const workDocId = (id = PROJ?.current || 'p0') => id === 'p0' ? '__work' : '__work@' + id;
+const workFileId = (id = PROJ?.current || 'p0') => id === 'p0' ? '__workfile' : '__workfile@' + id;
+const fsKeyId = (id = PROJ?.current || 'p0') => id === 'p0' ? 'fsHandle' : 'fsHandle@' + id;
+const driveName = (base, id = PROJ?.current || 'p0') => id === 'p0' ? base : base.replace(/(\.\w+)$/, `-${id}$1`);
+const projById = id => PROJ.list.find(p => p.id === id);
+const curProj = () => projById(PROJ.current) || PROJ.list[0];
+const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+
+function projInit() {
+  PROJ = readJSON(PKEY);
+  if (!PROJ || !Array.isArray(PROJ.list) || !PROJ.list.length) {
+    const old = readJSON(BASE_KEY);
+    PROJ = { current: 'p0', list: [{ id: 'p0', title: old?.profile?.title || old?.profile?.workType || 'Mans darbs', color: PROJ_COLORS[0], created: 0, at: old ? Date.now() : 0 }], tomb: {}, updatedAt: 0 };
+    localStorage.setItem(PKEY, JSON.stringify(PROJ));
+  }
+  PROJ.tomb = PROJ.tomb || {};
+  if (!projById(PROJ.current)) PROJ.current = PROJ.list[0].id;
+  KEY = projKey(PROJ.current);
+}
+function projSave(touch = true) { if (touch) PROJ.updatedAt = Date.now(); try { localStorage.setItem(PKEY, JSON.stringify(PROJ)); } catch (e) { } }
+
+/* Kopīgie iestatījumi — vienādi visos darbos */
+function pickGlobal(st) {
+  const g = {}; for (const k of GLOBAL_KEYS) if (st[k] !== undefined) g[k] = st[k];
+  g.settings = {}; for (const k of GLOBAL_SETTINGS) if (st.settings?.[k] !== undefined) g.settings[k] = st.settings[k];
+  return g;
+}
+function applyGlobal(st) {
+  const g = readJSON(GKEY); if (!g) return st;
+  for (const k of GLOBAL_KEYS) if (g[k] !== undefined) st[k] = g[k];
+  st.settings = { ...st.settings, ...(g.settings || {}) };
+  return st;
+}
+function persistGlobal() { if (noPersist) return; try { localStorage.setItem(GKEY, JSON.stringify(pickGlobal(S))); } catch (e) { } }
+
+/* Īss kopsavilkums par darbu (sarakstam) */
+function projSummary(id) {
+  const st = id === PROJ.current ? S : readJSON(projKey(id));
+  if (!st) return null;
+  const v = (st.work?.versions || [])[0];
+  return { words: v ? (v.mainWords || v.words || 0) : 0, goal: st.settings?.wordGoal || 0, deadline: st.settings?.deadline, sources: (st.sources || []).length, tasks: (st.tasks || []).filter(t => !t.done).length, title: st.profile?.title || '', type: WORK_TYPES[st.settings?.workTypeId || 'bakalaura']?.name || '', file: v?.name || '' };
+}
+
+/* ---------- Pārslēgšana / izveide / dzēšana ---------- */
+async function flushCurrent() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); } catch (e) { }
+  if (S.account && typeof tokenValid === 'function' && tokenValid()) { try { await Promise.race([syncNow(), new Promise(r => setTimeout(r, 5000))]); } catch (e) { } }
+}
+async function switchProject(id) {
+  if (!projById(id) || id === PROJ.current) return;
+  await flushCurrent();
+  PROJ.current = id; projSave(false);
+  sessionStorage.setItem('terminalis_switched', id);
+  track('project_switch');
+  location.hash = 'parskats'; location.reload();
+}
+async function createProject({ title, typeId, copySchool }) {
+  const id = 'p' + uid().slice(0, 8);
+  const st = defaultState();
+  Object.assign(st, pickGlobal(S)); st.settings = { ...st.settings, ...pickGlobal(S).settings };
+  const wt = WORK_TYPES[typeId] || WORK_TYPES.bakalaura;
+  st.settings.workTypeId = typeId; st.settings.wordGoal = wt.words; st.settings.minSources = wt.sources;
+  st.profile.workType = wt.name; st.profile.title = '';
+  if (copySchool) { st.school = clone(S.school); st.settings.profile = S.settings.profile; st.settings.style = S.settings.style; st.profile.university = S.profile.university; st.profile.name = S.profile.name; }
+  st.meta = { updatedAt: Date.now(), lastRemote: 0, tomb: {} };
+  localStorage.setItem(projKey(id), JSON.stringify(st));
+  PROJ.list.push({ id, title: title || wt.name, color: PROJ_COLORS[PROJ.list.length % PROJ_COLORS.length], created: Date.now(), at: Date.now() });
+  projSave(); track('project_add', { type: typeId });
+  await switchProject(id);
+}
+async function purgeProjectLocal(id) {
+  const st = readJSON(projKey(id));
+  try {
+    await idb.del('docs', workDocId(id)); await idb.del('files', workFileId(id)); await idb.del('files', fsKeyId(id));
+    for (const g of st?.guidelines || []) { await idb.del('docs', g.id); await idb.del('files', g.id); }
+  } catch (e) { }
+  localStorage.removeItem(projKey(id));
+  return st;
+}
+async function purgeProjectCloud(id, st) {
+  if (typeof tokenValid !== 'function' || !tokenValid()) return false;
+  const names = new Set([driveName('terminalis-state.json', id), driveName('terminalis-work.json', id), driveName('terminalis-work.bin', id)]);
+  for (const g of st?.guidelines || []) { names.add(`terminalis-guide-${g.id}.json`); names.add(`terminalis-guide-${g.id}.bin`); }
+  try { for (const f of await dList()) if (names.has(f.name)) await dDelete(f.id); return true; } catch (e) { return false; }
+}
+async function deleteProject(id) {
+  const p = projById(id); if (!p) return;
+  if (PROJ.list.length < 2) return toast('Vienam darbam jāpaliek — vari to notīrīt Iestatījumos', 'err');
+  const st = await purgeProjectLocal(id);
+  PROJ.list = PROJ.list.filter(x => x.id !== id); PROJ.tomb[id] = Date.now(); projSave();
+  if (S.account) { await purgeProjectCloud(id, st); syncProjects().catch(() => { }); }
+  track('project_del');
+  if (id === PROJ.current) { noPersist = true; PROJ.current = PROJ.list[0].id; projSave(false); sessionStorage.setItem('terminalis_switched', PROJ.current); location.hash = 'darbi'; location.reload(); return; }
+  toast(`Darbs “${p.title}” izdzēsts`); refresh();
+}
+function wipeAllProjectsLocal() {
+  for (const p of PROJ.list) localStorage.removeItem(projKey(p.id));
+  localStorage.removeItem(PKEY); localStorage.removeItem(GKEY); localStorage.removeItem(BASE_KEY);
+}
+
+/* ---------- Darbu saraksta sinhronizācija (Google Drive) ---------- */
+const PROJ_FILE = 'terminalis-projects.json';
+function mergeProjects(L, R) {
+  const tomb = { ...(L.tomb || {}) }; for (const [k, v] of Object.entries(R.tomb || {})) tomb[k] = Math.max(tomb[k] || 0, v);
+  const map = new Map();
+  for (const p of [...(R.list || []), ...(L.list || [])]) { const o = map.get(p.id); if (!o || (p.at || 0) >= (o.at || 0)) map.set(p.id, p); }
+  const list = [...map.values()].filter(p => !tomb[p.id]).sort((a, b) => (a.id === 'p0' ? -1 : b.id === 'p0' ? 1 : (a.created || 0) - (b.created || 0)));
+  return { current: L.current, list, tomb, updatedAt: Math.max(L.updatedAt || 0, R.updatedAt || 0) };
+}
+async function syncProjects() {
+  const f = await dFind(PROJ_FILE); let remote = null;
+  if (f) { try { remote = await dRead(f.id); } catch (e) { } }
+  const before = JSON.stringify(PROJ.list.map(p => p.id + p.title + p.color));
+  if (remote?.list) {
+    const merged = mergeProjects(PROJ, remote);
+    const gone = PROJ.list.filter(p => merged.tomb[p.id]).map(p => p.id);
+    for (const id of gone) await purgeProjectLocal(id);
+    PROJ = merged;
+    if (!projById(PROJ.current)) { noPersist = true; PROJ.current = PROJ.list[0]?.id || 'p0'; projSave(false); sessionStorage.setItem('terminalis_switched', PROJ.current); location.reload(); return; }
+    for (const id of Object.keys(merged.tomb)) if (!(remote.tomb || {})[id]) await purgeProjectCloud(id, null);
+  }
+  const changed = !remote || JSON.stringify({ l: PROJ.list, t: PROJ.tomb }) !== JSON.stringify({ l: remote.list, t: remote.tomb || {} });
+  if (changed) await dWrite(PROJ_FILE, JSON.stringify({ app: 'terminalis', list: PROJ.list, tomb: PROJ.tomb, updatedAt: PROJ.updatedAt || Date.now() }), 'application/json', f?.id);
+  projSave(false);
+  if (before !== JSON.stringify(PROJ.list.map(p => p.id + p.title + p.color))) { renderProjSwitch(); if (current === 'darbi') refresh(); }
+}
+
+/* ---------- Sānjoslas pārslēdzējs ---------- */
+function renderProjSwitch() {
+  const el = $('#proj-switch'); if (!el || !PROJ) return;
+  const p = curProj(), n = PROJ.list.length;
+  el.innerHTML = `<i class="pj-dot" style="background:${p.color}"></i><span class="pj-nm"><small>${n > 1 ? `Darbs 1 no ${n}`.replace('1', PROJ.list.indexOf(p) + 1) : 'Aktīvais darbs'}</small><b>${esc(p.title)}</b></span>${ico('swap')}`;
+  el.title = 'Mani darbi — pārslēgt, pievienot vai noņemt';
+}
+
+/* ---------- Lapa “Mani darbi” ---------- */
+PAGES.darbi = {
+  render() {
+    const cards = PROJ.list.map(p => {
+      const s = projSummary(p.id), cur = p.id === PROJ.current;
+      const dl = s?.deadline ? Math.ceil((new Date(s.deadline) - Date.now()) / 864e5) : null;
+      const pct = s && s.goal ? Math.min(100, Math.round(s.words / s.goal * 100)) : 0;
+      return `<div class="card pj-card ${cur ? 'cur' : ''}" style="--pj:${p.color}">
+        <div class="pj-top"><i class="pj-dot" style="background:${p.color}"></i>
+          <div style="min-width:0;flex:1"><h3>${esc(p.title)}</h3><p class="muted small">${s ? esc([s.type, s.title].filter(Boolean).join(' · ')) : 'Dati vēl nav ielādēti šajā ierīcē — atver, lai tos saņemtu no Google Drive'}</p></div>
+          ${cur ? `<span class="chip ok">Atvērts</span>` : ''}</div>
+        ${s ? `<div class="pj-stats"><span><b>${nf(s.words)}</b> / ${nf(s.goal)} vārdi</span><span><b>${s.sources}</b> avoti</span><span><b>${s.tasks}</b> uzdevumi</span>${dl !== null ? `<span class="${dl < 0 ? 'bad' : dl < 14 ? 'warnc' : ''}"><b>${dl < 0 ? 'nokavēts' : dl}</b>${dl < 0 ? '' : ' dienas līdz termiņam'}</span>` : ''}</div>
+          <div class="progress"><i style="width:${pct}%;background:${p.color}"></i></div>${s.file ? `<p class="muted small" style="margin-top:6px">${ico('file')} ${esc(s.file)}</p>` : ''}` : ''}
+        <div class="row" style="margin-top:12px">
+          ${cur ? `<button class="btn sm" data-go="parskats">${ico('home')} Uz pārskatu</button>` : `<button class="btn sm primary" data-act="projOpen" data-id="${p.id}">Atvērt</button>`}
+          <button class="btn sm" data-act="projRename" data-id="${p.id}">${ico('pen')} Pārdēvēt</button>
+          <span class="pj-colors">${PROJ_COLORS.map(c => `<button class="pj-c ${c === p.color ? 'on' : ''}" style="background:${c}" data-act="projColor" data-id="${p.id}" data-c="${c}" aria-label="Krāsa"></button>`).join('')}</span>
+          ${PROJ.list.length > 1 ? `<button class="btn sm danger" data-act="projDelete" data-id="${p.id}" style="margin-left:auto">${ico('trash')} Noņemt</button>` : ''}
+        </div></div>`;
+    }).join('');
+    return `<div class="page-head"><div><h1>Mani darbi</h1><p class="sub">Raksti vairākus darbus vienlaikus — katram ir savi avoti, uzdevumi, vadlīnijas, darba fails un termiņš.</p></div>
+      <div class="head-actions"><button class="btn primary" data-act="projNew">${ico('plus')} Pievienot darbu</button></div></div>
+      ${hint('darbi', 'Kā strādāt ar vairākiem darbiem', `<ul>
+        <li>Katrs darbs ir <b>atsevišķa darba vieta</b>: avotu bibliotēka, uzdevumi, prasības, vadlīnijas, termini, ieliktais darba fails un dienas statistika.</li>
+        <li><b>Kopīgi visiem darbiem</b> ir konts, krāsas un tēma, rīku saraksts, datu bāzes un AI iestatījumi.</li>
+        <li>Pārslēgt darbu var sānjoslā (augšā zem konta) vai šeit. Ja esi pieslēdzies ar Google, darbu saraksts sinhronizējas visās ierīcēs.</li>
+        <li><b>Noņemot</b> darbu, tiek dzēsti tā dati šajā ierīcē un tavā Google Drive. Ja šaubies — vispirms Iestatījumos lejupielādē kopiju.</li></ul>`)}
+      <div class="pj-grid">${cards}
+        <button class="card pj-add" data-act="projNew">${ico('plus')}<b>Pievienot darbu</b><span class="muted small">kursa, bakalaura, maģistra vai cits darbs</span></button>
+      </div>`;
+  },
+};
+
+Object.assign(ACT_EXTRA, {
+  projSwitch() { ACT.closeNav(); go('darbi'); },
+  projOpen(el) { switchProject(el.dataset.id); },
+  projNew() {
+    openModal({ narrow: true, title: 'Jauns darbs', body: `<div class="stack">
+      <label class="f">Nosaukums (tev pašam)<input id="pj-title" placeholder="Piem., Kursa darbs — psiholoģija" maxlength="80"></label>
+      <label class="f">Darba veids<select id="pj-type">${Object.entries(WORK_TYPES).map(([k, w]) => `<option value="${k}" ${k === (S.settings.workTypeId || 'bakalaura') ? 'selected' : ''}>${w.name}</option>`).join('')}</select></label>
+      <label class="row nowrap small"><input type="checkbox" id="pj-copy" checked> Pārņemt augstskolu, nozari, citēšanas stilu un vārdu no pašreizējā darba</label>
+      <p class="help">Avoti, uzdevumi un vadlīnijas jaunajā darbā sāksies tukši. Vārdu mērķi un minimālo avotu skaitu iestata pēc darba veida — vēlāk to var mainīt.</p></div>`,
+      foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="projCreate">${ico('plus')} Izveidot un atvērt</button>` });
+    setTimeout(() => $('#pj-title')?.focus(), 50);
+  },
+  projCreate() { const title = $('#pj-title').value.trim(), typeId = $('#pj-type').value, copySchool = $('#pj-copy').checked; closeModal(); createProject({ title, typeId, copySchool }); },
+  projRename(el) {
+    const p = projById(el.dataset.id); const t = prompt('Darba nosaukums:', p.title); if (t === null || !t.trim()) return;
+    p.title = t.trim().slice(0, 80); p.at = Date.now(); projSave(); renderProjSwitch(); refresh(); if (S.account && tokenValid()) syncProjects().catch(() => { });
+  },
+  projColor(el) { const p = projById(el.dataset.id); p.color = el.dataset.c; p.at = Date.now(); projSave(); renderProjSwitch(); refresh(); if (S.account && tokenValid()) syncProjects().catch(() => { }); },
+  projDelete(el) {
+    const p = projById(el.dataset.id);
+    openModal({ narrow: true, title: 'Noņemt darbu', body: `<p>Tiks neatgriezeniski dzēsts darbs <b>“${esc(p.title)}”</b>: tā avoti, uzdevumi, vadlīnijas, ieliktais darba fails un statistika${S.account ? ' — šajā ierīcē un tavā Google Drive' : ' šajā ierīcē'}.</p><p class="muted small" style="margin-top:8px">Pārējie darbi netiek skarti. Lai apstiprinātu, ieraksti <b>DZĒST</b>.</p><input id="pj-confirm" style="margin-top:10px" autocomplete="off">`,
+      foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn danger" data-act="projDeleteGo" data-id="${p.id}">${ico('trash')} Noņemt darbu</button>` });
+    setTimeout(() => $('#pj-confirm')?.focus(), 50);
+  },
+  projDeleteGo(el) { if (($('#pj-confirm').value || '').trim().toUpperCase() !== 'DZĒST') return toast('Ieraksti DZĒST, lai apstiprinātu', 'err'); closeModal(); deleteProject(el.dataset.id); },
+});
+
+/* =========================================================
    MEKLĒŠANA: viss panelis vienā logā (Ctrl+K)
    Meklē sadaļās, uzdevumos, avotos, prasībās, vadlīnijās,
    darba tekstā, rīkos. Meklējums tiek saglabāts adresē (?q=)
    un nosūtīts analītikai kā vietnes meklēšana.
    ========================================================= */
 const PAGE_WORDS = {
-  parskats: 'pārskats termiņš atskaite progress sērija sasniegumi motivācija temps', darbs: 'mans darbs ielikt word pdf pārbaude nodaļas versijas termini terminoloģija ai cheaker vadītāja piezīmes',
+  darbi: 'mani darbi vairāki darbi projekti pārslēgt pievienot noņemt kursa darbs bakalaura maģistra', parskats: 'pārskats termiņš atskaite progress sērija sasniegumi motivācija temps', darbs: 'mans darbs ielikt word pdf pārbaude nodaļas versijas termini terminoloģija ai cheaker vadītāja piezīmes',
   uzdevumi: 'uzdevumi darāmie darbi termiņš prioritāte', fokuss: 'fokuss pomodoro taimeris mūzika radio pauze', riki: 'rīki grammarly tulkošana tilde deepl google translate hugo termini zotero ai chatgpt claude gemini saišu tīrītājs formatējums notepad humanize',
   avoti: 'avotu bibliotēka apa iso 690 doi isbn citēšana atsauce ģenerators', parbaude: 'avotu pārbaude kļūdas necitēti atsauces statistika', datubazes: 'datu bāzes google scholar pubmed eric ebsco meklēšanas žurnāls',
   struktura: 'struktūras paraugi nozare veidne word ievads mērķis uzdevumi hipotēze secinājumi anotācija', vadlinijas: 'vadlīniju izvilkums metodiskie norādījumi pdf nolikums prasības', prasibas: 'prasību saraksts pārbaudes saraksts iesniegšana',
@@ -3820,6 +4088,7 @@ function searchAll(q) {
   const snip = (t, max = 110) => { const x = String(t || ''), i = qNorm(x).indexOf(words[0]); const s = Math.max(0, i - 40); return (s ? '…' : '') + x.slice(s, s + max) + (s + max < x.length ? '…' : ''); };
   const out = [];
   NAV.flatMap(g => g.items).forEach(([id, label, ic]) => { if (hit(label + ' ' + (PAGE_WORDS[id] || ''))) out.push({ g: 'Sadaļas', ic, t: label, s: 'Atvērt sadaļu', go: id }); });
+  PROJ.list.forEach(p => { if (hit(p.title)) out.push({ g: 'Mani darbi', ic: 'swap', t: p.title, s: p.id === PROJ.current ? 'Atvērtais darbs' : 'Atvērt šo darbu', go: 'darbi' }); });
   S.tasks.forEach(t => { if (hit(t.text)) out.push({ g: 'Uzdevumi', ic: 'check', t: t.text, s: t.done ? 'Paveikts' : 'Aktīvs', go: 'uzdevumi' }); });
   S.work.feedback.forEach(f => { if (hit(f.text)) out.push({ g: 'Vadītāja piezīmes', ic: 'pen', t: f.text, s: fmtDate(f.at), go: 'darbs' }); });
   S.sources.forEach(s => { const blob = [s.authors, s.title, s.container, s.year, s.notes, s.tags].join(' '); if (hit(blob)) out.push({ g: 'Avoti', ic: 'book', t: (parseNames(s.authors)[0] ? fam(parseNames(s.authors)[0]) + ', ' : '') + (s.year || '') + ' — ' + (s.title || ''), s: s.notes && hit(s.notes) ? snip(s.notes) : TYPES[s.type]?.label, go: 'avoti', act: 'srcEdit', id: s.id }); });
@@ -4011,15 +4280,15 @@ const ACT = {
   async fsConnect() {
     try {
       fsHandle = await showSaveFilePicker({ suggestedName: 'terminalis-dati.json', types: [{ description: 'Termināļa dati', accept: { 'application/json': ['.json'] } }] });
-      await idb.put('files', { id: 'fsHandle', handle: fsHandle }); S.fsName = fsHandle.name; save(); await writeFs(); toast('Fails piesaistīts — izmaiņas tiks rakstītas arī datorā'); refresh();
+      await idb.put('files', { id: fsKeyId(), handle: fsHandle }); S.fsName = fsHandle.name; save(); await writeFs(); toast('Fails piesaistīts — izmaiņas tiks rakstītas arī datorā'); refresh();
     } catch (e) { if (e.name !== 'AbortError') toast('Neizdevās: ' + e.message, 'err'); }
   },
   async fsReconnect() { if (fsHandle && (await fsHandle.requestPermission({ mode: 'readwrite' })) === 'granted') { fsNeedsPerm = false; await writeFs(); toast('Savienojums ar failu atjaunots'); refresh(); } },
-  async fsDisconnect() { fsHandle = null; fsNeedsPerm = false; S.fsName = ''; await idb.del('files', 'fsHandle'); save(); refresh(); },
+  async fsDisconnect() { fsHandle = null; fsNeedsPerm = false; S.fsName = ''; await idb.del('files', fsKeyId()); save(); refresh(); },
   async wipeAll() {
     if (!confirm('DZĒST VISUS DATUS? Teksts, avoti, uzdevumi, dokumenti un kopijas tiks neatgriezeniski izdzēsti no šī pārlūka.')) return;
     if (prompt('Lai apstiprinātu, ieraksti: DZĒST') !== 'DZĒST') return toast('Atcelts');
-    localStorage.removeItem(KEY); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload();
+    wipeAllProjectsLocal(); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload();
   },
 };
 Object.assign(ACT, ACT_EXTRA);
@@ -4057,8 +4326,8 @@ document.addEventListener('keydown', e => {
   if (e.altKey && /^[1-9]$/.test(e.key)) { const ids = NAV.flatMap(g => g.items.map(i => i[0])); if (ids[+e.key - 1]) { e.preventDefault(); go(ids[+e.key - 1]); } }
 });
 window.addEventListener('hashchange', render);
-window.addEventListener('beforeunload', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } } });
+window.addEventListener('beforeunload', () => { if (noPersist) return; try { localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); } catch (e) { } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !noPersist) { try { localStorage.setItem(KEY, JSON.stringify(S)); persistGlobal(); } catch (e) { } } });
 
 /* ---------- Palaišana ---------- */
 async function init() {
@@ -4067,11 +4336,12 @@ async function init() {
   load();
   $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x'); $('#search-btn-top').innerHTML = ico('search'); $('.sb-ico').innerHTML = ico('search');
   applyTheme(); today(); trackWords();
-  try { await idb.open(); await loadDocs(); await loadWork(); const h = await idb.get('files', 'fsHandle'); if (h?.handle) { fsHandle = h.handle; fsNeedsPerm = (await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted'; } }
+  try { await idb.open(); await loadDocs(); await loadWork(); const h = await idb.get('files', fsKeyId()); if (h?.handle) { fsHandle = h.handle; fsNeedsPerm = (await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted'; } }
   catch (e) { console.warn('IndexedDB nav pieejams', e); }
   // Sinhronizē dokumentu sarakstu ar IndexedDB
-  S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && g.id !== '__work');
-  render(); updateSavePill(); checkAch(); initCloud();
+  S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && !String(g.id).startsWith('__work'));
+  renderProjSwitch(); render(); updateSavePill(); checkAch(); initCloud();
+  const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(`Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
   const q0 = new URLSearchParams(location.search).get('q'); if (q0 && !$('#gate')) setTimeout(() => openSearch(q0), 3100);
   try { navigator.storage?.persist?.(); } catch (e) { }
   setInterval(() => { if (S.settings.showQuotes && current === 'parskats') ACT.nextQuote(); }, 20000);
