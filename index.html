@@ -1183,7 +1183,7 @@ const defaultState = () => ({
   version: 5,
   profile: { name: '', workType: 'Bakalaura darbs', title: '', supervisor: '', university: '' },
   settings: {
-    deadline: plusDays(60), wordGoal: 12000, minSources: 40, foreignMin: 30, recentYears: 10,
+    deadline: '', deadlineSet: false, wordGoal: 12000, minSources: 40, foreignMin: 30, recentYears: 10,
     style: 'apa', refLang: 'lv', theme: 'system', editorFont: 'serif', editorSize: 18,
     cheakerUrl: 'https://cadet-tools.github.io/cheaker/',
     showQuotes: true, sound: true, customQuotes: '',
@@ -1225,7 +1225,7 @@ function migrateOld(st) {
     const td = JSON.parse(localStorage.getItem('bakalaurs_todos') || '[]');
     td.forEach(t => { const hi = t.text.trim().startsWith('!'); st.tasks.push({ id: uid(), text: t.text.replace(/^!\s*/, ''), done: !!t.done, prio: hi ? 'high' : 'med', due: '', chap: '', added: Date.now() }); });
     const set = JSON.parse(localStorage.getItem('bakalaurs_settings') || '{}');
-    if (set.deadline) st.settings.deadline = set.deadline; if (set.goal) st.settings.wordGoal = +set.goal;
+    if (set.deadline) { st.settings.deadline = set.deadline; st.settings.deadlineSet = true; } if (set.goal) st.settings.wordGoal = +set.goal;
     return !!(draft || src.length || td.length);
   } catch (e) { return false; }
 }
@@ -1234,6 +1234,8 @@ function load() {
   let raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
   S = raw ? deepMerge(defaultState(), raw) : defaultState();
   applyGlobal(S);
+  // agrāk termiņš tika uzlikts automātiski (+60 dienas) — tagad to iestata pats lietotājs
+  if (S.settings.deadline && !S.settings.deadlineSet) S.settings.deadline = '';
   if (!raw && KEY === BASE_KEY && migrateOld(S)) setTimeout(() => toast('Ielādēti dati no iepriekšējās paneļa versijas'), 800);
 }
 let saveFailed = false;
@@ -1272,13 +1274,13 @@ function streak() {
   return n;
 }
 function deadlineInfo() {
-  const ms = new Date(S.settings.deadline).getTime() - Date.now();
+  const ms = S.settings.deadline ? new Date(S.settings.deadline).getTime() - Date.now() : NaN;
   return { ms, valid: !isNaN(ms), daysLeft: Math.max(1, Math.ceil(ms / 864e5)) };
 }
 function quota() {
   const d = today(), goal = +S.settings.wordGoal || 0, di = deadlineInfo();
   const remainStart = Math.max(0, goal - d.start);
-  const perDay = di.ms > 0 ? Math.ceil(remainStart / di.daysLeft) : remainStart;
+  const perDay = !di.valid ? 0 : di.ms > 0 ? Math.ceil(remainStart / di.daysLeft) : remainStart;
   return { perDay, left: Math.max(0, perDay - d.written), done: d.written };
 }
 
@@ -1410,7 +1412,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.5.1';
+const APP_VERSION = '6.5.2';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1440,9 +1442,9 @@ PAGES.parskats = {
     <div class="grid dash">
       <section class="card hero span-8">
         <div>
-          <div class="muted small" style="font-weight:600;text-transform:uppercase;letter-spacing:.7px">Līdz termiņam · ${esc(new Date(S.settings.deadline).toLocaleString('lv-LV', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</div>
+          <div class="muted small" style="font-weight:600;text-transform:uppercase;letter-spacing:.7px">${deadlineInfo().valid ? `Līdz termiņam · ${esc(new Date(S.settings.deadline).toLocaleString('lv-LV', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} <button class="btn sm ghost" data-act="setDeadline" style="margin-left:4px;text-transform:none;letter-spacing:0">${ico('pen', 'style="width:13px;height:13px"')} mainīt</button>` : 'Darba iesniegšanas termiņš'}</div>
           <div class="countdown" id="countdown">${countdownHTML()}</div>
-          <p style="margin-top:14px">${lastVersion() ? `Šodienas temps: <b>${nf(q.perDay)} vārdi</b> · pieaugums <b>${nf(q.done)}</b>${q.left ? ` · vēl <b>${nf(q.left)}</b>` : ' · <span class="chip ok">šodienas mērķis izpildīts ✓</span>'}<br><span class="muted small">Pēdējā versija: ${esc(lastVersion().name)} · ${fmtDT(lastVersion().at)}</span>` : `Progress tiek skaitīts no tava darba faila. <a href="#darbs" data-go="darbs">Ieliec darbu</a>, lai redzētu vārdu skaitu un tempu.`}</p>
+          <p style="margin-top:14px">${lastVersion() ? `${q.perDay ? `Šodienas temps: <b>${nf(q.perDay)} vārdi</b> · ` : ''}pieaugums <b>${nf(q.done)}</b>${q.left ? ` · vēl <b>${nf(q.left)}</b>` : ' · <span class="chip ok">šodienas mērķis izpildīts ✓</span>'}<br><span class="muted small">Pēdējā versija: ${esc(lastVersion().name)} · ${fmtDT(lastVersion().at)}</span>` : `Progress tiek skaitīts no tava darba faila. <a href="#darbs" data-go="darbs">Ieliec darbu</a>, lai redzētu vārdu skaitu un tempu.`}</p>
         </div>
         <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><span>${nf(tw)} / ${nf(goal)}<br>vārdi</span></div></div></div>
       </section>
@@ -1476,7 +1478,7 @@ function statCard(label, value, unit, pct, ic, warn) {
 }
 function countdownHTML() {
   const { ms, valid } = deadlineInfo();
-  if (!valid) return '<span class="muted">Iestati termiņu sadaļā Iestatījumi</span>';
+  if (!valid) return `<div class="dl-set"><p class="muted" style="margin:0 0 8px">Termiņš vēl nav iestatīts. Ieraksti savu iesniegšanas datumu un laiku — tad redzēsi atpakaļskaitīšanu un dienas tempu.</p><div class="row"><input type="datetime-local" id="dl-in" style="max-width:240px"><button class="btn primary" data-act="saveDeadline">${ico('check')} Saglabāt termiņu</button></div></div>`;
   if (ms <= 0) return '<span class="chip err" style="font-size:15px;padding:6px 12px">Termiņš ir pienācis!</span>';
   const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
   return [[d, 'dienas'], [h, 'stundas'], [m, 'minūtes'], [s, 'sekundes']].map(([v, l]) => `<div class="cd"><b>${pad(v)}</b><span>${l}</span></div>`).join('');
@@ -1611,7 +1613,7 @@ setInterval(() => {
   const running = !!S.pomo.endAt;
   ['#mini-timer', '#mini-timer-top'].forEach(sel => { const m = $(sel); if (m) { m.classList.toggle('on', running); if (running) m.innerHTML = `${ico('timer', 'style="width:15px;height:15px"')} ${fmtTime(pomoLeft())}`; } });
   document.title = running ? `${fmtTime(pomoLeft())} · ${S.pomo.mode === 'focus' ? 'Fokuss' : 'Pauze'} — WriteVibe` : lastTitle;
-  const cd = $('#countdown'); if (cd) cd.innerHTML = countdownHTML();
+  const cd = $('#countdown'); if (cd && deadlineInfo().valid) cd.innerHTML = countdownHTML();
 }, 1000);
 
 /* =========================================================
@@ -2344,7 +2346,7 @@ PAGES.iestatijumi = {
         <label class="f">Darba vadītājs<input data-bind="profile.supervisor" value="${esc(p.supervisor)}"></label>
         <label class="f">Augstskola / programma<input data-bind="profile.university" value="${esc(p.university)}"></label></div></section>
       <section class="card"><div class="card-head"><h2>${ico('target')} Termiņš un mērķi</h2></div><div class="form-grid">
-        <label class="f">Iesniegšanas termiņš<input type="datetime-local" data-bind="settings.deadline" value="${esc(s.deadline)}"></label>
+        <label class="f">Iesniegšanas termiņš<input type="datetime-local" data-bind="settings.deadline" value="${esc(s.deadline || '')}"><span class="help">Ieraksti savu termiņu (no vadlīnijām vai vadītāja). Atstāj tukšu, ja vēl nezini.</span></label>
         <label class="f">Vārdu mērķis (viss darbs)<input type="number" min="0" step="500" data-bind="settings.wordGoal" data-type="number" value="${s.wordGoal}"><span class="help">≈300 vārdi = 1 lpp. (12 pt, 1,5 rindstarpa)</span></label>
         <label class="f">Min. avotu skaits<input type="number" min="0" data-bind="settings.minSources" data-type="number" value="${s.minSources}"></label>
         <label class="f">Min. % svešvalodu avotu<input type="number" min="0" max="100" data-bind="settings.foreignMin" data-type="number" value="${s.foreignMin}"></label>
@@ -4189,15 +4191,18 @@ function deviceInfo() {
 }
 const INSTALL_GUIDES = [
   { id: 'ios', title: 'iPhone', icon: '📱', match: d => d.os === 'ios', steps: [
-    'Atver šo lapu <b>Safari</b>.',
-    '<b>iOS 26 un jaunākā:</b> spied <b>•••</b> (trīs punkti pie adreses joslas) → <b>Kopīgot</b>. <b>Vecākā iOS:</b> spied <b>Kopīgot</b> — kvadrāts ar bultiņu uz augšu.',
-    'Kopīgošanas sarakstā ritini uz leju un izvēlies <b>Pievienot sākuma ekrānam</b> (“Add to Home Screen”). Ja to neredzi — saraksta beigās spied <b>Rediģēt darbības</b> un pievieno.',
-    'Atstāj ieslēgtu <b>Atvērt kā tīmekļa lietotni</b> (“Open as Web App”), pārliecinies, ka nosaukums ir <b>WriteVibe</b>, un spied <b>Pievienot</b>.',
-    '<b>Chrome vai Edge</b> iPhone: adreses joslā spied <b>Kopīgot</b> ikonu (vai <b>•••</b> → <b>Kopīgot</b>) → <b>Pievienot sākuma ekrānam</b>.',
-    'Atver WriteVibe no sākuma ekrāna un <b>pieslēdzies ar to pašu Google kontu</b> — dati parādīsies paši.'] },
+    '<b>Safari (iOS 26):</b> atver šo lapu. Apakšā, pa labi no adreses joslas, spied <b>•••</b> (trīs punkti).',
+    'Izvēlnē spied <b>Kopīgot</b> (“Share”).',
+    'Kopīgošanas logā ritini uz leju un spied <b>Pievienot sākuma ekrānam</b> (“Add to Home Screen”).',
+    'Atstāj ieslēgtu <b>Atvērt kā tīmekļa lietotni</b> (“Open as Web App”) un augšā spied <b>Pievienot</b> (“Add”).',
+    '<b>Chrome iPhone:</b> adreses joslas labajā malā spied <b>Kopīgot</b> ikonu (kvadrāts ar bultiņu) → ritini uz leju → <b>Pievienot sākuma ekrānam</b> → <b>Pievienot</b>.',
+    'Ja sarakstā nav “Pievienot sākuma ekrānam”: kopīgošanas saraksta beigās spied <b>Rediģēt darbības</b> un pievieno to. Vecākā iOS (līdz 18) Safari pogu <b>Kopīgot</b> (kvadrāts ar bultiņu) redzi uzreiz apakšējā joslā.',
+    'Atver <b>WriteVibe</b> no sākuma ekrāna un pieslēdzies ar to pašu Google kontu — dati parādīsies paši.'] },
   { id: 'ipad', title: 'iPad', icon: '📱', match: d => d.os === 'ipad', steps: [
-    'Atver šo lapu <b>Safari</b>.', '<b>iPadOS 26:</b> spied <b>•••</b> → <b>Kopīgot</b>. Vecākā versijā — <b>Kopīgot</b> ikonu augšā labajā pusē.',
-    'Izvēlies <b>Pievienot sākuma ekrānam</b>, atstāj ieslēgtu <b>Atvērt kā tīmekļa lietotni</b> → <b>Pievienot</b>.', 'Atver WriteVibe no sākuma ekrāna un pieslēdzies ar savu Google kontu.'] },
+    '<b>Safari (iPadOS 26):</b> spied <b>•••</b> pie adreses joslas → <b>Kopīgot</b>. Vecākā versijā — <b>Kopīgot</b> ikonu augšā labajā pusē.',
+    'Ritini uz leju → <b>Pievienot sākuma ekrānam</b>, atstāj ieslēgtu <b>Atvērt kā tīmekļa lietotni</b> → <b>Pievienot</b>.',
+    '<b>Chrome iPad:</b> adreses joslā spied <b>Kopīgot</b> ikonu → <b>Pievienot sākuma ekrānam</b> → <b>Pievienot</b>.',
+    'Atver WriteVibe no sākuma ekrāna un pieslēdzies ar savu Google kontu.'] },
   { id: 'android', title: 'Android telefons vai planšete', icon: '🤖', match: d => d.os === 'android', steps: [
     'Atver šo lapu <b>Chrome</b> (der arī Samsung Internet vai Edge).',
     'Ja apakšā parādās <b>Instalēt WriteVibe</b> — spied to. Vai arī spied pogu <b>Instalēt</b> šajā lapā augšā.',
@@ -4237,6 +4242,10 @@ PAGES.instalet = {
 };
 function updateInstallBtn() { const b = $('#install-btn'); if (b) b.hidden = isStandalone(); }
 Object.assign(ACT_EXTRA, {
+  saveDeadline() { const v = $('#dl-in')?.value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); S.settings.deadline = v; S.settings.deadlineSet = true; save(); toast('Termiņš saglabāts'); refresh(); },
+  setDeadline() { openModal({ narrow: true, title: 'Iesniegšanas termiņš', body: `<label class="f">Datums un laiks<input type="datetime-local" id="dl-in" value="${esc(S.settings.deadline || '')}"></label><p class="help">Termiņš katram darbam ir savs.</p>`, foot: `<button class="btn danger" data-act="clearDeadline">Noņemt termiņu</button><button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="saveDeadlineModal">Saglabāt</button>` }); },
+  saveDeadlineModal() { const v = $('#dl-in').value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); S.settings.deadline = v; S.settings.deadlineSet = true; closeModal(); save(); refresh(); },
+  clearDeadline() { S.settings.deadline = ''; S.settings.deadlineSet = false; closeModal(); save(); refresh(); },
   async installApp() { if (!deferredInstall) return go('instalet'); deferredInstall.prompt(); const r = await deferredInstall.userChoice.catch(() => null); track('install_prompt', { outcome: r?.outcome || 'unknown' }); deferredInstall = null; refresh(); },
   connClick() { if (!navigator.onLine) return toast('Nav interneta. Darbs turpinās — izmaiņas saglabājas šajā ierīcē un sinhronizēsies, kad savienojums atjaunosies.', 'info'); if (S.account && !tokenValid()) return reconnect(); if (S.account) return ACT.cloudSync(); go('iestatijumi'); },
 });
@@ -4498,7 +4507,7 @@ const onBind = e => {
   const el = e.target.closest('[data-bind]'); if (!el) return;
   if (e.type === 'input' && (el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const v = el.type === 'checkbox' ? el.checked : el.dataset.type === 'number' ? (+el.value || 0) : el.value;
-  setPath(el.dataset.bind, v); save();
+  setPath(el.dataset.bind, v); if (el.dataset.bind === 'settings.deadline') S.settings.deadlineSet = !!v; save();
   if (el.dataset.rerender) refresh();
   if (el.dataset.bind === 'settings.editorSize') { const b = el.parentElement.querySelector('b'); if (b) b.textContent = v + 'px'; }
 };
