@@ -2,7 +2,7 @@
 
 <img src="logo.svg" width="72" align="right" alt="Terminālis logo">
 
-Panelis bakalaura, maģistra, diplomdarba vai kursa darba rakstīšanai. Strādā pārlūkā datorā, planšetē un telefonā, gaišajā un tumšajā režīmā. Var to instalēt kā lietotni.
+Panelis bakalaura, maģistra, diplomdarba vai kursa darba izstrādei. Darbu raksti Word, bet panelī seko progresam, pārbaudi darbu un avotus. Strādā pārlūkā datorā, planšetē un telefonā, gaišajā un tumšajā režīmā. Var to instalēt kā lietotni.
 
 **Atvērt:** https://cadet-tools.github.io/teaching-panel/ *(kad ir ieslēgts GitHub Pages, sk. zemāk)*
 
@@ -10,8 +10,9 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba rakstīšanai. Strād�
 
 | Sadaļa | Funkcijas |
 |---|---|
-| **Pārskats** | Atskaite līdz termiņam, dienas vārdu temps, progress, darba sērija, 14 dienu grafiks, sasniegumi, motivācija |
-| **Rakstīšana** | Melnraksts pa nodaļām, akadēmiskās frāzes, atsauču ievietošana no avotiem, ideju piezīmes, kopijas un atjaunošana, eksports uz Word (.doc) un .txt, fokusa režīms |
+| **Pārskats** | Atskaite līdz termiņam, dienas vārdu temps (no ieliktajām darba versijām), progress, darba sērija, 14 dienu grafiks, sasniegumi, motivācija |
+| **Mans darbs** | Darbu raksti Word kā parasti, šeit ieliec failu (.docx/.pdf): vārdi pamattekstā un pa nodaļām, struktūra, **atsauces tekstā ↔ avotu saraksts**, avotu saraksta kvalitāte, tabulu/attēlu numerācija, noformējuma sīkumi, versiju vēsture, nodaļu statuss, vadītāja piezīmes → uzdevumi, akadēmiskās frāzes kopēšanai |
+| **CHEAKER** | Poga **Pārbaudīt CHEAKER** atver [CHEAKER](https://github.com/cadet-tools/cheaker) un nodod tam darbu: redzi to, ko redzēs pārbaudītājs (metadati, AI pazīmes, stils, jautājumi). Rezultāts atgriežas panelī |
 | **Uzdevumi** | Darāmie darbi ar prioritāti, termiņu un nodaļu |
 | **Fokuss** | Pomodoro taimeris (25/50/90 min), statistika, skaņas signāls un paziņojumi, fona mūzikas saites |
 | **Avotu bibliotēka** | APA 7 / ISO 690 ģenerators (LV vai EN saīsinājumi), 7 avotu tipi, ielāde pēc DOI (Crossref) un ISBN (Open Library), kopēšana ar slīprakstu uz Word |
@@ -33,6 +34,8 @@ Panelis bakalaura, maģistra, diplomdarba vai kursa darba rakstīšanai. Strād�
 
 Internets vajadzīgs tikai DOI/ISBN ielādei un pirmajai PDF/DOCX apstrādei (bibliotēkas no cdnjs). Pārējais strādā arī bezsaistē.
 
+**CHEAKER savienojums** darbojas, kad panelis atvērts no GitHub Pages (vai `localhost`). Darba fails tiek nodots CHEAKER cilnei pārlūkā ar `postMessage`, nevis augšupielādēts. CHEAKER adresi var mainīt sadaļā *Iestatījumi*.
+
 ## Uzlikšana uz GitHub Pages
 
 1. Repozitorijā atver **Settings → Pages**.
@@ -45,7 +48,7 @@ Lokāli var vienkārši atvērt `index.html` pārlūkā. Tad nedarbosies tikai b
 ## Faili
 
 ```
-index.html             viss panelis vienā failā (HTML + CSS + JS)
+index.html             viss panelis vienā failā (HTML + CSS + JS, ieskaitot academic.js no CHEAKER)
 logo.svg               logo
 manifest.webmanifest   lietotnes (PWA) apraksts
 sw.js                  bezsaistes kešatmiņa
@@ -54,7 +57,7 @@ icons/                 lietotnes ikonas
 
 ## Īsinājumtaustiņi
 
-`Ctrl+S` izveido teksta kopiju · `Esc` iziet no fokusa režīma vai aizver logu · `Alt+1…9` pāriet uz sadaļu
+`Esc` aizver logu vai izvēlni · `Alt+1…9` pāriet uz sadaļu
 
 ---
 Terminālis v5 · [CADET.LV](https://cadet.lv)
