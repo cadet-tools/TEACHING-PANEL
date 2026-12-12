@@ -653,6 +653,10 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 
 .wz-ol{margin:6px 0 10px 20px;display:grid;gap:4px}
 
+.wz-mock{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);margin:4px 0 10px}
+.wz-mock-btn{display:grid;grid-template-columns:repeat(2,8px);gap:2px}.wz-mock-btn i{width:8px;height:8px;border:1.5px solid currentColor;border-radius:2px}
+.wz-mock-btn i:nth-child(2){transform:rotate(45deg)}
+
 </style>
 </head>
 <body>
@@ -5162,12 +5166,15 @@ function wordGuideHTML() {
       <details class="wz-help"><summary>Kā to uzzināt?</summary><ul class="small"><li>Ja Word atver no ikonas datorā — tā ir datora versija (Windows vai Mac).</li><li>Ja Word ir pārlūka cilnē un adresē ir <b>office.com</b>, <b>word.cloud.microsoft</b> vai <b>sharepoint.com</b> — tā ir pārlūka versija.</li><li>Darba datorā, kur nav atļauts neko iestatīt, vienkāršāk ir pārlūka versija.</li></ul></details></section>`;
   }
   if (w.plat === 'win' && !w.ver) return `<section class="card" id="word-guide" style="margin-top:16px">${head}
-      <h3 class="wz-q">2. Kāda ir tava Word versija?</h3>
-      <ol class="small wz-ol"><li>Atver Word → ${wt('File', 'Fails')} → kreisajā pusē apakšā ${wt('Account', 'Konts')}.</li><li>Labajā pusē zem ${wt('Product Information', 'Produkta informācija')} rakstīts, piem., <b>Microsoft 365</b>, <b>Office 2019</b> vai <b>Microsoft Office LTSC Professional Plus 2021</b>.</li></ol>
-      <div class="wz-opts">${[['365', 'Microsoft 365 (abonements)'], ['2019', 'Office 2016 / 2019 / 2021 / 2024 (arī LTSC)']].map(([v, l]) => `<button class="btn" data-act="wzVer" data-v="${v}">${l}</button>`).join('')}</div>
+      <h3 class="wz-q">2. Paskaties Word</h3>
+      <p class="small">Atver Word, augšā cilni <b>Home</b> <span class="muted">(Sākums)</span> un apskati lentes <b>pašu labo malu</b>. Vai tur ir šāda poga?</p>
+      <div class="wz-mock"><span class="wz-mock-btn"><i></i><i></i><i></i><i></i></span><b>Add-ins</b><span class="muted small">(Pievienojumprogrammas)</span></div>
+      <div class="wz-opts"><button class="btn" data-act="wzVer" data-v="365">Jā, ir</button><button class="btn" data-act="wzVer" data-v="2019">Nē, nav</button></div>
+      <details class="wz-help"><summary>Neesi drošs? Pārbaudi pēc versijas</summary>
+        <ol class="small wz-ol"><li>Word: <b>File</b> <span class="muted">(Fails)</span> → kreisajā pusē apakšā <b>Account</b> <span class="muted">(Konts)</span>.</li><li>Nokopē vai ieraksti, kas rakstīts zem <b>Product Information</b> — piem., <i>Microsoft Office LTSC Professional Plus 2021</i>:</li></ol>
+        <div class="row nowrap"><input id="wz-prod" placeholder="Ieraksti, kas tur rakstīts"><button class="btn primary" data-act="wzProd">Noteikt</button></div></details>
       <h3 class="wz-q" style="margin-top:14px">Kādā valodā ir Word izvēlnes?</h3>
-      <div class="wz-opts">${[['en', 'English'], ['lv', 'Latviešu']].map(([v, l]) => `<button class="btn sm ${w.lang === v ? 'primary' : ''}" data-act="wzLang" data-v="${v}">${l}</button>`).join('')}</div>
-      <p class="small muted" style="margin-top:10px">Office 2013 un vecākam Word sānu paneļi nestrādā — <button class="btn sm" data-act="wzPlat" data-v="web">izmanto Word pārlūkā</button>.</p></section>`;
+      <div class="wz-opts">${[['en', 'English'], ['lv', 'Latviešu']].map(([v, l]) => `<button class="btn sm ${w.lang === v ? 'primary' : ''}" data-act="wzLang" data-v="${v}">${l}</button>`).join('')}</div></section>`;
   const k = Math.min(w.step, steps.length - 1), s = steps[k], wh = WZ_WHERE[s.where];
   return `<section class="card" id="word-guide" style="margin-top:16px">${head}
     <div class="wz-top"><span class="wz-where ${s.where}">${wh[0]} ${wh[1]}</span><span class="small muted">Solis ${k + 1} no ${steps.length}</span>${w.plat !== 'win' ? '' : `<span class="wz-lang">${[['en', 'EN'], ['lv', 'LV']].map(([v, l]) => `<button class="btn sm ${w.lang === v ? 'primary' : 'ghost'}" data-act="wzLang" data-v="${v}">${l}</button>`).join('')}</span>`}</div>
@@ -5179,6 +5186,14 @@ function wordGuideHTML() {
 Object.assign(ACT_EXTRA, {
   wzPlat(el) { const w = wz(); w.plat = el.dataset.v; w.ver = el.dataset.v === 'win' ? '' : 'x'; w.step = 0; save(); refresh(); setTimeout(() => focusBlock('#word-guide'), 60); track('word_wizard', { plat: w.plat }); },
   wzVer(el) { const w = wz(); w.ver = el.dataset.v; w.step = 0; save(); refresh(); },
+  wzProd() {
+    const v = ($('#wz-prod')?.value || '').toLowerCase();
+    if (!v.trim()) return toast('Ieraksti, kas rakstīts zem Product Information', 'err');
+    let ver = /365|microsoft 365 apps|subscription|abonement/.test(v) ? '365' : /2013|2010|2007|2003/.test(v) ? 'old' : /2016|2019|2021|2024|ltsc|professional|home|student|standard|plus/.test(v) ? '2019' : '';
+    if (!ver) return toast('Neatpazinu versiju — atbildi uz jautājumu par pogu Add-ins', 'err');
+    if (ver === 'old') { toast('Šai Word versijai sānu paneļi nestrādā — izmanto Word pārlūkā', 'err'); return ACT.wzPlat({ dataset: { v: 'web' } }); }
+    toast(ver === '365' ? 'Microsoft 365' : 'Office 2016–2024 (klasiskā izvēlne)', 'ok'); ACT.wzVer({ dataset: { v: ver } });
+  },
   wzLang(el) { wz().lang = el.dataset.v; save(); refresh(); },
   wzReset() { S.ui.wordWiz = { lang: wz().lang, plat: '', ver: '', step: 0, path: '', net: '' }; save(); refresh(); },
   wzBack() { const w = wz(); if (w.step > 0) w.step--; else if (w.plat === 'win' && w.ver) w.ver = ''; else w.plat = ''; save(); refresh(); },
