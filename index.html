@@ -559,6 +559,8 @@ body.gated{overflow:hidden}
 .countdown .dl-set{flex:1 1 100%;grid-column:1/-1;min-width:0;max-width:520px}
 .dl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.dl-row .f{flex:1 1 200px;min-width:0}.dl-row input{width:100%;min-height:44px;-webkit-appearance:none;appearance:none}
 @media (max-width:760px){.dl-row .btn{width:100%;justify-content:center}}
+.notif-box{border:1px solid var(--border);border-radius:var(--radius-sm,10px);padding:10px 12px;background:var(--surface-2)}
+.flash{animation:flash 1s ease 2}@keyframes flash{50%{box-shadow:0 0 0 4px var(--accent)}}
 
 </style>
 </head>
@@ -1416,7 +1418,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.5.2';
+const APP_VERSION = '6.5.3';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1575,9 +1577,8 @@ PAGES.fokuss = {
         <div class="grid cols-2"><div class="stat"><div class="label">Sesijas</div><div class="value">${td.pomos || 0}</div></div><div class="stat"><div class="label">Minūtes</div><div class="value">${td.focus || 0}</div></div></div>
         <div class="muted small">Kopā visas sesijas: <b>${S.stats.totalPomos || 0}</b></div>
         <hr class="sep">
-        <label class="row nowrap"><input type="checkbox" data-bind="settings.sound" ${S.settings.sound ? 'checked' : ''}> Skaņas signāls beigās</label>
-        <button class="btn sm" data-act="notifPerm">${ico('alert')} Atļaut paziņojumus</button>
-        <p class="help">Paziņojums parādīsies arī tad, ja panelis ir fonā.</p>
+        <div class="row"><label class="row nowrap" style="flex:1"><input type="checkbox" data-bind="settings.sound" ${S.settings.sound ? 'checked' : ''}> Skaņas signāls beigās</label><button class="btn sm" data-act="soundTest">${ico('music')} Pārbaudīt skaņu</button></div>
+        ${notifCardHTML()}
       </section>
       <section class="card span-12">
         <div class="card-head"><h2>${ico('music')} Fona mūzika</h2><span class="muted small">Atveras atsevišķā logā</span></div>
@@ -1588,10 +1589,14 @@ PAGES.fokuss = {
   },
   mount() { $('#pomo-task').addEventListener('change', e => { S.pomo.task = e.target.value; save(); }); },
 };
-function beep() {
-  if (!S.settings.sound) return;
+let audioCtx = null;
+function getAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) { } return audioCtx; }
+// iPhone atļauj skaņu tikai pēc pieskāriena — “atslēdz” audio pirmajā pieskārienā
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, function unlock() { const c = getAudio(); if (c) { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } document.removeEventListener(ev, unlock, true); }, { capture: true, once: true }));
+function beep(force) {
+  if (!S.settings.sound && !force) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = getAudio(); if (!ctx) return;
     [0, .28, .56].forEach((t, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = [660, 880, 990][i]; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ctx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + t + .25); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .3); });
   } catch (e) { }
 }
@@ -1603,7 +1608,7 @@ function pomoFinish() {
   save(); beep(); checkAch(); if (wasFocus) track('pomo_done', { minutes: p.dur || 0 });
   const msg = wasFocus ? 'Fokusa sesija pabeigta! Laiks pauzei.' : 'Pauze beigusies. Atpakaļ pie darba!';
   toast(msg);
-  try { if (Notification.permission === 'granted') new Notification('WriteVibe', { body: msg }); } catch (e) { }
+  notify(msg);
   if (current === 'fokuss' || current === 'parskats') refresh();
 }
 
@@ -4268,6 +4273,32 @@ function paintConn() {
 window.addEventListener('online', () => { paintConn(); toast('Internets atjaunots' + (S?.account ? ' — sinhronizē izmaiņas' : ''), 'ok'); });
 window.addEventListener('offline', () => { paintConn(); toast('Nav interneta. Darbs turpinās — dati glabājas šajā ierīcē un sinhronizēsies vēlāk.', 'info'); });
 
+/* ---------- Paziņojumi ---------- */
+function notifStatus() {
+  const d = deviceInfo(), apple = ['ios', 'ipad'].includes(d.os);
+  if (!('Notification' in window)) return apple && !isStandalone()
+    ? { k: 'install', t: 'iPhone/iPad paziņojumus atļauj tikai instalētai lietotnei. Vispirms instalē WriteVibe (sākuma ekrānā), atver to no ikonas un tad spied “Atļaut paziņojumus”.' }
+    : { k: 'na', t: 'Šis pārlūks paziņojumus neatbalsta. Izmanto Chrome, Edge vai Safari (iPhone — instalētu lietotni).' };
+  if (Notification.permission === 'granted') return { k: 'on', t: 'Paziņojumi ir atļauti.' };
+  if (Notification.permission === 'denied') return { k: 'denied', t: apple ? 'Paziņojumi ir aizliegti. Atver iPhone Iestatījumi → Paziņojumi → WriteVibe un ieslēdz “Atļaut paziņojumus”.' : d.os === 'android' ? 'Paziņojumi ir aizliegti. Chrome: ⋮ → Iestatījumi → Vietnes iestatījumi → Paziņojumi → atļauj šai vietnei (vai pieskaries slēdzenei adreses joslā).' : 'Paziņojumi ir aizliegti. Adreses joslā spied slēdzenes / iestatījumu ikonu pa kreisi no adreses → Paziņojumi → Atļaut, tad pārlādē lapu.' };
+  return { k: 'ask', t: 'Paziņojumi vēl nav atļauti.' };
+}
+function notifCardHTML() {
+  const s = notifStatus();
+  return `<div class="notif-box ${s.k}"><div class="row" style="justify-content:space-between"><b>${ico('alert', 'style="width:15px;height:15px"')} Paziņojumi</b><span class="chip ${s.k === 'on' ? 'ok' : s.k === 'ask' ? '' : 'warn'}">${s.k === 'on' ? 'atļauti' : s.k === 'ask' ? 'nav atļauti' : s.k === 'denied' ? 'aizliegti' : s.k === 'install' ? 'jāinstalē' : 'nav atbalsta'}</span></div>
+    <p class="help" style="margin:6px 0 8px">${esc(s.t)}</p>
+    <div class="row">${s.k === 'on' ? `<button class="btn sm" data-act="notifTest">${ico('alert')} Pārbaudīt paziņojumu</button>` : s.k === 'ask' ? `<button class="btn sm primary" data-act="notifPerm">${ico('check')} Atļaut paziņojumus</button>` : s.k === 'install' ? `<button class="btn sm primary" data-go="instalet">${ico('download')} Kā instalēt</button>` : ''}</div>
+    <p class="help" style="margin-top:6px">Telefonā fonā vai ar bloķētu ekrānu taimeris var apstāties — signāls atskanēs, kad atvērsi lietotni.</p></div>`;
+}
+async function notify(msg) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg?.showNotification) return reg.showNotification('WriteVibe', { body: msg, icon: 'icons/icon-192.png', badge: 'icons/icon-mono-512.png', tag: 'writevibe', renotify: true });
+    new Notification('WriteVibe', { body: msg, icon: 'icons/icon-192.png' });
+  } catch (e) { try { new Notification('WriteVibe', { body: msg }); } catch (e2) { } }
+}
+
 /* =========================================================
    MEKLĒŠANA: viss panelis vienā logā (Ctrl+K)
    Meklē sadaļās, uzdevumos, avotos, prasībās, vadlīnijās,
@@ -4281,6 +4312,34 @@ const PAGE_WORDS = {
   struktura: 'struktūras paraugi nozare veidne word ievads mērķis uzdevumi hipotēze secinājumi anotācija', vadlinijas: 'vadlīniju izvilkums metodiskie norādījumi pdf nolikums prasības', prasibas: 'prasību saraksts pārbaudes saraksts iesniegšana',
   iestatijumi: 'iestatījumi konts google sinhronizācija krāsas tēma tumšais režīms profils augstskola ai atslēga kopija dati eksports', palidziba: 'palīdzība jautājumi īsinājumtaustiņi kā lietot', par: 'par rīku izstrādātājs licences', privatums: 'privātuma politika dati sīkdatnes analītika',
 };
+
+/* Rīka funkcijas — lai meklētājs atrod arī iestatījumus un pogas */
+const FEATURES = [
+  ['Paziņojumi', 'Atļaut un pārbaudīt paziņojumus (fokusa taimera beigas)', 'fokuss', 'paziņojumi paziņojums notifikācijas atgādinājums brīdinājums push zvans', 'notifPerm'],
+  ['Skaņas signāls', 'Ieslēgt un pārbaudīt skaņu taimera beigās', 'fokuss', 'skaņa skaņas signāls zvans pīkstiens beep audio pārbaudīt skaņu', 'soundTest'],
+  ['Fokusa taimeris (Pomodoro)', 'Sākt fokusa sesiju vai pauzi', 'fokuss', 'taimeris pomodoro fokuss pauze minūtes sesija koncentrēšanās'],
+  ['Iesniegšanas termiņš', 'Iestatīt vai mainīt sava darba termiņu', 'parskats', 'termiņš datums iesniegšana atpakaļskaitīšana deadline laiks', 'setDeadline'],
+  ['Vārdu mērķis un apjoms', 'Mērķa vārdu skaits, min. avotu skaits, svešvalodu %', 'iestatijumi', 'vārdu mērķis apjoms vārdi lappuses minimālais avotu skaits svešvalodā jaunie avoti'],
+  ['Darba nosaukums un profils', 'Darba nosaukums, autors, vadītājs, augstskola', 'iestatijumi', 'nosaukums tēma autors vadītājs augstskola profils vārds'],
+  ['Citēšanas stils', 'APA 7 vai ISO 690, avotu valoda', 'iestatijumi', 'citēšanas stils apa iso 690 atsauces formāts'],
+  ['Tēma un krāsas', 'Gaišais/tumšais režīms, akcentu un fona krāsas', 'iestatijumi', 'krāsas tēma tumšais gaišais režīms dark mode dizains fons akcents stūri'],
+  ['Google konts un sinhronizācija', 'Pieslēgšanās, sinhronizācija, izrakstīšanās', 'iestatijumi', 'google konts pieslēgties sinhronizācija drive mākonis izrakstīties login'],
+  ['Telefons un QR kods', 'Atvērt WriteVibe telefonā ar QR kodu', 'iestatijumi', 'telefons qr kods mobilais ierīce pārnest', 'cloudQR'],
+  ['Datu kopija', 'Lejupielādēt vai ielādēt pilnu datu kopiju', 'iestatijumi', 'kopija backup eksports imports lejupielādēt ielādēt dati rezerves'],
+  ['AI pieslēgšana', 'Pieslēgt savu Gemini, ChatGPT vai Claude atslēgu', 'iestatijumi', 'ai mākslīgais intelekts gemini chatgpt openai claude atslēga api key'],
+  ['Augstskolas īsceļi', 'Pieslēgt savu augstskolu (e-studijas, bibliotēka)', 'iestatijumi', 'skola augstskola universitāte e-studijas moodle bibliotēka īsceļi'],
+  ['Nozares profils', 'Pedagoģija, medicīna, ekonomika u. c. darba struktūra', 'struktura', 'nozare profils pedagoģija sports medicīna ekonomika jurisprudence inženierzinātnes struktūra'],
+  ['Word veidne', 'Lejupielādēt darba Word veidni ar virsrakstu stiliem', 'struktura', 'word veidne šablons template virsraksti docx'],
+  ['Ielikt darbu', 'Augšupielādēt darba failu (Word, PDF, ODT…) pārbaudei', 'darbs', 'ielikt darbu augšupielādēt fails word pdf versija pārbaude', 'pickWork'],
+  ['CHEAKER pārbaude', 'Pārbaudīt darbu CHEAKER (metadati, AI pazīmes)', 'darbs', 'cheaker plaģiāts ai pazīmes metadati pārbaude', 'toCheaker'],
+  ['Termini un terminoloģija', 'Mani termini un nevēlamie varianti', 'darbs', 'termini terminoloģija jēdzieni definīcija prasme iemaņa'],
+  ['Avotu imports no darba', 'Pārnest darba avotu sarakstu bibliotēkā', 'parbaude', 'imports importēt avotu saraksts bibliogrāfija literatūra', 'importRefs'],
+  ['DOI / ISBN ielāde', 'Aizpildīt avotu automātiski pēc DOI vai ISBN', 'avoti', 'doi isbn crossref automātiski avots grāmata raksts', 'doiImport'],
+  ['Vairāki darbi', 'Pievienot, pārslēgt vai noņemt darbus', 'darbi', 'vairāki darbi projekti pārslēgt jauns darbs kursa darbs', 'projNew'],
+  ['Instalēt lietotni', 'Uzstādīt WriteVibe telefonā vai datorā', 'instalet', 'instalēt lietotne app sākuma ekrāns iphone android pwa'],
+  ['Saišu tīrītājs', 'Noņemt utm_source=chatgpt.com u. c. no saitēm', 'riki', 'saites utm chatgpt tīrīt links url'],
+  ['Formatējuma tīrītājs', 'Notīrīt formatējumu (Notepad metode)', 'riki', 'formatējums notepad tīrīt teksts ielīmēt markdown'],
+];
 const qNorm = s => norm(s).replace(/\s+/g, ' ');
 function searchAll(q) {
   const n = qNorm(q); if (n.length < 2) return [];
@@ -4289,6 +4348,7 @@ function searchAll(q) {
   const out = [];
   NAV.flatMap(g => g.items).forEach(([id, label, ic]) => { if (hit(label + ' ' + (PAGE_WORDS[id] || ''))) out.push({ g: 'Sadaļas', ic, t: label, s: 'Atvērt sadaļu', go: id }); });
   PROJ.list.forEach(p => { if (hit(p.title)) out.push({ g: 'Mani darbi', ic: 'swap', t: p.title, s: p.id === PROJ.current ? 'Atvērtais darbs' : 'Atvērt šo darbu', go: 'darbi' }); });
+  FEATURES.forEach(([t, s, go, kw, act]) => { if (hit(t + ' ' + s + ' ' + kw)) out.push({ g: 'Funkcijas', ic: 'settings', t, s, go, act: act || '' }); });
   S.tasks.forEach(t => { if (hit(t.text)) out.push({ g: 'Uzdevumi', ic: 'check', t: t.text, s: t.done ? 'Paveikts' : 'Aktīvs', go: 'uzdevumi' }); });
   S.work.feedback.forEach(f => { if (hit(f.text)) out.push({ g: 'Vadītāja piezīmes', ic: 'pen', t: f.text, s: fmtDate(f.at), go: 'darbs' }); });
   S.sources.forEach(s => { const blob = [s.authors, s.title, s.container, s.year, s.notes, s.tags].join(' '); if (hit(blob)) out.push({ g: 'Avoti', ic: 'book', t: (parseNames(s.authors)[0] ? fam(parseNames(s.authors)[0]) + ', ' : '') + (s.year || '') + ' — ' + (s.title || ''), s: s.notes && hit(s.notes) ? snip(s.notes) : TYPES[s.type]?.label, go: 'avoti', act: 'srcEdit', id: s.id }); });
@@ -4333,9 +4393,11 @@ function pickSearch(i) {
   if (r.act === 'openDoc') return openDoc(r.id, r.page, r.q);
   if (r.go) go(r.go);
   if (r.act === 'srcEdit') setTimeout(() => ACT.srcEdit({ dataset: { id: r.id } }), 120);
+  if (['setDeadline', 'cloudQR', 'doiImport', 'projNew', 'pickWork'].includes(r.act) && ACT[r.act]) setTimeout(() => ACT[r.act]({ dataset: {} }), 150);
+  if (['notifPerm', 'soundTest'].includes(r.act)) setTimeout(() => { const b = document.querySelector(`[data-act=${r.act}]`); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 2200); } }, 200);
 }
 Object.assign(ACT_EXTRA, {
-  search() { openSearch(new URLSearchParams(location.search).get('q') || ''); },
+  search() { openSearch(''); },
   searchPick(el) { logSearch($('#s-q')?.value, true); pickSearch(+el.dataset.i); },
   searchTry(el) { const i = $('#s-q'); i.value = el.dataset.q; i.dispatchEvent(new Event('input')); i.focus(); },
 });
@@ -4385,7 +4447,13 @@ const ACT = {
   pomoReset() { const p = S.pomo; p.endAt = null; p.left = null; save(); refresh(); },
   pomoSet(el) { const p = S.pomo; p.dur = +el.dataset.m; p.endAt = null; p.left = null; save(); refresh(); },
   pomoCustom() { const m = +$('#pomo-custom').value; if (!m || m < 1 || m > 240) return toast('Ievadi minūtes no 1 līdz 240', 'err'); ACT.pomoSet({ dataset: { m } }); },
-  async notifPerm() { if (!('Notification' in window)) return toast('Pārlūks neatbalsta paziņojumus', 'err'); const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Paziņojumi atļauti' : 'Paziņojumi nav atļauti'); },
+  async notifPerm() {
+    const st = notifStatus(); if (st.k !== 'ask' && st.k !== 'off') { refresh(); return toast(st.t, st.k === 'on' ? 'ok' : 'err'); }
+    try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Paziņojumi atļauti' : 'Paziņojumi netika atļauti', r === 'granted' ? 'ok' : 'err'); if (r === 'granted') notify('Paziņojumi strādā! Šādi tevi brīdinās, kad beigsies fokusa sesija.'); } catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
+    refresh();
+  },
+  soundTest() { beep(true); toast(S.settings.sound ? 'Skaņas pārbaude — vai dzirdēji trīs toņus?' : 'Skaņas pārbaude. Taimera beigās skaņa būs tikai tad, ja atzīmēsi “Skaņas signāls beigās”.', 'info'); },
+  notifTest() { notify('Pārbaude: paziņojumi strādā ✓'); toast('Paziņojums nosūtīts — tam jāparādās ekrānā', 'info'); },
   openRadio(el) { const r = byId(S.radios, el.dataset.id); window.open(r.url, 'TerminalisRadio', 'width=860,height=520'); },
   delRadio(el) { S.radios = S.radios.filter(r => r.id !== el.dataset.id); save(); refresh(); },
   addRadio() { const n = $('#r-name').value.trim(), u = $('#r-url').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Ievadi derīgu saiti (https://…)', 'err'); S.radios.push({ id: uid(), name: n || u, url: u }); save(); refresh(); },
@@ -4541,8 +4609,7 @@ async function init() {
   S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && !String(g.id).startsWith('__work'));
   renderProjSwitch(); updateInstallBtn(); paintConn(); render(); updateSavePill(); checkAch(); initCloud();
   const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(`Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
-  const q0 = new URLSearchParams(location.search).get('q'); if (q0 && !$('#gate')) setTimeout(() => openSearch(q0), 3100);
-  // adresē nepaliek ?q= (citādi “Pievienot sākuma ekrānam” saglabātu meklējumu)
+    // adresē nepaliek ?q= (citādi “Pievienot sākuma ekrānam” saglabātu meklējumu)
   if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   try { navigator.storage?.persist?.(); } catch (e) { }
   setInterval(() => { if (S.settings.showQuotes && current === 'parskats') ACT.nextQuote(); }, 20000);
