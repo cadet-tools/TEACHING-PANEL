@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="lv" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Terminālis — panelis bakalaura, maģistra un kursa darba rakstīšanai: melnraksts pa nodaļām, avotu ģenerators un pārbaude, metodisko vadlīniju izvilkums, fokusa taimeris.">
+<meta name="theme-color" content="#0f766e">
+<title>Terminālis — akadēmiskā darba panelis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E %3Cdefs%3E  %3ClinearGradient id=%22tg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E   %3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E   %3Cstop offset=%221%22 stop-color=%22%230b4f49%22/%3E  %3C/linearGradient%3E %3C/defs%3E %3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url%28%23tg%29%22/%3E %3Crect x=%22120%22 y=%22124%22 width=%22272%22 height=%2260%22 rx=%2216%22 fill=%22%23ffffff%22/%3E %3Cpath d=%22M222 184h68v148l-34 66-34-66z%22 fill=%22%23ffffff%22/%3E %3Cpath d=%22M256 304v74%22 stroke=%22%230e6b63%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E %3Ccircle cx=%22256%22 cy=%22300%22 r=%2212%22 fill=%22%230e6b63%22/%3E %3Crect class=%22cursor%22 x=%22318%22 y=%22376%22 width=%2274%22 height=%2218%22 rx=%229%22 fill=%22%23fbbf24%22/%3E%3C/svg%3E">
+<script>try{var s=JSON.parse(localStorage.getItem('terminalis_v5')||'{}');var t=(s.settings&&s.settings.theme)||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+:root{
+  --bg:#f5f4ef; --surface:#ffffff; --surface-2:#f0eee7; --surface-3:#e8e5dc;
+  --text:#1b1d22; --muted:#686c75; --border:#e2dfd6; --border-strong:#cfcabd;
+  --accent:#0f766e; --accent-2:#115e59; --accent-soft:#d9f0ec; --on-accent:#fff;
+  --amber:#b45309; --amber-soft:#fdf0d9; --red:#b91c1c; --red-soft:#fde4e4;
+  --green:#15803d; --green-soft:#dcf3e3; --blue:#1d4ed8; --blue-soft:#e0e8fd;
+  --shadow:0 1px 2px rgba(20,20,10,.05),0 4px 16px rgba(20,20,10,.05);
+  --radius:14px; --radius-sm:9px;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono",Consolas,monospace;
+  --sidebar:258px;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0d1015; --surface:#151920; --surface-2:#1b2028; --surface-3:#232934;
+  --text:#e6e8ec; --muted:#98a0ac; --border:#262c36; --border-strong:#353d4a;
+  --accent:#2dd4bf; --accent-2:#5eead4; --accent-soft:#12302d; --on-accent:#04201d;
+  --amber:#fbbf24; --amber-soft:#33270f; --red:#f87171; --red-soft:#3a1717;
+  --green:#4ade80; --green-soft:#12301d; --blue:#93b4ff; --blue-soft:#18233d;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+::selection{background:var(--accent-soft)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px;border:2px solid var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:6px;z-index:40}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:20px}
+.brand b{display:block;font-size:15.5px;letter-spacing:.2px}
+.brand small{color:var(--muted);font-size:12.5px}
+.nav-group{margin-top:10px}
+.nav-label{font-size:11.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);padding:6px 10px;font-weight:650}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--text);font:inherit;font-weight:520;cursor:pointer;text-align:left;text-decoration:none}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent-2);font-weight:650}
+[data-theme="dark"] .nav-item.active{color:var(--accent)}
+.nav-item .count{margin-left:auto;font-size:12px;background:var(--surface-3);color:var(--muted);padding:1px 7px;border-radius:20px}
+.sidebar-foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.save-pill{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.dot.busy{background:var(--amber)}
+
+.main{min-width:0;padding:26px clamp(16px,3vw,40px) 60px;max-width:1500px;width:100%;margin:0 auto}
+.topbar{display:none}
+.bottom-nav{display:none}
+.scrim{display:none}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h1{font-family:var(--serif);font-size:clamp(24px,2.4vw,31px);font-weight:700;letter-spacing:-.2px;line-height:1.15}
+.page-head p{color:var(--muted);margin-top:4px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* hint box */
+details.hint{background:var(--blue-soft);border:1px solid color-mix(in srgb,var(--blue) 25%,transparent);border-radius:var(--radius-sm);margin-bottom:18px}
+details.hint summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--blue);display:flex;gap:8px;align-items:center;list-style:none}
+details.hint summary::-webkit-details-marker{display:none}
+details.hint summary::after{content:"Rādīt";margin-left:auto;font-size:12.5px;font-weight:500;opacity:.8}
+details.hint[open] summary::after{content:"Slēpt"}
+details.hint .hint-body{padding:0 16px 14px 40px;color:var(--text);font-size:14.5px}
+details.hint ol,details.hint ul{padding-left:18px}
+details.hint li{margin:3px 0}
+
+.warn-box{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);color:var(--text);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:var(--radius-sm);padding:11px 14px;font-size:14.5px;margin-bottom:16px}
+.warn-box svg{color:var(--amber);margin-top:2px}
+
+/* ---------- Cards / grid ---------- */
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash{grid-template-columns:repeat(12,minmax(0,1fr))}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-head h2,.card-head h3{font-size:15.5px;font-weight:680;display:flex;align-items:center;gap:8px}
+.card-head h2 svg{color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.nowrap{flex-wrap:nowrap}
+.spacer{flex:1}
+.stack{display:flex;flex-direction:column;gap:10px}
+hr.sep{border:0;border-top:1px solid var(--border);margin:14px 0}
+
+/* stats */
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .label{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:6px}
+.stat .value{font-size:28px;font-weight:720;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat .value small{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}
+.progress{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .5s}
+.progress.amber>i{background:var(--amber)}
+
+.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:linear-gradient(135deg,var(--surface) 0%,var(--surface) 55%,var(--accent-soft) 100%)}
+.hero h2{font-family:var(--serif);font-size:clamp(19px,1.8vw,24px);line-height:1.25}
+.countdown{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.cd{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-width:78px;text-align:center}
+.cd b{display:block;font-family:var(--mono);font-size:clamp(24px,2.6vw,34px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent-2)}
+[data-theme="dark"] .cd b{color:var(--accent)}
+.cd span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-3) 0);display:grid;place-items:center}
+.ring>div{width:104px;height:104px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center}
+.ring b{font-size:24px;display:block;line-height:1}
+.ring span{font-size:11.5px;color:var(--muted)}
+
+.quote{font-family:var(--serif);font-size:19px;line-height:1.45;font-style:italic;min-height:56px;transition:opacity .4s}
+.bars{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
+.bars .b i{display:block;width:100%;max-width:26px;background:var(--accent);border-radius:5px 5px 2px 2px;min-height:2px;opacity:.85}
+.bars .b.today i{background:var(--amber);opacity:1}
+.bars .b span{font-size:10.5px;color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge-ach{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:30px;background:var(--surface-2);border:1px solid var(--border);font-size:13px;color:var(--muted)}
+.badge-ach.on{background:var(--amber-soft);color:var(--text);border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+.badge-ach.on svg{color:var(--amber)}
+
+/* ---------- Forms ---------- */
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+label.f .req{color:var(--red)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:9px 11px;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;cursor:pointer}
+input[type=file]{padding:7px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.form-grid .wide{grid-column:1/-1}
+.help{font-size:12.5px;color:var(--muted);font-weight:400}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{background:var(--red-soft);border-color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.icon{padding:7px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;padding:2px 8px;border-radius:20px;background:var(--surface-3);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--green-soft);color:var(--green)}
+.chip.warn{background:var(--amber-soft);color:var(--amber)}
+.chip.err{background:var(--red-soft);color:var(--red)}
+.chip.info{background:var(--blue-soft);color:var(--blue)}
+.chip.acc{background:var(--accent-soft);color:var(--accent-2)}
+[data-theme="dark"] .chip.acc{color:var(--accent)}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
+.item:hover{border-color:var(--border-strong)}
+.item .body{flex:1;min-width:0}
+.item .title{font-weight:620;overflow-wrap:anywhere}
+.item .meta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:3px}
+.item .acts{display:flex;gap:4px;flex:none}
+.item.done .title{text-decoration:line-through;color:var(--muted)}
+.item.prio-high{border-left:4px solid var(--red)}
+.item.prio-med{border-left:4px solid var(--amber)}
+.item.prio-low{border-left:4px solid var(--border-strong)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);font-size:14.5px}
+
+.ref{font-family:var(--serif);font-size:16px;line-height:1.55;padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
+.issues{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.issue{font-size:13px;display:flex;gap:7px;align-items:flex-start}
+.issue .chip{flex:none}
+
+/* ---------- Editor ---------- */
+.editor-wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:16px;align-items:start}
+.editor-wrap.no-side{grid-template-columns:230px minmax(0,1fr)}
+.chapters{position:sticky;top:16px}
+.chap{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.chap:hover{background:var(--surface-2)}
+.chap.on{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.chap .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:560;font-size:14.5px}
+.chap .w{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chap-select{display:none}
+.editor-card{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.editor-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.editor-toolbar select{width:auto;max-width:210px;padding:7px 9px;font-size:13.5px}
+.chap-title{font-weight:700;font-size:17px;border:0;background:transparent;padding:4px 6px;flex:1;min-width:140px}
+.chap-title:focus{box-shadow:none;background:var(--surface)}
+#editor{border:0;border-radius:0;min-height:calc(100vh - 290px);padding:28px clamp(16px,4vw,56px);font-size:var(--ed-size,18px);line-height:1.75;background:var(--surface);resize:none;max-width:100%}
+#editor.serif{font-family:var(--serif)}
+#editor:focus{box-shadow:none}
+.editor-foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.editor-foot b{color:var(--text);font-variant-numeric:tabular-nums}
+.side-panel{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+#scratch{min-height:240px;font-size:14.5px;background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 30%,transparent)}
+
+body.zen .sidebar,body.zen .topbar,body.zen .bottom-nav,body.zen .page-head,body.zen details.hint,body.zen .chapters,body.zen .side-panel,body.zen .chap-select{display:none!important}
+body.zen .app{grid-template-columns:1fr}
+body.zen .main{max-width:1000px;padding-top:16px}
+body.zen .editor-wrap{grid-template-columns:1fr}
+body.zen #editor{min-height:calc(100vh - 150px)}
+.zen-exit{display:none;position:fixed;right:18px;bottom:18px;z-index:60}
+body.zen .zen-exit{display:inline-flex}
+
+/* ---------- Focus ---------- */
+.timer{font-family:var(--mono);font-size:clamp(64px,10vw,120px);font-weight:700;text-align:center;letter-spacing:-2px;font-variant-numeric:tabular-nums;line-height:1.05;color:var(--accent-2)}
+[data-theme="dark"] .timer{color:var(--accent)}
+.timer.break{color:var(--green)}
+.mini-timer{display:none;align-items:center;gap:6px;font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--accent-2);background:var(--accent-soft);padding:6px 10px;border-radius:9px;cursor:pointer;border:0}
+.mini-timer.on{display:inline-flex}
+
+/* ---------- Guidelines ---------- */
+.drop{border:2px dashed var(--border-strong);border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;background:var(--surface)}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.snip{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-size:14.5px}
+.snip p{overflow-wrap:anywhere}
+.snip mark{background:color-mix(in srgb,var(--amber) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.snip .meta{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+details.cat{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:10px}
+details.cat>summary{padding:12px 14px;cursor:pointer;font-weight:650;display:flex;gap:10px;align-items:center}
+details.cat>.cat-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.page-text{white-space:pre-wrap;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.page-text mark{background:color-mix(in srgb,var(--amber) 40%,transparent);color:inherit}
+
+/* ---------- Table ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+
+/* ---------- Modal / toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(980px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-box.narrow{width:min(620px,100%)}
+.modal-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:16.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-body{padding:16px;overflow:auto;flex:1}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pdf-frame{width:100%;height:70vh;border:1px solid var(--border);border-radius:10px;background:#fff}
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;align-items:center;pointer-events:none}
+.toast{background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .25s ease;max-width:90vw}
+.toast.err{background:var(--red);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1380px){
+  .editor-wrap{grid-template-columns:210px minmax(0,1fr)}
+  .editor-wrap .side-panel{grid-column:1/-1;position:static;display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:1180px){
+  .span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 6}
+  .span-3{grid-column:span 6}
+  .cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  :root{--sidebar:74px}
+  .sidebar{padding:16px 10px;align-items:center}
+  .brand{padding:0 0 10px}.brand div,.nav-label,.nav-item span,.nav-item .count,.save-pill span{display:none}
+  .nav-item{justify-content:center;padding:11px}
+  .save-pill{justify-content:center}
+  .editor-wrap,.editor-wrap.no-side{grid-template-columns:1fr}
+  .chapters{display:none}
+  .chap-select{display:block}
+}
+@media (max-width:760px){
+  body{font-size:15px}
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .25s;align-items:stretch;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  .sidebar .brand div,.sidebar .nav-label,.sidebar .nav-item span,.sidebar .nav-item .count,.sidebar .save-pill span{display:revert}
+  .sidebar .nav-item{justify-content:flex-start;padding:10px}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .scrim{display:block}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .topbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:10px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .topbar b{flex:1;font-family:var(--serif);font-size:17px}
+  .main{padding:16px 14px 96px}
+  .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:30;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav button{border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:8px}
+  .bottom-nav button.active{color:var(--accent-2)}
+  [data-theme="dark"] .bottom-nav button.active{color:var(--accent)}
+  .dash>*{grid-column:span 12!important}
+  .cols-2,.cols-3{grid-template-columns:1fr}
+  .cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:1fr}
+  .hero .ring{justify-self:center}
+  .editor-wrap .side-panel{grid-template-columns:1fr}
+  #editor{min-height:60vh;padding:18px 16px}
+  .item{flex-wrap:wrap}
+  .item .acts{width:100%;justify-content:flex-end}
+  .countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .cd{min-width:0;padding:8px 4px}
+  .cd span{font-size:10px;letter-spacing:.3px}
+  .ring{width:112px;height:112px}.ring>div{width:88px;height:88px}
+}
+@media (min-width:1900px){
+  .main{max-width:1720px}
+  body{font-size:16px}
+}
+@media print{
+  .sidebar,.topbar,.bottom-nav,.head-actions,details.hint,.btn{display:none!important}
+  .app{display:block}.card{box-shadow:none;border:0}
+}
+
+/* ---------- Logo un ielādes ekrāns ---------- */
+.brand-mark{background:none;padding:0;overflow:hidden}
+.brand-svg{width:38px;height:38px;display:block}
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:radial-gradient(1200px 600px at 50% 40%,#123d39 0%,#0a1412 55%,#070c0b 100%);color:#e6f6f3;transition:opacity .55s ease,visibility .55s;cursor:pointer}
+#splash.out{opacity:0;visibility:hidden}
+.sp-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.sp-logo{width:clamp(96px,16vw,140px);height:clamp(96px,16vw,140px);animation:sp-pop .9s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 18px 40px rgba(20,184,166,.35))}
+.logo-svg{width:100%;height:100%;display:block}
+.logo-svg .cursor{animation:sp-blink .9s steps(1) infinite .9s}
+.sp-name{font-family:var(--serif);font-size:clamp(30px,5vw,44px);font-weight:700;margin-top:22px;letter-spacing:.5px;animation:sp-up .7s .35s both}
+.sp-sub{color:#8fbdb6;font-size:15px;margin-top:4px;letter-spacing:1.5px;text-transform:uppercase;animation:sp-up .7s .5s both}
+.sp-bar{width:min(260px,70vw);height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:30px;overflow:hidden;animation:sp-up .6s .6s both}
+.sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#fbbf24);border-radius:4px;animation:sp-fill 2.6s .35s cubic-bezier(.6,.1,.3,1) forwards}
+.sp-steps{position:relative;height:22px;margin-top:14px;width:260px;font-size:13.5px;color:#9cc7c0}
+.sp-steps span{position:absolute;inset:0;opacity:0;animation:sp-step .9s both}
+.sp-steps span:nth-child(1){animation-delay:.5s}.sp-steps span:nth-child(2){animation-delay:1.35s}.sp-steps span:nth-child(3){animation-delay:2.2s;animation-fill-mode:forwards;animation-name:sp-step-last}
+.sp-foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:3px;color:#5f8f88;font-weight:700}
+@keyframes sp-pop{0%{transform:scale(.4) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sp-up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-fill{to{width:100%}}
+@keyframes sp-blink{50%{opacity:0}}
+@keyframes sp-step{0%{opacity:0;transform:translateY(6px)}20%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes sp-step-last{0%{opacity:0;transform:translateY(6px)}30%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+::placeholder{color:var(--muted);opacity:.55}
+
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Ielādē Terminālis">
+  <div class="sp-inner">
+    <div class="sp-logo"><svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
+  <defs>
+    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0b4f49"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#tg)"/>
+  <rect x="120" y="124" width="272" height="60" rx="16" fill="#ffffff"/>
+  <path d="M222 184h68v148l-34 66-34-66z" fill="#ffffff"/>
+  <path d="M256 304v74" stroke="#0e6b63" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="256" cy="300" r="12" fill="#0e6b63"/>
+  <rect class="cursor" x="318" y="376" width="74" height="18" rx="9" fill="#fbbf24"/>
+</svg></div>
+    <div class="sp-name">Terminālis</div>
+    <div class="sp-sub">akadēmiskā darba panelis</div>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-steps"><span>Ielādē melnrakstu…</span><span>Sakārto avotus…</span><span>Gatavo darba vidi…</span></div>
+  </div>
+  <div class="sp-foot">CADET.LV</div>
+</div>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Galvenā navigācija">
+    <div class="brand">
+      <div class="brand-mark"><svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
+  <defs>
+    <linearGradient id="tg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0b4f49"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#tg2)"/>
+  <rect x="120" y="124" width="272" height="60" rx="16" fill="#ffffff"/>
+  <path d="M222 184h68v148l-34 66-34-66z" fill="#ffffff"/>
+  <path d="M256 304v74" stroke="#0e6b63" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="256" cy="300" r="12" fill="#0e6b63"/>
+  <rect class="cursor" x="318" y="376" width="74" height="18" rx="9" fill="#fbbf24"/>
+</svg></div>
+      <div><b>Terminālis</b><small>akadēmiskā darba panelis</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot">
+      <button class="mini-timer" id="mini-timer" data-go="fokuss" title="Fokusa taimeris darbojas"></button>
+      <button class="nav-item" data-act="toggleTheme" title="Mainīt gaišo / tumšo režīmu"><span id="theme-ico"></span><span id="theme-label">Tumšais režīms</span></button>
+      <div class="save-pill" id="save-pill" title="Kur glabājas dati"><i class="dot" id="save-dot"></i><span id="save-text">Saglabāts pārlūkā</span></div>
+    </div>
+  </aside>
+  <div class="scrim" data-act="closeNav"></div>
+  <div style="min-width:0">
+    <header class="topbar">
+      <button class="btn icon ghost" data-act="openNav" aria-label="Atvērt izvēlni" id="menu-btn"></button>
+      <b id="top-title">Terminālis</b>
+      <button class="mini-timer" id="mini-timer-top" data-go="fokuss"></button>
+      <button class="btn icon ghost" data-act="toggleTheme" aria-label="Mainīt režīmu" id="theme-btn-top"></button>
+    </header>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottom-nav" aria-label="Ātrā navigācija"></nav>
+<button class="btn primary zen-exit" data-act="zen">Iziet no fokusa rakstīšanas (Esc)</button>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-head"><h3 id="modal-title"></h3><button class="btn icon ghost" data-act="closeModal" aria-label="Aizvērt" id="modal-x"></button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="file-import" accept="application/json,.json" hidden>
+<input type="file" id="file-guide" accept=".pdf,.docx,.txt,.md,application/pdf" multiple hidden>
+<script>
+'use strict';
+/* =========================================================
+   Terminālis v5 — akadēmiskā darba panelis
+   Dati glabājas tikai šajā pārlūkā (localStorage + IndexedDB)
+   un pēc izvēles failā datorā. Nekas netiek sūtīts uz serveri.
+   ========================================================= */
+
+/* ---------- Palīgfunkcijas ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const dKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const nf = n => Number(n || 0).toLocaleString('lv-LV');
+const countWords = t => { t = (t || '').trim(); return t ? t.split(/\s+/).length : 0; };
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const fmtDate = v => v ? new Date(v).toLocaleDateString('lv-LV', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const fmtDT = v => v ? new Date(v).toLocaleString('lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const isMobile = () => matchMedia('(max-width: 760px)').matches;
+
+function download(content, name, type = 'text/plain') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type: type + ';charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function copyText(plain, html) {
+  try {
+    if (html && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]);
+    } else await navigator.clipboard.writeText(plain);
+    toast('Nokopēts — ielīmē Word vai citur');
+  } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = plain; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Nokopēts'); } catch (_) { toast('Neizdevās nokopēt', 'err'); }
+    ta.remove();
+  }
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => rej(new Error('Neizdevās ielādēt bibliotēku (vai ir internets?)'));
+    document.head.appendChild(s);
+  });
+}
+
+/* ---------- Ikonas ---------- */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  check: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  list: '<path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+  settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-6-1 4-4 6-4 11 0 4 3 7 7 7z"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  zen: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M8.2 13.9 7 23l5-3 5 3-1.2-9.1"/>',
+  play: '<path d="m6 4 14 8-14 8z"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  sparkle: '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
+};
+const ico = (n, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${ICONS[n] || ''}</svg>`;
+
+/* ---------- IndexedDB (lielie dati: dokumenti, faili, kopijas) ---------- */
+const idb = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('terminalis', 1);
+      r.onupgradeneeded = () => { const d = r.result; ['files', 'docs', 'snapshots'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); };
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async tx(store, mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction(store, mode); const req = fn(t.objectStore(store));
+      t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error);
+    });
+  },
+  put(s, v) { return this.tx(s, 'readwrite', o => o.put(v)); },
+  get(s, id) { return this.tx(s, 'readonly', o => o.get(id)); },
+  del(s, id) { return this.tx(s, 'readwrite', o => o.delete(id)); },
+  all(s) { return this.tx(s, 'readonly', o => o.getAll()); },
+  clear(s) { return this.tx(s, 'readwrite', o => o.clear()); },
+};
+
+/* ---------- Noklusējuma dati ---------- */
+const KEY = 'terminalis_v5';
+const defaultChapters = () => ['Anotācija', 'Ievads', '1. Teorētiskā daļa', '2. Pētījuma metodoloģija', '3. Rezultāti un analīze', 'Secinājumi', 'Priekšlikumi', 'Summary (EN)']
+  .map(t => ({ id: uid(), title: t, text: '', goal: 0 }));
+
+const defaultDatabases = () => [
+  { name: 'Google Scholar', url: 'https://scholar.google.com/', search: 'https://scholar.google.com/scholar?q={q}', cat: 'Meklētājs', note: 'Plašākais zinātnisko rakstu meklētājs. Pārbaudi, vai raksts ir recenzēts.' },
+  { name: 'Semantic Scholar', url: 'https://www.semanticscholar.org/', search: 'https://www.semanticscholar.org/search?q={q}', cat: 'Meklētājs', note: 'Labs citēšanas tīklu un kopsavilkumu skatam.' },
+  { name: 'BASE', url: 'https://www.base-search.net/', search: 'https://www.base-search.net/Search/Results?lookfor={q}', cat: 'Meklētājs', note: 'Atvērtās piekļuves repozitoriju meklētājs (arī noslēguma darbi).' },
+  { name: 'PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/', search: 'https://pubmed.ncbi.nlm.nih.gov/?term={q}', cat: 'Nozares datu bāze', note: 'Medicīna, veselība, sports, fizioloģija.' },
+  { name: 'ERIC', url: 'https://eric.ed.gov/', search: 'https://eric.ed.gov/?q={q}', cat: 'Nozares datu bāze', note: 'Izglītība un pedagoģija.' },
+  { name: 'ScienceDirect', url: 'https://www.sciencedirect.com/', search: 'https://www.sciencedirect.com/search?qs={q}', cat: 'Izdevējs', note: 'Elsevier žurnāli. Pilnteksts bieži pieejams caur augstskolas piekļuvi.' },
+  { name: 'SpringerLink', url: 'https://link.springer.com/', search: 'https://link.springer.com/search?query={q}', cat: 'Izdevējs', note: 'Springer grāmatas un žurnāli.' },
+  { name: 'EBSCOhost', url: 'https://search.ebscohost.com/', search: '', cat: 'Abonētā datu bāze', note: 'Pieslēdzies caur savas augstskolas bibliotēku (piem., SPORTDiscus, Academic Search).' },
+  { name: 'Likumi.lv', url: 'https://likumi.lv/', search: '', cat: 'Latvijas avoti', note: 'Latvijas normatīvie akti — vienmēr pārbaudi spēkā esošo redakciju.' },
+].map(d => ({ id: uid(), ...d }));
+
+const defaultChecklist = () => [
+  ['Struktūra', 'Titullapa atbilst augstskolas paraugam'],
+  ['Struktūra', 'Anotācija latviešu un svešvalodā ar atslēgvārdiem'],
+  ['Struktūra', 'Saturs ar pareiziem lappušu numuriem (atjaunots pirms iesniegšanas)'],
+  ['Ievads', 'Ievadā ir aktualitāte, mērķis, uzdevumi, objekts, priekšmets, hipotēze/pētījuma jautājums, metodes'],
+  ['Ievads', 'Secinājumi atbild uz katru izvirzīto uzdevumu'],
+  ['Avoti', 'Avotu skaits atbilst minimālajai prasībai'],
+  ['Avoti', 'Visi saraksta avoti ir citēti tekstā un otrādi'],
+  ['Avoti', 'Citēšanas stils vienots visā darbā'],
+  ['Noformējums', 'Fonts, izmērs, rindstarpa un malas atbilstoši vadlīnijām'],
+  ['Noformējums', 'Tabulas un attēli numurēti, ar nosaukumiem un atsaucēm tekstā'],
+  ['Noformējums', 'Pielikumi numurēti un minēti tekstā'],
+  ['Iesniegšana', 'Darbs pārbaudīts plaģiāta sistēmā / atbilst ētikas prasībām'],
+  ['Iesniegšana', 'Vadītājs ir apstiprinājis darba gala versiju'],
+].map(([cat, text]) => ({ id: uid(), cat, text, done: false, generic: true }));
+
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(23, 59, 0, 0); return `${dKey(d)}T23:59`; };
+
+const defaultState = () => ({
+  version: 5,
+  profile: { name: '', workType: 'Bakalaura darbs', title: '', supervisor: '', university: '' },
+  settings: {
+    deadline: plusDays(60), wordGoal: 12000, minSources: 40, foreignMin: 30, recentYears: 10,
+    style: 'apa', refLang: 'lv', theme: 'system', editorFont: 'serif', editorSize: 18,
+    showQuotes: true, sound: true, customQuotes: '',
+  },
+  chapters: defaultChapters(), activeChapter: null, scratch: '', phrases: [],
+  tasks: [], taskFilter: 'active',
+  sources: [], srcSort: 'alpha', srcFilter: '', srcQuery: '',
+  databases: defaultDatabases(), searchLog: [],
+  guidelines: [], checklist: defaultChecklist(), chkFilter: 'all',
+  daily: {}, stats: { totalPomos: 0, bestStreak: 0, tasksDone: 0 }, ach: {},
+  pomo: { mode: 'focus', dur: 25, endAt: null, left: null, task: '' },
+  radios: [{ id: uid(), name: 'Lofi Girl — lofi hip hop radio', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' }],
+  hintsSeen: {}, lastBackup: null, fsName: '', ui: { sideHidden: false },
+});
+
+/* ---------- Stāvoklis ---------- */
+let S;
+function deepMerge(base, add) {
+  if (!add || typeof add !== 'object' || Array.isArray(add)) return add ?? base;
+  const out = { ...base };
+  for (const k of Object.keys(add)) {
+    out[k] = (base && typeof base[k] === 'object' && !Array.isArray(base[k]) && base[k] !== null) ? deepMerge(base[k], add[k]) : add[k];
+  }
+  return out;
+}
+function migrateOld(st) {
+  // Dati no iepriekšējās versijas (Terminālis PRO MAX v4.x), ja tā atvērta tajā pašā adresē
+  try {
+    const draft = localStorage.getItem('bakalaurs_draft_v2');
+    if (draft) st.chapters.unshift({ id: uid(), title: 'Melnraksts (no vecās versijas)', text: draft, goal: 0 });
+    const sc = localStorage.getItem('bakalaurs_scratchpad'); if (sc) st.scratch = sc;
+    const src = JSON.parse(localStorage.getItem('bakalaurs_sources') || '[]');
+    src.forEach(s => st.sources.push(blankSource({ type: 'other', title: s.title || '', url: s.url || '', notes: s.note || '' })));
+    const td = JSON.parse(localStorage.getItem('bakalaurs_todos') || '[]');
+    td.forEach(t => { const hi = t.text.trim().startsWith('!'); st.tasks.push({ id: uid(), text: t.text.replace(/^!\s*/, ''), done: !!t.done, prio: hi ? 'high' : 'med', due: '', chap: '', added: Date.now() }); });
+    const set = JSON.parse(localStorage.getItem('bakalaurs_settings') || '{}');
+    if (set.deadline) st.settings.deadline = set.deadline; if (set.goal) st.settings.wordGoal = +set.goal;
+    return !!(draft || src.length || td.length);
+  } catch (e) { return false; }
+}
+function load() {
+  let raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+  S = raw ? deepMerge(defaultState(), raw) : defaultState();
+  if (!raw && migrateOld(S)) setTimeout(() => toast('Ielādēti dati no iepriekšējās paneļa versijas'), 800);
+  if (!S.chapters.length) S.chapters = defaultChapters();
+  if (!S.chapters.find(c => c.id === S.activeChapter)) S.activeChapter = S.chapters[0].id;
+}
+let saveFailed = false;
+const persist = debounce(() => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; }
+  catch (e) { saveFailed = true; toast('Pārlūka atmiņa ir pilna! Lejupielādē kopiju (Iestatījumi → Dati).', 'err'); }
+  setSaving(false); writeFsSoon();
+}, 450);
+function save() { setSaving(true); persist(); }
+function setSaving(b) {
+  const dot = $('#save-dot'); if (dot) dot.classList.toggle('busy', b);
+  updateSavePill();
+}
+
+/* ---------- Ikdienas statistika ---------- */
+const totalWords = () => S.chapters.reduce((a, c) => a + countWords(c.text), 0);
+function today() {
+  const k = dKey();
+  if (!S.daily[k]) {
+    S.daily[k] = { start: totalWords(), written: 0, pomos: 0, focus: 0 };
+    const keys = Object.keys(S.daily).sort(); while (keys.length > 150) delete S.daily[keys.shift()];
+  }
+  return S.daily[k];
+}
+function trackWords() { const d = today(); d.written = Math.max(0, totalWords() - d.start); }
+function streak() {
+  const act = k => { const x = S.daily[k]; return x && (x.written > 0 || x.pomos > 0); };
+  const d = new Date(); let n = 0;
+  if (!act(dKey(d))) d.setDate(d.getDate() - 1);
+  while (act(dKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  if (n > (S.stats.bestStreak || 0)) S.stats.bestStreak = n;
+  return n;
+}
+function deadlineInfo() {
+  const ms = new Date(S.settings.deadline).getTime() - Date.now();
+  return { ms, valid: !isNaN(ms), daysLeft: Math.max(1, Math.ceil(ms / 864e5)) };
+}
+function quota() {
+  const d = today(), goal = +S.settings.wordGoal || 0, di = deadlineInfo();
+  const remainStart = Math.max(0, goal - d.start);
+  const perDay = di.ms > 0 ? Math.ceil(remainStart / di.daysLeft) : remainStart;
+  return { perDay, left: Math.max(0, perDay - d.written), done: d.written };
+}
+
+/* ---------- UI pamati: toast, modālis ---------- */
+function toast(msg, type = '') {
+  const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), type === 'err' ? 5200 : 2800);
+}
+function openModal({ title, body, foot = '', narrow = false }) {
+  $('#modal-title').innerHTML = title; $('#modal-body').innerHTML = body; $('#modal-foot').innerHTML = foot;
+  $('#modal-foot').style.display = foot ? '' : 'none';
+  $('#modal-box').classList.toggle('narrow', narrow);
+  $('#modal').classList.add('on'); document.body.style.overflow = 'hidden';
+}
+function closeModal() { $('#modal').classList.remove('on'); document.body.style.overflow = ''; $('#modal-body').innerHTML = ''; }
+const hint = (page, title, body) => {
+  const open = !S.hintsSeen[page]; if (open) { S.hintsSeen[page] = 1; save(); }
+  return `<details class="hint" ${open ? 'open' : ''}><summary>${ico('info')} ${title}</summary><div class="hint-body">${body}</div></details>`;
+};
+const warnBox = html => `<div class="warn-box">${ico('alert')}<div>${html}</div></div>`;
+const empty = html => `<div class="empty">${html}</div>`;
+
+/* ---------- Tēma ---------- */
+function applyTheme() {
+  let t = S.settings.theme; if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  const dark = t === 'dark';
+  $('#theme-ico').innerHTML = ico(dark ? 'sun' : 'moon'); $('#theme-btn-top').innerHTML = ico(dark ? 'sun' : 'moon');
+  $('#theme-label').textContent = dark ? 'Gaišais režīms' : 'Tumšais režīms';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#151920' : '#0f766e';
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'system') applyTheme(); });
+
+/* ---------- Navigācija ---------- */
+const NAV = [
+  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['rakstisana', 'Rakstīšana', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer']] },
+  { group: 'Avoti', items: [['avoti', 'Avotu bibliotēka', 'book'], ['parbaude', 'Avotu pārbaude', 'shield'], ['datubazes', 'Datu bāzes', 'database']] },
+  { group: 'Vadlīnijas', items: [['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
+  { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help']] },
+];
+const PAGE_TITLES = Object.fromEntries(NAV.flatMap(g => g.items.map(i => [i[0], i[1]])));
+let current = 'parskats';
+function navCounts() {
+  return {
+    uzdevumi: S.tasks.filter(t => !t.done).length || '',
+    avoti: S.sources.length || '',
+    prasibas: S.checklist.filter(c => !c.done).length || '',
+    vadlinijas: S.guidelines.length || '',
+  };
+}
+function renderNav() {
+  const c = navCounts();
+  $('#nav').innerHTML = NAV.map(g => `<div class="nav-group"><div class="nav-label">${g.group}</div>${g.items.map(([id, label, ic]) =>
+    `<a href="#${id}" class="nav-item ${id === current ? 'active' : ''}" data-go="${id}" title="${label}">${ico(ic)}<span>${label}</span>${c[id] ? `<span class="count">${c[id]}</span>` : ''}</a>`).join('')}</div>`).join('');
+  const bottom = [['parskats', 'Pārskats', 'home'], ['rakstisana', 'Rakstīt', 'pen'], ['avoti', 'Avoti', 'book'], ['fokuss', 'Fokuss', 'timer']];
+  $('#bottom-nav').innerHTML = bottom.map(([id, l, ic]) => `<button class="${id === current ? 'active' : ''}" data-go="${id}">${ico(ic)}${l}</button>`).join('')
+    + `<button data-act="openNav">${ico('menu')}Vairāk</button>`;
+}
+function go(page) { if (location.hash.slice(1) !== page) location.hash = page; else render(); }
+function render() {
+  const p = location.hash.slice(1) || 'parskats';
+  current = PAGES[p] ? p : 'parskats';
+  if (current !== 'rakstisana') document.body.classList.remove('zen');
+  renderNav();
+  $('#top-title').textContent = PAGE_TITLES[current] || 'Terminālis';
+  const main = $('#main');
+  main.innerHTML = PAGES[current].render();
+  PAGES[current].mount?.();
+  window.scrollTo(0, 0);
+}
+function refresh() { const y = window.scrollY; renderNav(); $('#main').innerHTML = PAGES[current].render(); PAGES[current].mount?.(); window.scrollTo(0, y); }
+
+/* ---------- Motivācija ---------- */
+const QUOTES = [
+  'Katra uzrakstītā lapa ir solis tuvāk diplomam.',
+  'Grūtākais ir sākt. Uzraksti vienu teikumu — nākamais nāks vieglāk.',
+  'Konsekvence pārspēj intensitāti. Mazliet katru dienu.',
+  'Slikts melnraksts ir labāks par perfektu tukšu lapu.',
+  'Tu nerediģē to, kas nav uzrakstīts. Vispirms raksti, tad slīpē.',
+  'Izslēdz paziņojumus. Šīs 25 minūtes pieder tikai darbam.',
+  'Lieli darbi sastāv no maziem, pabeigtiem gabaliņiem.',
+  'Nav jābūt iedvesmotam, lai sāktu. Iedvesma atnāk darba laikā.',
+  'Viena rindkopa šodien ir labāka par nodaļu “kādreiz”.',
+  'Avots, kas pierakstīts uzreiz, ietaupa stundu meklēšanas vēlāk.',
+  'Tavs vadītājs gaida progresu, nevis perfekciju.',
+  'Atpūta ir daļa no darba. Pauzē smadzenes turpina strādāt.',
+  'Raksti tā, it kā skaidrotu draugam. Tad pārveido akadēmiskā valodā.',
+  'Šodienas mērķis ir tikai šodienas mērķis. Ar to pietiek.',
+  'Katrs pabeigts uzdevums ir mazs gandarījums. Atzīmē to!',
+  'Kad iestrēgsti — pāriet uz citu nodaļu. Darbs nav jāraksta pēc kārtas.',
+  'Pirms aizej, pieraksti nākamo soli. Rīt sākt būs vieglāk.',
+  'Secinājumi rodas no rezultātiem, nevis no cerībām. Paļaujies uz datiem.',
+  'Neviens nav uzrakstījis darbu vienā vakarā bez sekām. Tu esi gudrāks.',
+  'Sērija aug katru dienu, kad kaut ko izdari. Neļauj tai pārtrūkt!',
+  'Pārbaudīts avots ir drošs avots. Viena minūte pārbaudei — mierīgs prāts aizstāvēšanā.',
+  'Tu jau esi tālāk, nekā biji vakar.',
+];
+const allQuotes = () => QUOTES.concat((S.settings.customQuotes || '').split('\n').map(s => s.trim()).filter(Boolean));
+let quoteIdx = Math.floor(Math.random() * QUOTES.length);
+
+/* ---------- Sasniegumi ---------- */
+const ACH = [
+  ['w100', 'Pirmie 100 vārdi', () => totalWords() >= 100],
+  ['w1000', '1 000 vārdu', () => totalWords() >= 1000],
+  ['w5000', '5 000 vārdu', () => totalWords() >= 5000],
+  ['goal', 'Vārdu mērķis sasniegts', () => totalWords() >= (+S.settings.wordGoal || Infinity)],
+  ['s3', '3 dienu sērija', () => (S.stats.bestStreak || 0) >= 3],
+  ['s7', '7 dienu sērija', () => (S.stats.bestStreak || 0) >= 7],
+  ['src10', '10 avoti', () => S.sources.length >= 10],
+  ['srcMin', 'Avotu minimums', () => S.sources.length >= (+S.settings.minSources || Infinity)],
+  ['p10', '10 fokusa sesijas', () => (S.stats.totalPomos || 0) >= 10],
+  ['t10', '10 paveikti uzdevumi', () => (S.stats.tasksDone || 0) >= 10],
+  ['chk', 'Visas prasības izpildītas', () => S.checklist.length > 0 && S.checklist.every(c => c.done)],
+];
+const checkAch = debounce(() => {
+  streak();
+  ACH.forEach(([id, name, fn]) => { if (!S.ach[id] && fn()) { S.ach[id] = Date.now(); toast('🏆 Sasniegums: ' + name); save(); } });
+}, 1200);
+
+/* =========================================================
+   LAPA: Pārskats
+   ========================================================= */
+function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : h < 18 ? 'Labdien' : 'Labvakar'; }
+const PAGES = {};
+PAGES.parskats = {
+  render() {
+    const tw = totalWords(), goal = +S.settings.wordGoal || 0, pct = goal ? Math.min(100, Math.round(tw / goal * 100)) : 0;
+    const q = quota(), st = streak(), td = today();
+    const srcN = S.sources.length, minS = +S.settings.minSources || 0;
+    const cl = S.checklist, cDone = cl.filter(c => c.done).length;
+    const prioW = { high: 0, med: 1, low: 2 };
+    const tasks = S.tasks.filter(t => !t.done).sort((a, b) => prioW[a.prio] - prioW[b.prio] || (a.due || '9').localeCompare(b.due || '9')).slice(0, 5);
+    const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = dKey(d); return { k, d, w: (S.daily[k] || {}).written || 0 }; });
+    const maxW = Math.max(50, ...days.map(x => x.w));
+    const backupOld = (!S.lastBackup || Date.now() - S.lastBackup > 7 * 864e5) && tw > 200;
+    const quotes = allQuotes();
+    const p = S.profile;
+    return `
+    <div class="page-head"><div><h1>${greet()}${p.name ? ', ' + esc(p.name.split(' ')[0]) : ''}!</h1>
+      <p>${p.title ? esc(p.workType) + ': <b>' + esc(p.title) + '</b>' : 'Ieraksti darba nosaukumu un termiņu sadaļā <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi</a>.'}</p></div>
+      <div class="head-actions"><button class="btn primary" data-go="rakstisana">${ico('pen')} Turpināt rakstīt</button><button class="btn" data-go="fokuss">${ico('timer')} Sākt fokusu</button></div></div>
+    ${backupOld ? warnBox(`Tu sen neesi veidojis datu kopiju. Dati glabājas tikai šajā pārlūkā — ja notīrīsi pārlūka datus, tie pazudīs. <button class="btn sm" data-act="exportAll" style="margin-left:6px">${ico('download')} Lejupielādēt kopiju</button>`) : ''}
+    <div class="grid dash">
+      <section class="card hero span-8">
+        <div>
+          <div class="muted small" style="font-weight:600;text-transform:uppercase;letter-spacing:.7px">Līdz termiņam · ${esc(new Date(S.settings.deadline).toLocaleString('lv-LV', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</div>
+          <div class="countdown" id="countdown">${countdownHTML()}</div>
+          <p style="margin-top:14px">Šodienas temps: <b>${nf(q.perDay)} vārdi</b> · uzrakstīti <b>${nf(q.done)}</b>${q.left ? ` · vēl <b>${nf(q.left)}</b>` : ' · <span class="chip ok">šodienas mērķis izpildīts ✓</span>'}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><span>${nf(tw)} / ${nf(goal)}<br>vārdi</span></div></div></div>
+      </section>
+      <section class="card span-4">
+        <div class="card-head"><h2>${ico('sparkle')} Motivācija</h2>${S.settings.showQuotes ? `<button class="btn sm ghost" data-act="nextQuote">Nākamā</button>` : ''}</div>
+        <p class="quote" id="quote">“${esc(quotes[quoteIdx % quotes.length])}”</p>
+        <div class="row" style="margin-top:12px"><span class="chip warn">${ico('flame', 'style="width:14px;height:14px"')} ${st} ${st === 1 ? 'diena' : 'dienas'} pēc kārtas</span><span class="chip">Labākā: ${S.stats.bestStreak || 0}</span></div>
+      </section>
+      ${statCard('Šodien uzrakstīts', nf(td.written), 'vārdi', q.perDay ? Math.min(100, td.written / q.perDay * 100) : 0, 'pen')}
+      ${statCard('Fokuss šodien', td.focus || 0, `min · ${td.pomos || 0} sesijas`, Math.min(100, (td.focus || 0) / 120 * 100), 'timer')}
+      ${statCard('Avoti', srcN, `/ ${minS} min.`, minS ? Math.min(100, srcN / minS * 100) : 0, 'book', srcN < minS)}
+      ${statCard('Prasības izpildītas', cDone, `/ ${cl.length}`, cl.length ? cDone / cl.length * 100 : 0, 'list')}
+      <section class="card span-6">
+        <div class="card-head"><h2>${ico('check')} Nākamie uzdevumi</h2><a href="#uzdevumi" data-go="uzdevumi" class="btn sm ghost">Visi</a></div>
+        <div class="list">${tasks.length ? tasks.map(taskItem).join('') : empty('Nav aktīvu uzdevumu. <a href="#uzdevumi" data-go="uzdevumi">Pievieno pirmo</a>.')}</div>
+      </section>
+      <section class="card span-6">
+        <div class="card-head"><h2>${ico('target')} Uzrakstītie vārdi — 14 dienas</h2><span class="muted small">Kopā: ${nf(days.reduce((a, b) => a + b.w, 0))}</span></div>
+        <div class="bars">${days.map((x, i) => `<div class="b ${i === 13 ? 'today' : ''}" title="${x.d.toLocaleDateString('lv-LV')}: ${x.w} vārdi"><i style="height:${Math.round(x.w / maxW * 100)}%"></i><span>${x.d.getDate()}</span></div>`).join('')}</div>
+      </section>
+      <section class="card span-12">
+        <div class="card-head"><h2>${ico('award')} Sasniegumi</h2><span class="muted small">${Object.keys(S.ach).length} / ${ACH.length}</span></div>
+        <div class="badges">${ACH.map(([id, name]) => `<span class="badge-ach ${S.ach[id] ? 'on' : ''}" title="${S.ach[id] ? 'Iegūts ' + fmtDate(S.ach[id]) : 'Vēl nav iegūts'}">${ico('award', 'style="width:15px;height:15px"')} ${name}</span>`).join('')}</div>
+      </section>
+    </div>`;
+  },
+};
+function statCard(label, value, unit, pct, ic, warn) {
+  return `<section class="card span-3 stat"><div class="label">${ico(ic, 'style="width:15px;height:15px"')} ${label}</div><div class="value">${value} <small>${unit}</small></div><div class="progress ${warn ? 'amber' : ''}"><i style="width:${Math.round(pct)}%"></i></div></section>`;
+}
+function countdownHTML() {
+  const { ms, valid } = deadlineInfo();
+  if (!valid) return '<span class="muted">Iestati termiņu sadaļā Iestatījumi</span>';
+  if (ms <= 0) return '<span class="chip err" style="font-size:15px;padding:6px 12px">Termiņš ir pienācis!</span>';
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  return [[d, 'dienas'], [h, 'stundas'], [m, 'minūtes'], [s, 'sekundes']].map(([v, l]) => `<div class="cd"><b>${pad(v)}</b><span>${l}</span></div>`).join('');
+}
+
+/* =========================================================
+   LAPA: Rakstīšana
+   ========================================================= */
+const PHRASES = {
+  'Ievadam / aktualitātei': ['Pētījuma aktualitāti nosaka tas, ka ', 'Pēdējos gados arvien lielāka uzmanība tiek pievērsta ', 'Līdz šim šis jautājums nav pietiekami pētīts ', 'Darba mērķis ir ', 'Mērķa sasniegšanai izvirzīti šādi uzdevumi: '],
+  'Atsaucei uz autoriem': ['Kā norāda ', 'Pēc autora domām, ', 'Līdzīgu viedokli pauž ', 'Pētījumos konstatēts, ka ', 'Vairāki autori uzsver, ka '],
+  'Salīdzināšanai': ['Turpretī ', 'Līdzīgi kā ', 'Atšķirībā no ', 'Savukārt ', 'Salīdzinājumā ar '],
+  'Analīzei': ['Iegūtie rezultāti liecina, ka ', 'Datu analīze parāda, ka ', 'Kā redzams tabulā, ', 'Būtiski atzīmēt, ka ', 'Šo rezultātu var skaidrot ar to, ka '],
+  'Pārejām': ['Turklāt ', 'Vienlaikus ', 'Tādējādi ', 'No otras puses, ', 'Ņemot vērā iepriekš minēto, '],
+  'Secinājumiem': ['No iepriekš minētā var secināt, ka ', 'Pētījuma ietvaros tika konstatēts, ka ', 'Rezultāti apstiprina izvirzīto hipotēzi, jo ', 'Apkopojot iegūtos datus, ', 'Turpmākajos pētījumos ieteicams '],
+  'Ierobežojumiem': ['Pētījuma ierobežojums ir ', 'Rezultāti jāinterpretē piesardzīgi, jo ', 'Izlases lielums neļauj vispārināt '],
+};
+const activeChap = () => S.chapters.find(c => c.id === S.activeChapter) || S.chapters[0];
+PAGES.rakstisana = {
+  render() {
+    const ch = activeChap();
+    const tw = totalWords();
+    const phrasesOpts = Object.entries(PHRASES).map(([g, arr]) => `<optgroup label="${g}">${arr.map(p => `<option value="${esc(p)}">${esc(p.trim())}…</option>`).join('')}</optgroup>`).join('')
+      + (S.phrases.length ? `<optgroup label="Manas frāzes">${S.phrases.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}</optgroup>` : '');
+    computeSuffixes();
+    const srcSorted = sortedSources();
+    const citeOpts = srcSorted.length ? `<optgroup label="Iekavās — (Autors, gads)">${srcSorted.map(s => `<option value="p:${s.id}">${esc(inText(s))} — ${esc((s.title || '').slice(0, 40))}</option>`).join('')}</optgroup><optgroup label="Teikumā — Autors (gads)">${srcSorted.map(s => `<option value="n:${s.id}">${esc(inText(s, true))}</option>`).join('')}</optgroup>` : '<option disabled>Vispirms pievieno avotus</option>';
+    return `
+    <div class="page-head"><div><h1>Rakstīšana</h1><p>Darbs pa nodaļām · kopā <b id="tw-head">${nf(tw)}</b> no ${nf(S.settings.wordGoal)} vārdiem</p></div>
+      <div class="head-actions">
+        <button class="btn" data-act="snapshot" title="Saglabāt kopiju (Ctrl+S)">${ico('camera')} Momentuzņēmums</button>
+        <button class="btn" data-act="snapList">${ico('refresh')} Kopijas</button>
+        <button class="btn" data-act="exportMenu">${ico('download')} Eksportēt</button>
+        <button class="btn primary" data-act="zen">${ico('zen')} Fokusa režīms</button>
+      </div></div>
+    ${hint('rakstisana', 'Kā lietot rakstīšanas sadaļu', `<ul>
+      <li>Kreisajā pusē ir <b>nodaļas</b>. Uzspied uz nodaļas, lai to rediģētu. Ar <b>+</b> pievieno jaunu, ar bultiņām maini secību.</li>
+      <li>Teksts saglabājas <b>automātiski</b> šajā pārlūkā ik pēc brīža. <kbd>Ctrl</kbd>+<kbd>S</kbd> izveido momentuzņēmumu (kopiju), kuru vēlāk var atjaunot. Automātiska kopija tiek veidota ik pēc 30 min.</li>
+      <li><b>Akadēmiskā frāze</b> un <b>Ievietot atsauci</b> ievieto tekstu kursora vietā. Atsauces ņem no Avotu bibliotēkas.</li>
+      <li><b>Eksportēt</b> → Word (.doc) ar Times New Roman 12 pt un avotu sarakstu beigās. Galīgo noformējumu vienmēr pārbaudi pēc savām vadlīnijām.</li>
+      <li><b>Fokusa režīms</b> paslēpj visu lieko. Iziet — <kbd>Esc</kbd>.</li></ul>`)}
+    <div class="editor-wrap ${S.ui.sideHidden ? 'no-side' : ''}">
+      <aside class="card chapters">
+        <div class="card-head"><h3>Nodaļas</h3><button class="btn sm" data-act="addChap" title="Pievienot nodaļu">${ico('plus')}</button></div>
+        <div id="chap-list">${chapListHTML()}</div>
+        <hr class="sep"><div class="row">
+          <button class="btn sm icon" data-act="moveChap" data-dir="-1" title="Pārvietot augšup">${ico('up')}</button>
+          <button class="btn sm icon" data-act="moveChap" data-dir="1" title="Pārvietot lejup">${ico('down')}</button>
+          <span class="spacer"></span>
+          <button class="btn sm danger" data-act="delChap" title="Dzēst nodaļu">${ico('trash')}</button></div>
+      </aside>
+      <section style="min-width:0">
+        <select class="chap-select" data-change="selChapSel" style="margin-bottom:10px">${S.chapters.map(c => `<option value="${c.id}" ${c.id === ch.id ? 'selected' : ''}>${esc(c.title)} (${countWords(c.text)})</option>`).join('')}</select>
+        <div class="card editor-card">
+          <div class="editor-toolbar">
+            <input class="chap-title" id="chap-title" value="${esc(ch.title)}" aria-label="Nodaļas nosaukums" title="Nodaļas nosaukums — uzspied, lai mainītu">
+            <select id="phrase" data-change="insertPhrase" aria-label="Akadēmiskā frāze"><option value="">+ Akadēmiskā frāze</option>${phrasesOpts}</select>
+            <select id="cite-ins" data-change="insertCite" aria-label="Ievietot atsauci"><option value="">+ Ievietot atsauci</option>${citeOpts}</select>
+            <button class="btn sm icon" data-act="fontSize" data-d="-1" title="Mazāks teksts">A−</button>
+            <button class="btn sm icon" data-act="fontSize" data-d="1" title="Lielāks teksts">A+</button>
+            <button class="btn sm icon" data-act="toggleSide" title="Rādīt/slēpt ideju paneli">${ico('eye')}</button>
+          </div>
+          <textarea id="editor" class="${S.settings.editorFont === 'serif' ? 'serif' : ''}" style="--ed-size:${S.settings.editorSize}px" placeholder="Sāc rakstīt šeit… Viss tiek saglabāts automātiski." spellcheck="true" lang="lv">${esc(ch.text)}</textarea>
+          <div class="editor-foot">
+            <span>Nodaļā: <b id="ch-words">0</b> vārdi</span>
+            <span>Rakstzīmes bez atstarpēm: <b id="ch-chars">0</b></span>
+            <span>~<b id="ch-pages">0</b> lpp. <span class="muted">(≈300 vārdi/lpp.)</span></span>
+            <span>Šodien: <b id="today-w">0</b></span>
+            <label class="row nowrap" style="gap:6px">Nodaļas mērķis: <input type="number" min="0" step="100" id="chap-goal" value="${ch.goal || ''}" placeholder="—" style="width:90px;padding:4px 8px"></label>
+            <span class="spacer"></span><span id="ed-status" class="chip ok">Saglabāts</span>
+          </div>
+        </div>
+      </section>
+      ${S.ui.sideHidden ? '' : `<aside class="side-panel">
+        <div class="card"><div class="card-head"><h3>💡 Ideju piezīmes</h3></div>
+          <textarea id="scratch" placeholder="Domas, citāti, “jāpārbauda” — viss, kas vēl nav gatavs tekstam.">${esc(S.scratch)}</textarea></div>
+        <div class="card"><div class="card-head"><h3>Manas frāzes</h3></div>
+          <div class="row nowrap"><input id="new-phrase" placeholder="Piem., Jāatzīmē, ka "><button class="btn sm" data-act="addPhrase">${ico('plus')}</button></div>
+          <div class="list" style="margin-top:8px">${S.phrases.map((p, i) => `<div class="row nowrap small"><span style="flex:1">${esc(p)}</span><button class="btn sm ghost icon" data-act="delPhrase" data-i="${i}" title="Dzēst">${ico('x')}</button></div>`).join('') || '<span class="muted small">Pievieno frāzes, ko bieži lieto.</span>'}</div></div>
+      </aside>`}
+    </div>`;
+  },
+  mount() {
+    const ed = $('#editor'), ch = activeChap();
+    const upd = () => {
+      const w = countWords(ed.value);
+      $('#ch-words').textContent = nf(w) + (ch.goal ? ` / ${nf(ch.goal)}` : '');
+      $('#ch-chars').textContent = nf(ed.value.replace(/\s/g, '').length);
+      $('#ch-pages').textContent = (w / 300).toFixed(1);
+      $('#today-w').textContent = nf(today().written);
+      $('#tw-head').textContent = nf(totalWords());
+    };
+    upd();
+    const status = $('#ed-status');
+    const stored = debounce(() => { status.textContent = 'Saglabāts'; status.className = 'chip ok'; updateChapCounts(); }, 700);
+    ed.addEventListener('input', () => {
+      ch.text = ed.value; trackWords(); upd(); save(); checkAch();
+      status.textContent = 'Raksta…'; status.className = 'chip warn'; stored();
+    });
+    $('#chap-title').addEventListener('input', e => { ch.title = e.target.value; save(); updateChapCounts(); });
+    $('#chap-goal').addEventListener('input', e => { ch.goal = +e.target.value || 0; save(); upd(); });
+    const sc = $('#scratch'); if (sc) sc.addEventListener('input', () => { S.scratch = sc.value; save(); });
+    if (!isMobile()) ed.focus({ preventScroll: true });
+  },
+};
+function chapListHTML() {
+  return S.chapters.map(c => `<div class="chap ${c.id === S.activeChapter ? 'on' : ''}" data-act="selChap" data-id="${c.id}" title="${esc(c.title)}"><span class="t">${esc(c.title || 'Bez nosaukuma')}</span><span class="w">${nf(countWords(c.text))}</span></div>`).join('');
+}
+function updateChapCounts() { const l = $('#chap-list'); if (l) l.innerHTML = chapListHTML(); }
+function insertAtCursor(text) {
+  const ed = $('#editor'); if (!ed) return;
+  const s = ed.selectionStart, e = ed.selectionEnd;
+  ed.value = ed.value.slice(0, s) + text + ed.value.slice(e);
+  ed.selectionStart = ed.selectionEnd = s + text.length; ed.focus();
+  ed.dispatchEvent(new Event('input'));
+}
+
+/* ---------- Momentuzņēmumi ---------- */
+let lastSnapHash = '';
+const textHash = () => { const t = S.chapters.map(c => c.title + '\u0001' + c.text).join('\u0002'); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h + ':' + t.length; };
+async function makeSnapshot(label = 'Manuāli') {
+  const h = textHash(); if (label !== 'Manuāli' && h === lastSnapHash) return false;
+  lastSnapHash = h;
+  await idb.put('snapshots', { id: uid(), time: Date.now(), label, words: totalWords(), chapters: S.chapters.map(c => ({ title: c.title, text: c.text })), scratch: S.scratch });
+  const all = (await idb.all('snapshots')).sort((a, b) => b.time - a.time);
+  for (const s of all.slice(50)) await idb.del('snapshots', s.id);
+  return true;
+}
+async function snapList() {
+  const all = (await idb.all('snapshots')).sort((a, b) => b.time - a.time);
+  openModal({
+    title: 'Teksta kopijas (momentuzņēmumi)',
+    body: `<p class="muted small" style="margin-bottom:12px">Tiek glabātas pēdējās 50 kopijas šajā pārlūkā. Atjaunojot kopiju, pašreizējais teksts vispirms tiek saglabāts kā jauna kopija — nekas nepazūd.</p>
+    <div class="list">${all.length ? all.map(s => `<div class="item"><div class="body"><div class="title">${fmtDT(s.time)}</div><div class="meta"><span class="chip">${esc(s.label)}</span><span>${nf(s.words)} vārdi</span><span>${s.chapters.length} nodaļas</span></div></div>
+      <div class="acts"><button class="btn sm" data-act="snapRestore" data-id="${s.id}">Atjaunot</button><button class="btn sm icon" data-act="snapDownload" data-id="${s.id}" title="Lejupielādēt .txt">${ico('download')}</button><button class="btn sm icon danger" data-act="snapDel" data-id="${s.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('') : empty('Vēl nav nevienas kopijas. Nospied “Momentuzņēmums” vai <kbd>Ctrl</kbd>+<kbd>S</kbd>.')}</div>`,
+  });
+}
+const snapToText = s => s.chapters.map(c => `${c.title.toUpperCase()}\n\n${c.text}`).join('\n\n\n');
+
+/* ---------- Eksports ---------- */
+function workText() { return S.chapters.filter(c => c.text.trim()).map(c => `${c.title.toUpperCase()}\n\n${c.text.trim()}`).join('\n\n\n'); }
+function exportDoc() {
+  computeSuffixes();
+  const paras = t => t.split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p class=MsoNormal style="text-indent:1cm">${esc(p)}</p>`).join('');
+  const refs = sortedSources().map(s => `<p class=MsoNormal style="margin-left:1cm;text-indent:-1cm">${formatRef(s).html}</p>`).join('');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(S.profile.title || 'Darbs')}</title>
+  <style>@page{size:21cm 29.7cm;margin:2cm 2cm 2cm 3cm} body{font-family:"Times New Roman";font-size:12pt;line-height:150%} p.MsoNormal{margin:0;text-align:justify;font-family:"Times New Roman";font-size:12pt;line-height:150%} h1{font-family:"Times New Roman";font-size:14pt;text-transform:uppercase;text-align:center;page-break-before:always;margin:0 0 12pt}</style></head><body>
+  ${S.chapters.filter(c => c.text.trim()).map(c => `<h1>${esc(c.title)}</h1>${paras(c.text)}`).join('')}
+  ${refs ? `<h1>Izmantoto avotu saraksts</h1>${refs}` : ''}</body></html>`;
+  download(new Blob(['﻿' + html], { type: 'application/msword' }), `${fileSafe(S.profile.title || 'Darbs')}-${dKey()}.doc`);
+}
+const fileSafe = s => s.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 60) || 'Darbs';
+
+/* =========================================================
+   LAPA: Uzdevumi
+   ========================================================= */
+const PRIO = { high: ['Augsta', 'err'], med: ['Vidēja', 'warn'], low: ['Zema', ''] };
+function taskItem(t) {
+  const overdue = t.due && !t.done && t.due < dKey();
+  const chap = S.chapters.find(c => c.id === t.chap);
+  return `<div class="item prio-${t.prio} ${t.done ? 'done' : ''}">
+    <input type="checkbox" ${t.done ? 'checked' : ''} data-act="toggleTask" data-id="${t.id}" aria-label="Atzīmēt kā izdarītu" style="margin-top:3px">
+    <div class="body"><div class="title">${esc(t.text)}</div><div class="meta"><span class="chip ${PRIO[t.prio][1]}">${PRIO[t.prio][0]}</span>${t.due ? `<span class="chip ${overdue ? 'err' : ''}">${overdue ? 'Nokavēts · ' : ''}${fmtDate(t.due)}</span>` : ''}${chap ? `<span>${esc(chap.title)}</span>` : ''}</div></div>
+    <div class="acts"><button class="btn sm ghost icon" data-act="editTask" data-id="${t.id}" title="Labot">${ico('pen')}</button><button class="btn sm ghost icon danger" data-act="delTask" data-id="${t.id}" title="Dzēst">${ico('trash')}</button></div></div>`;
+}
+PAGES.uzdevumi = {
+  render() {
+    const prioW = { high: 0, med: 1, low: 2 };
+    let list = S.tasks.slice();
+    if (S.taskFilter === 'active') list = list.filter(t => !t.done); else if (S.taskFilter === 'done') list = list.filter(t => t.done);
+    list.sort((a, b) => (a.done - b.done) || prioW[a.prio] - prioW[b.prio] || (a.due || '9').localeCompare(b.due || '9'));
+    const act = S.tasks.filter(t => !t.done).length, done = S.tasks.length - act;
+    return `
+    <div class="page-head"><div><h1>Uzdevumi</h1><p>${act} aktīvi · ${done} paveikti</p></div>
+      <div class="head-actions">${done ? `<button class="btn danger" data-act="clearDone">${ico('trash')} Notīrīt paveiktos</button>` : ''}</div></div>
+    ${hint('uzdevumi', 'Kā lietot uzdevumus', `<ul><li>Sadali lielo darbu mazos, konkrētos soļos: “Uzrakstīt 1.2. apakšnodaļu”, “Atrast 5 avotus par …”.</li>
+      <li>Norādi <b>prioritāti</b> un pēc vajadzības <b>termiņu</b> — nokavētie tiks iezīmēti sarkanā krāsā. Svarīgākie redzami arī Pārskatā.</li>
+      <li>Ātrais veids: sāc tekstu ar <b>!</b> — uzdevums automātiski saņems augstu prioritāti.</li></ul>`)}
+    <div class="card" style="margin-bottom:16px">
+      <div class="form-grid" style="grid-template-columns:minmax(220px,3fr) repeat(3,minmax(140px,1fr)) auto;align-items:end">
+        <label class="f">Uzdevums<input id="t-text" placeholder="Piem., Uzrakstīt secinājumus"></label>
+        <label class="f">Prioritāte<select id="t-prio"><option value="high">Augsta</option><option value="med" selected>Vidēja</option><option value="low">Zema</option></select></label>
+        <label class="f">Termiņš<input type="date" id="t-due"></label>
+        <label class="f">Nodaļa<select id="t-chap"><option value="">—</option>${S.chapters.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select></label>
+        <button class="btn primary" data-act="addTask">${ico('plus')} Pievienot</button>
+      </div></div>
+    <div class="row" style="margin-bottom:12px"><div class="seg">${[['active', 'Aktīvie'], ['all', 'Visi'], ['done', 'Paveiktie']].map(([k, l]) => `<button class="${S.taskFilter === k ? 'on' : ''}" data-act="taskFilter" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="list">${list.length ? list.map(taskItem).join('') : empty('Šeit vēl nav uzdevumu.')}</div>`;
+  },
+  mount() { $('#t-text').addEventListener('keydown', e => { if (e.key === 'Enter') ACT.addTask(); }); },
+};
+
+/* =========================================================
+   LAPA: Fokuss (Pomodoro + radio)
+   ========================================================= */
+const pomoLeft = () => { const p = S.pomo; return p.endAt ? Math.max(0, Math.ceil((p.endAt - Date.now()) / 1000)) : (p.left ?? p.dur * 60); };
+const fmtTime = s => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+PAGES.fokuss = {
+  render() {
+    const p = S.pomo, td = today(), run = !!p.endAt;
+    const isBreak = p.mode === 'break';
+    return `
+    <div class="page-head"><div><h1>Fokuss</h1><p>Strādā īsos, koncentrētos posmos ar pauzēm.</p></div></div>
+    ${hint('fokuss', 'Kā darbojas fokusa taimeris', `<ol><li>Izvēlies, <b>pie kā strādāsi</b>, un ilgumu (25 min ir klasika, 50–90 min dziļajam darbam).</li>
+      <li>Nospied <b>Sākt</b>. Taimeris darbojas arī tad, ja pārej uz citu sadaļu — laiks redzams sānu joslā.</li>
+      <li>Kad laiks beidzas, atskanēs signāls. Pēc tam paņem <b>pauzi</b> (5 min). Pēc 4 sesijām — garāku (15 min).</li>
+      <li>Katra pabeigta sesija tiek ieskaitīta dienas statistikā un sērijā.</li></ol>`)}
+    <div class="grid dash">
+      <section class="card span-8" style="text-align:center;padding:28px 18px">
+        <div class="seg" style="margin-bottom:18px">${[['focus', 'Fokuss'], ['break', 'Pauze']].map(([k, l]) => `<button class="${p.mode === k ? 'on' : ''}" data-act="pomoMode" data-k="${k}">${l}</button>`).join('')}</div>
+        <div class="timer ${isBreak ? 'break' : ''}" id="timer">${fmtTime(pomoLeft())}</div>
+        <p class="muted" style="margin:6px 0 18px">${p.task ? 'Strādāju pie: <b style="color:var(--text)">' + esc(p.task) + '</b>' : (isBreak ? 'Atpūties, izstaipies, iedzer ūdeni.' : 'Izvēlies uzdevumu zemāk (nav obligāti).')}</p>
+        <div class="row" style="justify-content:center;margin-bottom:16px">
+          ${run ? `<button class="btn primary" data-act="pomoPause" style="min-width:130px">${ico('pause')} Pauzēt</button>` : `<button class="btn primary" data-act="pomoStart" style="min-width:130px">${ico('play')} ${p.left != null ? 'Turpināt' : 'Sākt'}</button>`}
+          <button class="btn" data-act="pomoReset">${ico('refresh')} Atiestatīt</button></div>
+        <div class="row" style="justify-content:center">
+          ${(isBreak ? [5, 10, 15] : [25, 50, 90]).map(m => `<button class="btn sm ${p.dur === m ? 'primary' : ''}" data-act="pomoSet" data-m="${m}">${m} min</button>`).join('')}
+          <label class="row nowrap small muted" style="gap:6px">Cits: <input type="number" id="pomo-custom" min="1" max="240" placeholder="min" style="width:80px;padding:5px 8px"></label>
+          <button class="btn sm" data-act="pomoCustom">Iestatīt</button></div>
+        <hr class="sep">
+        <label class="f" style="max-width:480px;margin:0 auto;text-align:left">Pie kā strādāju
+          <select id="pomo-task"><option value="">— nav izvēlēts —</option>${S.tasks.filter(t => !t.done).map(t => `<option ${p.task === t.text ? 'selected' : ''}>${esc(t.text)}</option>`).join('')}${S.chapters.map(c => `<option ${p.task === c.title ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select></label>
+      </section>
+      <section class="card span-4 stack">
+        <div class="card-head"><h2>${ico('target')} Šodien</h2></div>
+        <div class="grid cols-2"><div class="stat"><div class="label">Sesijas</div><div class="value">${td.pomos || 0}</div></div><div class="stat"><div class="label">Minūtes</div><div class="value">${td.focus || 0}</div></div></div>
+        <div class="muted small">Kopā visas sesijas: <b>${S.stats.totalPomos || 0}</b></div>
+        <hr class="sep">
+        <label class="row nowrap"><input type="checkbox" data-bind="settings.sound" ${S.settings.sound ? 'checked' : ''}> Skaņas signāls beigās</label>
+        <button class="btn sm" data-act="notifPerm">${ico('alert')} Atļaut paziņojumus</button>
+        <p class="help">Paziņojums parādīsies arī tad, ja panelis ir fonā.</p>
+      </section>
+      <section class="card span-12">
+        <div class="card-head"><h2>${ico('music')} Fona mūzika</h2><span class="muted small">Atveras atsevišķā logā</span></div>
+        <div class="list">${S.radios.map(r => `<div class="item"><div class="body"><div class="title">${esc(r.name)}</div><div class="meta">${esc(r.url)}</div></div><div class="acts"><button class="btn sm primary" data-act="openRadio" data-id="${r.id}">${ico('play')} Atvērt</button><button class="btn sm ghost icon danger" data-act="delRadio" data-id="${r.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('')}</div>
+        <div class="form-grid" style="margin-top:12px;grid-template-columns:1fr 2fr auto;align-items:end"><label class="f">Nosaukums<input id="r-name" placeholder="Piem., Klasiskā mūzika"></label><label class="f">Saite (YouTube, Spotify u. c.)<input id="r-url" placeholder="https://"></label><button class="btn" data-act="addRadio">${ico('plus')} Pievienot</button></div>
+      </section>
+    </div>`;
+  },
+  mount() { $('#pomo-task').addEventListener('change', e => { S.pomo.task = e.target.value; save(); }); },
+};
+function beep() {
+  if (!S.settings.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .28, .56].forEach((t, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = [660, 880, 990][i]; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ctx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + t + .25); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .3); });
+  } catch (e) { }
+}
+function pomoFinish() {
+  const p = S.pomo, wasFocus = p.mode === 'focus';
+  p.endAt = null; p.left = null;
+  if (wasFocus) { const d = today(); d.pomos = (d.pomos || 0) + 1; d.focus = (d.focus || 0) + p.dur; S.stats.totalPomos = (S.stats.totalPomos || 0) + 1; p.mode = 'break'; p.dur = d.pomos % 4 === 0 ? 15 : 5; }
+  else { p.mode = 'focus'; p.dur = 25; }
+  save(); beep(); checkAch();
+  const msg = wasFocus ? 'Fokusa sesija pabeigta! Laiks pauzei.' : 'Pauze beigusies. Atpakaļ pie darba!';
+  toast(msg);
+  try { if (Notification.permission === 'granted') new Notification('Terminālis', { body: msg }); } catch (e) { }
+  if (current === 'fokuss' || current === 'parskats') refresh();
+}
+
+/* ---------- Taimeris (1 s) ---------- */
+let lastTitle = document.title;
+setInterval(() => {
+  if (!S) return;
+  const p = S.pomo, left = pomoLeft();
+  if (p.endAt && left <= 0) pomoFinish();
+  const t = $('#timer'); if (t) t.textContent = fmtTime(pomoLeft());
+  const running = !!S.pomo.endAt;
+  ['#mini-timer', '#mini-timer-top'].forEach(sel => { const m = $(sel); if (m) { m.classList.toggle('on', running); if (running) m.innerHTML = `${ico('timer', 'style="width:15px;height:15px"')} ${fmtTime(pomoLeft())}`; } });
+  document.title = running ? `${fmtTime(pomoLeft())} · ${S.pomo.mode === 'focus' ? 'Fokuss' : 'Pauze'} — Terminālis` : lastTitle;
+  const cd = $('#countdown'); if (cd) cd.innerHTML = countdownHTML();
+}, 1000);
+
+/* =========================================================
+   AVOTI: tipi, formatēšana (APA 7 / ISO 690), pārbaude
+   ========================================================= */
+const FIELDS = {
+  authors: { label: 'Autori', ph: 'Bērziņš, Jānis\nKalniņa, A.', area: true, help: 'Katrs autors savā rindā: <b>Uzvārds, Vārds</b> vai <b>Uzvārds, V.</b> Organizācijai raksti nosaukumu bez komata vai ar = sākumā, piem., <b>=Pasaules Veselības organizācija</b>.' },
+  year: { label: 'Gads', ph: '2023' },
+  title: { label: 'Nosaukums', ph: 'Raksta vai grāmatas nosaukums', wide: true },
+  container: { label: 'Žurnāls', ph: 'Žurnāla nosaukums' },
+  volume: { label: 'Sējums', ph: '12' },
+  issue: { label: 'Numurs', ph: '3' },
+  pages: { label: 'Lappuses', ph: '45–60' },
+  edition: { label: 'Izdevums', ph: '2', help: 'Tikai skaitlis, ja nav 1. izdevums' },
+  editors: { label: 'Redaktori', ph: 'Ozols, Pēteris', area: true, help: 'Katrs savā rindā: Uzvārds, Vārds' },
+  place: { label: 'Izdošanas vieta', ph: 'Rīga' },
+  publisher: { label: 'Izdevējs', ph: 'Zinātne' },
+  isbn: { label: 'ISBN', ph: '978-9934-...' },
+  doi: { label: 'DOI', ph: '10.1000/xyz123', help: 'Bez “https://doi.org/” — to pieliek pats' },
+  url: { label: 'Saite (URL)', ph: 'https://' },
+  accessed: { label: 'Skatīts (datums)', type: 'date' },
+};
+const TYPES = {
+  article: { label: 'Žurnāla raksts', fields: ['authors', 'year', 'title', 'container', 'volume', 'issue', 'pages', 'doi', 'url'] },
+  book: { label: 'Grāmata', fields: ['authors', 'year', 'title', 'edition', 'place', 'publisher', 'isbn', 'doi', 'url'] },
+  chapter: { label: 'Nodaļa grāmatā / krājumā', fields: ['authors', 'year', 'title', 'editors', 'container', 'pages', 'place', 'publisher', 'doi', 'url'], labels: { container: 'Grāmatas / krājuma nosaukums' } },
+  web: { label: 'Tīmekļa vietne / dokuments', fields: ['authors', 'year', 'title', 'container', 'url', 'accessed'], labels: { container: 'Vietne / organizācija' } },
+  law: { label: 'Normatīvais akts', fields: ['title', 'year', 'container', 'url', 'accessed'], labels: { container: 'Publikācija (piem., Latvijas Vēstnesis, 123)', year: 'Pieņemšanas gads' } },
+  thesis: { label: 'Disertācija / noslēguma darbs', fields: ['authors', 'year', 'title', 'edition', 'publisher', 'place', 'url'], labels: { edition: 'Darba veids (piem., Maģistra darbs)', publisher: 'Augstskola' } },
+  other: { label: 'Cits', fields: ['authors', 'year', 'title', 'container', 'publisher', 'place', 'pages', 'doi', 'url', 'accessed'], labels: { container: 'Avots / izdevums' } },
+};
+function blankSource(o = {}) {
+  return { id: uid(), type: 'article', authors: '', year: '', title: '', container: '', volume: '', issue: '', pages: '', edition: '', editors: '', place: '', publisher: '', isbn: '', doi: '', url: '', accessed: '', lang: 'foreign', notes: '', tags: '', verified: false, added: Date.now(), ...o };
+}
+
+const cleanDoi = d => String(d || '').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
+const dash = p => String(p || '').trim().replace(/\s*[-‐‑–—]\s*/g, '–');
+const endDot = s => { s = String(s || '').trim(); return !s ? '' : /[.!?]$/.test(s) ? s : s + '.'; };
+function parseNames(str) {
+  return String(str || '').split(/\n|;/).map(s => s.trim()).filter(Boolean).map(s => {
+    if (s.startsWith('=')) return { org: s.slice(1).trim() };
+    const i = s.indexOf(','); if (i < 0) return { org: s };
+    return { family: s.slice(0, i).trim(), given: s.slice(i + 1).trim() };
+  });
+}
+function initials(given) {
+  return String(given || '').replace(/\.(?=\S)/g, '. ').split(/\s+/).filter(Boolean)
+    .map(part => part.split('-').map(p => (/^\p{Lu}\.$/u.test(p) ? p : (p[0] ? p[0].toUpperCase() + '.' : ''))).join('-')).join(' ');
+}
+const lv = () => S.settings.refLang === 'lv';
+const fam = n => n.org || n.family;
+
+/* --- Gada sufiksi (2020a, 2020b), ja vienam autoram vairāki darbi vienā gadā --- */
+let SUFFIX = {};
+function computeSuffixes() {
+  SUFFIX = {}; const groups = {};
+  S.sources.forEach(s => { if (!s.year) return; const k = norm(parseNames(s.authors).map(fam).join('|') || s.title) + '#' + s.year; (groups[k] = groups[k] || []).push(s); });
+  Object.values(groups).forEach(g => { if (g.length > 1) g.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'lv')).forEach((s, i) => SUFFIX[s.id] = String.fromCharCode(97 + i)); });
+}
+const yearLabel = s => s.year ? String(s.year).replace(/[a-z]$/, '') + (SUFFIX[s.id] || '') : (lv() ? 'b. g.' : 'n.d.');
+
+/* --- Atsauce tekstā --- */
+function citeNames(s, narrative) {
+  const a = parseNames(s.authors);
+  if (!a.length) { const t = (s.title || 'Bez nosaukuma').split(/\s+/).slice(0, 4).join(' '); return s.type === 'law' || s.type === 'book' || s.type === 'web' ? t : `„${t}”`; }
+  const and = lv() ? 'un' : (narrative ? 'and' : '&');
+  if (a.length === 1) return fam(a[0]);
+  if (a.length === 2) return `${fam(a[0])} ${and} ${fam(a[1])}`;
+  return `${fam(a[0])} ${lv() ? 'u. c.' : 'et al.'}`;
+}
+function inText(s, narrative = false) { return narrative ? `${citeNames(s, true)} (${yearLabel(s)})` : `(${citeNames(s)}, ${yearLabel(s)})`; }
+
+/* --- APA 7 --- */
+function apaAuthors(list) {
+  const f = list.map(n => n.org ? n.org : `${n.family}, ${initials(n.given)}`);
+  if (f.length === 1) return f[0];
+  if (f.length <= 20) return f.slice(0, -1).join(', ') + ', & ' + f[f.length - 1];
+  return f.slice(0, 19).join(', ') + ', … ' + f[f.length - 1];
+}
+function edNames(str) { return parseNames(str).map(n => n.org ? n.org : `${initials(n.given)} ${n.family}`); }
+function joinAnd(arr) { if (arr.length <= 1) return arr.join(''); return arr.slice(0, -1).join(', ') + (arr.length > 2 ? ',' : '') + ' & ' + arr[arr.length - 1]; }
+function fmtAccess(d) { if (!d) return ''; const x = new Date(d + 'T12:00'); return lv() ? `${pad(x.getDate())}.${pad(x.getMonth() + 1)}.${x.getFullYear()}.` : x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
+function link(s) { const d = cleanDoi(s.doi); return d ? ` https://doi.org/${esc(d)}` : s.url ? ` ${esc(s.url.trim())}` : ''; }
+
+function apaRef(s) {
+  const A = parseNames(s.authors), y = yearLabel(s), t = esc((s.title || '').trim().replace(/\.$/, ''));
+  const cont = esc(s.container.trim()), pub = esc(s.publisher.trim()), L = lv();
+  const it = x => `<i>${x}</i>`;
+  const italicTitle = ['book', 'web', 'law', 'thesis', 'other'].includes(s.type);
+  const ed = s.type === 'book' && s.edition && s.edition !== '1' ? ` (${esc(s.edition)}. ${L ? 'izd.' : 'ed.'})` : '';
+  const tPart = t ? (italicTitle ? it(t) : t) + ed : '';
+  const tDot = tPart ? (/[?!]$/.test(t) && !ed ? tPart : tPart + '.') : '';
+  let r = A.length ? `${esc(endDot(apaAuthors(A)))} (${y}). ${tDot}` : `${tDot} (${y}).`;
+  switch (s.type) {
+    case 'article':
+      r += ` ${cont ? it(cont) : ''}${s.volume ? `, ${it(esc(s.volume))}` : ''}${s.issue ? `(${esc(s.issue)})` : ''}${s.pages ? `, ${esc(dash(s.pages))}` : ''}${cont || s.volume ? '.' : ''}`; break;
+    case 'book':
+      r += pub ? ` ${endDotKeep(pub)}` : ''; break;
+    case 'chapter': {
+      const eds = edNames(s.editors);
+      r += ` ${L ? 'No:' : 'In'} ${eds.length ? `${esc(joinAnd(eds))} (${L ? 'Red.' : eds.length > 1 ? 'Eds.' : 'Ed.'}), ` : ''}${it(cont)}${s.pages ? ` (${L ? esc(dash(s.pages)) + '. lpp.' : 'pp. ' + esc(dash(s.pages))})` : ''}.${pub ? ' ' + endDotKeep(pub) : ''}`; break;
+    }
+    case 'web':
+      if (cont && !(A.length === 1 && A[0].org === s.container.trim())) r += ` ${endDotKeep(cont)}`;
+      if (s.accessed) r += L ? ` Skatīts ${fmtAccess(s.accessed)}` : ` Retrieved ${fmtAccess(s.accessed)}, from`;
+      break;
+    case 'law':
+      r += cont ? ` ${endDotKeep(cont)}` : '';
+      if (s.accessed) r += L ? ` Skatīts ${fmtAccess(s.accessed)}` : ` Retrieved ${fmtAccess(s.accessed)}, from`;
+      break;
+    case 'thesis':
+      r = r.replace(/\.$/, '') + ` [${esc(s.edition || (L ? 'Noslēguma darbs' : 'Thesis'))}${pub ? ', ' + pub : ''}].`; break;
+    default:
+      r += cont ? ` ${it(endDotKeep(cont))}` : ''; r += s.pages ? ` ${esc(dash(s.pages))}.` : ''; r += pub ? ` ${endDotKeep(pub)}` : '';
+  }
+  return r.replace(/\s+/g, ' ').replace(/\.\./g, '.') + link(s);
+}
+function endDotKeep(s) { return /[.!?]$/.test(s) ? s : s + '.'; }
+
+/* --- ISO 690 (vienkāršots, izplatīts Latvijas augstskolās) --- */
+function isoAuthors(list) {
+  const f = list.map(n => n.org ? n.org.toUpperCase() : `${n.family.toUpperCase()}, ${n.given}`);
+  if (f.length > 3) return f[0] + (lv() ? ' u. c.' : ' et al.');
+  if (f.length === 1) return f[0];
+  return f.slice(0, -1).join(', ') + (lv() ? ' un ' : ' and ') + f[f.length - 1];
+}
+function isoRef(s) {
+  const A = parseNames(s.authors), L = lv(), y = esc(s.year || (L ? 'b. g.' : 'n.d.'));
+  const t = esc((s.title || '').trim().replace(/\.$/, '')), cont = esc(s.container.trim()), pub = esc(s.publisher.trim()), pl = esc(s.place.trim());
+  const auth = A.length ? endDotKeep(esc(isoAuthors(A))) + ' ' : '';
+  const pubPart = [pl && pub ? `${pl}: ${pub}` : (pl || pub), y].filter(Boolean).join(', ');
+  const d = cleanDoi(s.doi), avail = L ? 'Pieejams' : 'Available from', viewed = L ? 'skatīts' : 'viewed';
+  const tail = (d ? ` DOI: ${esc(d)}.` : '') + (s.url && !d ? ` ${avail}: ${esc(s.url.trim())}` : '');
+  let r;
+  switch (s.type) {
+    case 'article': {
+      const parts = [y, s.volume && (L ? `${esc(s.volume)}. sēj.` : `vol. ${esc(s.volume)}`), s.issue && (L ? `${esc(s.issue)}. nr.` : `no. ${esc(s.issue)}`), s.pages && (L ? `${esc(dash(s.pages))}. lpp.` : `pp. ${esc(dash(s.pages))}`)].filter(Boolean);
+      r = `${auth}${t}. <i>${cont}</i>, ${parts.join(', ')}.${tail}`; break;
+    }
+    case 'chapter': {
+      const eds = parseNames(s.editors).map(n => n.org ? n.org.toUpperCase() : `${n.family.toUpperCase()}, ${n.given}`);
+      r = `${auth}${t}. ${L ? 'No' : 'In'}: ${eds.length ? eds.join(', ') + ` (${L ? 'red.' : 'ed.'}). ` : ''}<i>${cont}</i>. ${pubPart}${s.pages ? `, ${esc(dash(s.pages))}. ${L ? 'lpp' : 'p'}.` : '.'}${tail}`; break;
+    }
+    case 'web':
+      r = `${auth}<i>${t}</i> [${L ? 'tiešsaiste' : 'online'}]. ${cont ? cont + ', ' : ''}${y}${s.accessed ? ` [${viewed} ${esc(s.accessed)}]` : ''}.${s.url ? ` ${avail}: ${esc(s.url.trim())}` : ''}`; break;
+    case 'law':
+      r = `<i>${t}</i>. ${cont ? cont + ', ' : ''}${y}.${s.url ? ` ${avail}: ${esc(s.url.trim())}` : ''}${s.accessed ? ` [${viewed} ${esc(s.accessed)}]` : ''}`; break;
+    case 'thesis':
+      r = `${auth}<i>${t}</i>. ${s.edition ? esc(s.edition) + '. ' : ''}${pubPart}.${tail}`; break;
+    default:
+      r = `${auth}<i>${t}</i>.${s.edition && s.edition !== '1' ? ` ${esc(s.edition)}. ${L ? 'izd.' : 'ed.'}` : ''} ${pubPart}.${s.isbn ? ` ISBN ${esc(s.isbn)}.` : ''}${tail}`;
+  }
+  return r.replace(/<i><\/i>/g, '').replace(/\s+/g, ' ').replace(/\.\s*,/g, '.').replace(/\.\./g, '.').replace(/ \./g, '.').replace(/ ,/g, ',');
+}
+function formatRef(s) {
+  const html = S.settings.style === 'iso' ? isoRef(s) : apaRef(s);
+  const plain = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return { html, plain };
+}
+function sortKey(s) { const a = parseNames(s.authors); return norm(a.length ? fam(a[0]) : s.title) + ' ' + (s.year || ''); }
+function sortedSources(list = S.sources) { return list.slice().sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'lv')); }
+
+/* --- Validācija --- */
+function isbnValid(v) {
+  const s = String(v).replace(/[-\s]/g, '').toUpperCase();
+  if (/^\d{9}[\dX]$/.test(s)) { let t = 0; for (let i = 0; i < 10; i++) t += (s[i] === 'X' ? 10 : +s[i]) * (10 - i); return t % 11 === 0; }
+  if (/^\d{13}$/.test(s)) { let t = 0; for (let i = 0; i < 13; i++) t += +s[i] * (i % 2 ? 3 : 1); return t % 10 === 0; }
+  return false;
+}
+function checkSource(s, dupMap) {
+  const out = [], add = (l, m) => out.push({ l, m });
+  const T = TYPES[s.type] || TYPES.other, names = parseNames(s.authors), cy = new Date().getFullYear();
+  if (T.fields.includes('authors') && !names.length) add('warn', 'Nav autora. Ja autors ir organizācija, ieraksti to (piem., “=Veselības ministrija”).');
+  names.forEach(n => {
+    if (n.org) { if (/^\p{Lu}\p{Ll}+\s\p{Lu}\p{Ll}+$/u.test(n.org)) add('warn', `“${n.org}” izskatās pēc personas vārda bez komata — raksti “Uzvārds, Vārds”.`); }
+    else {
+      if (!n.given) add('err', `Autoram “${n.family}” trūkst vārda vai iniciāļa.`);
+      if (n.family.length > 2 && n.family === n.family.toUpperCase() && S.settings.style === 'apa') add('info', `“${n.family}” rakstīts ar lielajiem burtiem — APA stilā raksta “Bērziņš”.`);
+    }
+  });
+  if (!s.year) add(s.type === 'web' ? 'warn' : 'err', 'Nav norādīts gads.');
+  else if (!/^\d{4}[a-z]?$/.test(String(s.year).trim())) add('err', 'Gadam jābūt 4 cipariem, piem., 2021.');
+  else { const y = +String(s.year).slice(0, 4); if (y > cy) add('err', 'Gads ir nākotnē.'); else if (cy - y > (+S.settings.recentYears || 10)) add('info', `Avots ir vecāks par ${S.settings.recentYears} gadiem — der klasiskām teorijām, citur meklē jaunākus.`); }
+  if (!s.title.trim()) add('err', 'Nav nosaukuma.');
+  else if (s.title.length > 8 && s.title === s.title.toUpperCase()) add('warn', 'Nosaukums rakstīts tikai ar lielajiem burtiem.');
+  const need = (f, l, m) => { if (T.fields.includes(f) && !String(s[f] || '').trim()) add(l, m); };
+  if (s.type === 'article') { need('container', 'err', 'Nav žurnāla nosaukuma.'); need('volume', 'warn', 'Nav sējuma numura.'); need('pages', 'warn', 'Nav lappušu (piem., 45–60) vai raksta numura.'); if (!s.doi.trim()) add('info', 'Nav DOI. Ja rakstam ir DOI, pievieno to (vari meklēt doi.org vai Crossref).'); }
+  if (s.type === 'book') need('publisher', 'warn', 'Nav izdevēja.');
+  if (s.type === 'chapter') { need('container', 'err', 'Nav grāmatas nosaukuma.'); need('editors', 'info', 'Nav norādīti redaktori (ja tādi ir).'); need('pages', 'warn', 'Nav nodaļas lappušu.'); }
+  if (s.type === 'web') { need('url', 'err', 'Nav saites.'); need('accessed', 'warn', 'Nav skatīšanās datuma.'); }
+  if (s.type === 'law') need('url', 'warn', 'Pievieno saiti (piem., uz likumi.lv) un pārbaudi spēkā esošo redakciju.');
+  if (s.type === 'thesis') need('publisher', 'warn', 'Nav augstskolas.');
+  if (s.doi && !/^10\.\d{4,9}\/\S+$/.test(cleanDoi(s.doi))) add('err', 'DOI formāts nav pareizs (jābūt 10.xxxx/…).');
+  if (s.url && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s.url.trim())) add('err', 'Saitei jāsākas ar http:// vai https://');
+  if (s.isbn && !isbnValid(s.isbn)) add('err', 'ISBN kontrolsumma nesakrīt — pārbaudi ciparus.');
+  if (s.accessed && s.accessed > dKey()) add('err', 'Skatīšanās datums ir nākotnē.');
+  if (s.pages && /\d\s*-\s*\d/.test(s.pages)) add('info', 'Lappušu diapazonā lieto domuzīmi “–” (ģenerators to izlabo automātiski).');
+  if (dupMap) { const k1 = 't:' + norm(s.title), k2 = 'd:' + cleanDoi(s.doi).toLowerCase(); const d = [...(dupMap[k1] || []), ...(s.doi ? dupMap[k2] || [] : [])].filter(x => x !== s.id); if (s.title && d.length) add('warn', 'Iespējams dublikāts — sarakstā ir avots ar tādu pašu nosaukumu vai DOI.'); }
+  if (!s.verified) add('info', 'Nav atzīmēts kā “Pārbaudīts oriģinālā”.');
+  return out;
+}
+function dupMapOf() { const m = {}; S.sources.forEach(s => { if (s.title) (m['t:' + norm(s.title)] = m['t:' + norm(s.title)] || []).push(s.id); if (s.doi) { const k = 'd:' + cleanDoi(s.doi).toLowerCase(); (m[k] = m[k] || []).push(s.id); } }); Object.keys(m).forEach(k => { m[k] = [...new Set(m[k])]; }); return m; }
+const LVL = { err: ['Kļūda', 'err'], warn: ['Brīdinājums', 'warn'], info: ['Ieteikums', 'info'] };
+
+/* =========================================================
+   LAPA: Avotu bibliotēka
+   ========================================================= */
+PAGES.avoti = {
+  render() {
+    computeSuffixes();
+    const dm = dupMapOf();
+    let list = S.sources.slice();
+    const q = norm(S.srcQuery);
+    if (q) list = list.filter(s => norm([s.authors, s.title, s.container, s.notes, s.tags, s.year].join(' ')).includes(q));
+    if (S.srcFilter) list = list.filter(s => s.type === S.srcFilter);
+    list = S.srcSort === 'year' ? list.sort((a, b) => (b.year || '').localeCompare(a.year || '')) : S.srcSort === 'added' ? list.sort((a, b) => b.added - a.added) : sortedSources(list);
+    return `
+    <div class="page-head"><div><h1>Avotu bibliotēka</h1><p>${S.sources.length} avoti · stils: <b>${S.settings.style === 'iso' ? 'ISO 690' : 'APA 7'}</b> (${lv() ? 'latviski' : 'angliski'})</p></div>
+      <div class="head-actions"><button class="btn" data-act="doiImport">${ico('download')} Ielādēt pēc DOI / ISBN</button><button class="btn" data-act="copyAllRefs">${ico('copy')} Kopēt sarakstu</button><button class="btn primary" data-act="srcNew">${ico('plus')} Jauns avots</button></div></div>
+    ${hint('avoti', 'Kā strādā avotu ģenerators', `<ol>
+      <li><b>Jauns avots</b> → izvēlies tipu (raksts, grāmata, vietne, likums…) un aizpildi laukus. Priekšskatījums rādās uzreiz.</li>
+      <li>Ja rakstam ir <b>DOI</b> (vai grāmatai ISBN), izmanto <b>Ielādēt pēc DOI / ISBN</b> — dati tiks aizpildīti automātiski no Crossref / Open Library. <b>Vienmēr pārbaudi</b> tos pret oriģinālu: datubāzēs mēdz būt kļūdas.</li>
+      <li>Pēc pārbaudes atzīmē <b>“Pārbaudīts oriģinālā”</b>. Avotu pārbaudes sadaļa rāda, kuri avoti vēl nav pārbaudīti.</li>
+      <li><b>Kopēt</b> saglabā slīprakstu, tāpēc ielīmējot Word formatējums paliek.</li>
+      <li>Stilu (APA 7 vai ISO 690) un valodu maini zemāk. Augstskolu prasības atšķiras — <b>salīdzini ar savām metodiskajām vadlīnijām</b>.</li></ol>`)}
+    <div class="card" style="margin-bottom:14px"><div class="row">
+      <div style="flex:1;min-width:200px;position:relative"><input id="src-q" placeholder="Meklēt pēc autora, nosaukuma, piezīmēm…" value="${esc(S.srcQuery)}"></div>
+      <select data-bind="srcFilter" data-rerender="1" style="width:auto"><option value="">Visi tipi</option>${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${S.srcFilter === k ? 'selected' : ''}>${t.label}</option>`).join('')}</select>
+      <select data-bind="srcSort" data-rerender="1" style="width:auto"><option value="alpha" ${S.srcSort === 'alpha' ? 'selected' : ''}>Pēc alfabēta</option><option value="year" ${S.srcSort === 'year' ? 'selected' : ''}>Jaunākie vispirms</option><option value="added" ${S.srcSort === 'added' ? 'selected' : ''}>Pēdējie pievienotie</option></select>
+      <div class="seg">${[['apa', 'APA 7'], ['iso', 'ISO 690']].map(([k, l]) => `<button class="${S.settings.style === k ? 'on' : ''}" data-act="setStyle" data-k="${k}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['lv', 'LV'], ['en', 'EN']].map(([k, l]) => `<button class="${S.settings.refLang === k ? 'on' : ''}" data-act="setRefLang" data-k="${k}" title="Saīsinājumi: ${k === 'lv' ? 'u. c., b. g., izd.' : 'et al., n.d., ed.'}">${l}</button>`).join('')}</div>
+    </div></div>
+    <div class="list">${list.length ? list.map(s => srcItem(s, dm)).join('') : empty(S.sources.length ? 'Nekas netika atrasts.' : 'Vēl nav avotu. Nospied <b>Jauns avots</b> vai <b>Ielādēt pēc DOI</b>.')}</div>`;
+  },
+  mount() {
+    const q = $('#src-q'); if (!q) return;
+    q.addEventListener('input', debounce(() => { S.srcQuery = q.value; save(); refresh(); const n = $('#src-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300));
+  },
+};
+function srcItem(s, dm) {
+  const iss = checkSource(s, dm), e = iss.filter(i => i.l === 'err').length, w = iss.filter(i => i.l === 'warn').length;
+  const f = formatRef(s);
+  return `<div class="item"><div class="body">
+    <div class="ref">${f.html}</div>
+    <div class="meta" style="margin-top:8px">
+      <span class="chip acc">${TYPES[s.type]?.label || 'Cits'}</span>
+      <span class="chip">${s.lang === 'lv' ? 'Latviešu' : 'Svešvalodā'}</span>
+      ${s.verified ? '<span class="chip ok">✓ Pārbaudīts</span>' : '<span class="chip">Nav pārbaudīts</span>'}
+      ${e ? `<span class="chip err">${e} kļūdas</span>` : ''}${w ? `<span class="chip warn">${w} brīdin.</span>` : ''}
+      <span>Tekstā: <b>${esc(inText(s))}</b></span>
+      ${s.tags ? `<span>#${esc(s.tags)}</span>` : ''}</div>
+    ${s.notes ? `<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">Piezīmes / citāti</summary><p class="small" style="white-space:pre-wrap;margin-top:6px">${esc(s.notes)}</p></details>` : ''}
+  </div><div class="acts">
+    <button class="btn sm icon" data-act="copyRef" data-id="${s.id}" title="Kopēt bibliogrāfisko ierakstu">${ico('copy')}</button>
+    <button class="btn sm" data-act="copyCite" data-id="${s.id}" title="Kopēt atsauci tekstā">( )</button>
+    <button class="btn sm icon" data-act="srcEdit" data-id="${s.id}" title="Labot">${ico('pen')}</button>
+    <button class="btn sm icon danger" data-act="srcDel" data-id="${s.id}" title="Dzēst">${ico('trash')}</button></div></div>`;
+}
+
+/* --- Avota forma --- */
+let editing = null, editingNotice = '';
+function srcForm(src, notice = '') {
+  editing = { ...src }; editingNotice = notice;
+  openModal({ title: S.sources.some(x => x.id === src.id) ? 'Labot avotu' : 'Jauns avots', body: srcFormBody(), foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="srcSave">${ico('save')} Saglabāt avotu</button>` });
+  bindSrcForm();
+}
+function srcFormBody() {
+  const s = editing, T = TYPES[s.type] || TYPES.other;
+  return `${editingNotice ? warnBox(editingNotice) : ''}
+  <div class="form-grid">
+    <label class="f wide">Avota tips<select id="sf-type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${s.type === k ? 'selected' : ''}>${t.label}</option>`).join('')}</select></label>
+    ${T.fields.map(f => { const F = FIELDS[f], label = (T.labels && T.labels[f]) || F.label;
+      const input = F.area ? `<textarea data-sf="${f}" rows="3" placeholder="${esc(F.ph || '')}">${esc(s[f])}</textarea>` : `<input data-sf="${f}" type="${F.type || 'text'}" value="${esc(s[f])}" placeholder="${esc(F.ph || '')}">`;
+      return `<label class="f ${F.area || F.wide ? 'wide' : ''}">${label}${input}${F.help ? `<span class="help">${F.help}</span>` : ''}</label>`; }).join('')}
+    <label class="f">Valoda<select data-sf="lang"><option value="foreign" ${s.lang !== 'lv' ? 'selected' : ''}>Svešvalodā</option><option value="lv" ${s.lang === 'lv' ? 'selected' : ''}>Latviešu</option></select></label>
+    <label class="f">Birka / nodaļa<input data-sf="tags" value="${esc(s.tags)}" placeholder="piem., teorija, 1. nodaļa"></label>
+    <label class="f wide">Piezīmes, atziņas, citāti (ar lappusi!)<textarea data-sf="notes" rows="3" placeholder="“…” (45. lpp.)">${esc(s.notes)}</textarea></label>
+    <label class="row nowrap wide" style="font-weight:600"><input type="checkbox" data-sf="verified" ${s.verified ? 'checked' : ''}> Pārbaudīts oriģinālā (autori, gads, nosaukums, lappuses sakrīt)</label>
+  </div>
+  <hr class="sep"><div class="small muted" style="font-weight:600;margin-bottom:6px">PRIEKŠSKATĪJUMS · ${S.settings.style === 'iso' ? 'ISO 690' : 'APA 7'}</div>
+  <div class="card" style="box-shadow:none;background:var(--surface-2)"><div class="ref" id="sf-preview"></div><div class="small muted" style="margin-top:6px">Tekstā: <b id="sf-cite"></b></div></div>
+  <div class="issues" id="sf-issues"></div>`;
+}
+let srcFormBound = false;
+function srcFormUpd() {
+  if (!editing || !$('#sf-preview')) return;
+  computeSuffixes();
+  $('#sf-preview').innerHTML = formatRef(editing).html; $('#sf-cite').textContent = inText(editing) + '  ·  ' + inText(editing, true);
+  $('#sf-issues').innerHTML = checkSource(editing, null).map(i => `<div class="issue"><span class="chip ${LVL[i.l][1]}">${LVL[i.l][0]}</span><span>${esc(i.m)}</span></div>`).join('');
+}
+function bindSrcForm() {
+  const body = $('#modal-body');
+  if (!srcFormBound) {
+    srcFormBound = true;
+    const h = e => {
+      if (e.target.id === 'sf-type' && e.type === 'change') { editing.type = e.target.value; const sc = body.scrollTop; body.innerHTML = srcFormBody(); body.scrollTop = sc; srcFormUpd(); return; }
+      const f = e.target.dataset.sf; if (!f || !editing) return;
+      editing[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; srcFormUpd();
+    };
+    body.addEventListener('input', h); body.addEventListener('change', h);
+  }
+  srcFormUpd();
+}
+/* --- DOI / ISBN ielāde --- */
+function stripTags(s) { const d = document.createElement('div'); d.innerHTML = s || ''; return d.textContent.trim(); }
+async function fetchDoi(doi) {
+  const r = await fetch('https://api.crossref.org/works/' + encodeURIComponent(doi));
+  if (!r.ok) throw new Error(r.status === 404 ? 'DOI nav atrasts Crossref datubāzē' : 'Crossref kļūda ' + r.status);
+  const m = (await r.json()).message;
+  const map = { 'journal-article': 'article', 'book': 'book', 'monograph': 'book', 'edited-book': 'book', 'reference-book': 'book', 'book-chapter': 'chapter', 'proceedings-article': 'article', 'dissertation': 'thesis', 'posted-content': 'other', 'report': 'other' };
+  const names = a => (a || []).map(x => x.family ? `${x.family}, ${x.given || ''}`.trim() : (x.name ? '=' + x.name : '')).filter(Boolean).join('\n');
+  const dp = (m.issued || m['published-print'] || m['published-online'] || {})['date-parts'];
+  const type = map[m.type] || 'other';
+  return blankSource({
+    type, authors: names(m.author), editors: names(m.editor), year: dp && dp[0] && dp[0][0] ? String(dp[0][0]) : '',
+    title: stripTags((m.title || [])[0]) + ((m.subtitle || [])[0] ? ': ' + stripTags(m.subtitle[0]) : ''),
+    container: stripTags((m['container-title'] || [])[0] || ''), volume: m.volume || '', issue: m.issue || '', pages: dash(m.page || m['article-number'] || ''),
+    publisher: type === 'article' ? '' : (m.publisher || ''), isbn: (m.ISBN || [])[0] || '', doi: m.DOI || doi, lang: m.language === 'lv' ? 'lv' : 'foreign',
+  });
+}
+async function fetchIsbn(isbn) {
+  const k = 'ISBN:' + isbn.replace(/[-\s]/g, '');
+  const r = await fetch(`https://openlibrary.org/api/books?bibkeys=${encodeURIComponent(k)}&format=json&jscmd=data`);
+  if (!r.ok) throw new Error('Open Library kļūda ' + r.status);
+  const d = (await r.json())[k]; if (!d) throw new Error('ISBN nav atrasts Open Library datubāzē');
+  const toFam = n => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p.pop()}, ${p.join(' ')}` : '=' + n; };
+  return blankSource({ type: 'book', authors: (d.authors || []).map(a => toFam(a.name)).join('\n'), year: ((d.publish_date || '').match(/\d{4}/) || [''])[0], title: d.title + (d.subtitle ? ': ' + d.subtitle : ''), publisher: (d.publishers || [])[0]?.name || '', place: (d.publish_places || [])[0]?.name || '', isbn });
+}
+
+/* =========================================================
+   LAPA: Avotu pārbaude
+   ========================================================= */
+const CAP = 'A-ZĀČĒĢĪĶĻŅŠŪŽÄÖÜÉ';
+function extractCitations() {
+  const nameRe = `[${CAP}][\\p{L}'’\\-]+`;
+  const extra = `(?:\\s(?:un|&|and)\\s${nameRe}|\\s(?:u\\.\\s?c\\.|et\\sal\\.))?`;
+  const yr = `(\\d{4}[a-z]?|b\\.\\s?g\\.|n\\.d\\.)`;
+  const partRe = new RegExp(`(${nameRe})${extra},?\\s${yr}`, 'u');
+  const narrRe = new RegExp(`(${nameRe})${extra}\\s\\(${yr}[^)]*\\)`, 'gu');
+  const out = [];
+  S.chapters.forEach(ch => {
+    const t = ch.text;
+    for (const m of t.matchAll(/\(([^()]{3,300})\)/g)) m[1].split(';').forEach(p => { const mm = p.trim().match(partRe); if (mm) out.push({ fam: mm[1], year: mm[2], chap: ch.title, ctx: t.slice(Math.max(0, m.index - 60), m.index + m[0].length + 10) }); });
+    for (const m of t.matchAll(narrRe)) out.push({ fam: m[1], year: m[2], chap: ch.title, ctx: t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30) });
+  });
+  return out;
+}
+function citationReport() {
+  computeSuffixes();
+  const cites = extractCitations(), allText = norm(S.chapters.map(c => c.text).join('\n'));
+  const yNorm = y => norm(y).replace(/\s/g, '');
+  const matches = (s, c) => { const a = parseNames(s.authors); const fams = a.length ? a.map(n => norm(fam(n).split(/\s+/).pop())) : [norm((s.title || '').split(/\s+/)[0])]; return fams.includes(norm(c.fam)) && (yNorm(c.year) === yNorm(yearLabel(s)) || yNorm(c.year) === yNorm(s.year)); };
+  const notCited = S.sources.filter(s => {
+    if (cites.some(c => matches(s, c))) return false;
+    const a = parseNames(s.authors); const key = a.length ? norm(fam(a[0])) : norm((s.title || '').split(/\s+/).slice(0, 3).join(' '));
+    if (!key) return true;
+    const re = new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\n]{0,80}?' + (s.year ? String(s.year).slice(0, 4) : ''), 'u');
+    return !re.test(allText);
+  });
+  const og = {};
+  cites.filter(c => !S.sources.some(s => matches(s, c))).forEach(c => { const k = norm(c.fam) + '#' + c.year; if (og[k]) { og[k].n++; if (!og[k].chaps.includes(c.chap)) og[k].chaps.push(c.chap); } else og[k] = { ...c, n: 1, chaps: [c.chap] }; });
+  const orphan = Object.values(og);
+  return { cites, notCited, orphan };
+}
+PAGES.parbaude = {
+  render() {
+    const dm = dupMapOf(), cy = new Date().getFullYear(), set = S.settings;
+    const all = S.sources.map(s => ({ s, iss: checkSource(s, dm) }));
+    const errs = all.reduce((a, x) => a + x.iss.filter(i => i.l === 'err').length, 0), warns = all.reduce((a, x) => a + x.iss.filter(i => i.l === 'warn').length, 0);
+    const n = S.sources.length, foreign = S.sources.filter(s => s.lang !== 'lv').length;
+    const recent = S.sources.filter(s => s.year && cy - +String(s.year).slice(0, 4) <= +set.recentYears).length;
+    const verified = S.sources.filter(s => s.verified).length;
+    const pctF = n ? Math.round(foreign / n * 100) : 0, pctR = n ? Math.round(recent / n * 100) : 0;
+    const rep = citationReport();
+    const lvlF = S.chkLevel || 'err';
+    const shown = all.filter(x => x.iss.some(i => lvlF === 'all' ? true : lvlF === 'warn' ? i.l !== 'info' : i.l === 'err'));
+    const byType = Object.entries(TYPES).map(([k, t]) => [t.label, S.sources.filter(s => s.type === k).length]).filter(x => x[1]);
+    return `
+    <div class="page-head"><div><h1>Avotu pārbaude</h1><p>Automātiska kvalitātes un atsauču pārbaude</p></div><div class="head-actions"><button class="btn" data-act="refresh">${ico('refresh')} Pārbaudīt vēlreiz</button></div></div>
+    ${warnBox('Automātiskā pārbaude atrod tipiskas kļūdas (trūkstoši lauki, formāti, dublikāti, necitēti avoti), bet <b>neaizstāj pārbaudi pret oriģinālo avotu un tavām metodiskajām vadlīnijām</b>. Atsauču meklēšana tekstā var kļūdīties, ja atsauces rakstītas neparasti.')}
+    ${hint('parbaude', 'Ko nozīmē rādītāji', `<ul><li><b>Kļūda</b> — ieraksts, visticamāk, nav pareizs (trūkst gada, nosaukuma, nepareizs DOI).</li><li><b>Brīdinājums</b> — bieži prasīts lauks nav aizpildīts.</li><li><b>Ieteikums</b> — vērts pārbaudīt (vecs avots, nav DOI, nav atzīmēts kā pārbaudīts).</li>
+      <li><b>Atsauces tekstā ↔ saraksts</b> salīdzina tavu melnrakstu sadaļā Rakstīšana ar avotu bibliotēku: vai katrs avots ir citēts un vai katrai atsaucei ir avots.</li><li>Prasību sliekšņus (min. avotu skaits, % svešvalodā, “jaunie” gadi) maini sadaļā Iestatījumi.</li></ul>`)}
+    <div class="grid cols-4" style="margin-bottom:16px">
+      ${miniStat('Avoti kopā', `${n}`, `/ ${set.minSources}`, n >= set.minSources)}
+      ${miniStat('Svešvalodā', `${pctF}%`, `min. ${set.foreignMin}%`, pctF >= set.foreignMin)}
+      ${miniStat(`Pēdējie ${set.recentYears} gadi`, `${pctR}%`, `${recent} avoti`, pctR >= 50)}
+      ${miniStat('Pārbaudīti oriģinālā', `${verified}`, `/ ${n}`, n > 0 && verified === n)}
+    </div>
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="card-head"><h2>${ico('shield')} Problēmas ierakstos</h2><span class="row"><span class="chip err">${errs}</span><span class="chip warn">${warns}</span></span></div>
+        <div class="seg" style="margin-bottom:12px">${[['err', 'Kļūdas'], ['warn', '+ Brīdinājumi'], ['all', 'Viss']].map(([k, l]) => `<button class="${lvlF === k ? 'on' : ''}" data-act="chkLevel" data-k="${k}">${l}</button>`).join('')}</div>
+        <div class="list">${shown.length ? shown.map(({ s, iss }) => `<div class="item"><div class="body"><div class="title">${esc(citeNames(s))}, ${esc(s.year || '?')} — ${esc((s.title || 'bez nosaukuma').slice(0, 80))}</div>
+          <div class="issues">${iss.filter(i => lvlF === 'all' || (lvlF === 'warn' ? i.l !== 'info' : i.l === 'err')).map(i => `<div class="issue"><span class="chip ${LVL[i.l][1]}">${LVL[i.l][0]}</span><span>${esc(i.m)}</span></div>`).join('')}</div></div>
+          <div class="acts"><button class="btn sm" data-act="srcEdit" data-id="${s.id}">Labot</button></div></div>`).join('') : empty(n ? '✓ Šajā līmenī problēmu nav.' : 'Pievieno avotus Avotu bibliotēkā.')}</div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>${ico('link')} Atsauces tekstā ↔ avotu saraksts</h2><span class="muted small">${rep.cites.length} atsauces tekstā</span></div>
+        <h3 style="font-size:14px;margin:4px 0 8px">Avoti, kas netika atrasti tekstā <span class="chip ${rep.notCited.length ? 'warn' : 'ok'}">${rep.notCited.length}</span></h3>
+        <div class="list">${rep.notCited.length ? rep.notCited.map(s => `<div class="item"><div class="body"><div class="title">${esc(inText(s))}</div><div class="meta">${esc((s.title || '').slice(0, 90))}</div></div></div>`).join('') : empty('Visi saraksta avoti ir atrasti tekstā.')}</div>
+        <h3 style="font-size:14px;margin:16px 0 8px">Atsauces tekstā bez avota sarakstā <span class="chip ${rep.orphan.length ? 'err' : 'ok'}">${rep.orphan.length}</span></h3>
+        <div class="list">${rep.orphan.length ? rep.orphan.map(c => `<div class="item"><div class="body"><div class="title">${esc(c.fam)}, ${esc(c.year)} ${c.n > 1 ? `<span class="chip">${c.n}× tekstā</span>` : ''}</div><div class="meta">${c.chaps.map(ch => `<span class="chip">${esc(ch)}</span>`).join('')}<span>…${esc(c.ctx.replace(/\s+/g, ' '))}…</span></div></div></div>`).join('') : empty('Katrai atrastajai atsaucei ir avots.')}</div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>${ico('book')} Sadalījums pēc tipa</h2></div>
+        ${byType.length ? `<div class="table-wrap"><table><thead><tr><th>Tips</th><th>Skaits</th><th>%</th></tr></thead><tbody>${byType.map(([l, c]) => `<tr><td>${l}</td><td>${c}</td><td>${Math.round(c / n * 100)}%</td></tr>`).join('')}</tbody></table></div>` : empty('Nav datu.')}
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>${ico('target')} Sadalījums pēc gadiem</h2></div>
+        ${n ? yearTable() : empty('Nav datu.')}
+      </section>
+    </div>`;
+  },
+};
+function miniStat(label, v, sub, ok) { return `<section class="card stat"><div class="label">${label}</div><div class="value">${v} <small>${sub}</small></div><span class="chip ${ok ? 'ok' : 'warn'}" style="align-self:flex-start">${ok ? 'Atbilst' : 'Vēl nav'}</span></section>`; }
+function yearTable() {
+  const g = {}; S.sources.forEach(s => { const y = +String(s.year || '').slice(0, 4); const k = y ? (y >= 2020 ? '2020+' : y >= 2015 ? '2015–2019' : y >= 2010 ? '2010–2014' : y >= 2000 ? '2000–2009' : 'līdz 1999') : 'Bez gada'; g[k] = (g[k] || 0) + 1; });
+  const order = ['2020+', '2015–2019', '2010–2014', '2000–2009', 'līdz 1999', 'Bez gada'], mx = Math.max(...Object.values(g));
+  return `<div class="stack">${order.filter(k => g[k]).map(k => `<div><div class="row small" style="justify-content:space-between"><span>${k}</span><b>${g[k]}</b></div><div class="progress"><i style="width:${g[k] / mx * 100}%"></i></div></div>`).join('')}</div>`;
+}
+
+/* =========================================================
+   LAPA: Datu bāzes
+   ========================================================= */
+PAGES.datubazes = {
+  render() {
+    const withSearch = S.databases.filter(d => d.search);
+    const cats = [...new Set(S.databases.map(d => d.cat || 'Cits'))];
+    return `
+    <div class="page-head"><div><h1>Datu bāzes</h1><p>Tavas meklēšanas vietas vienuviet · ${S.databases.length} saglabātas</p></div>
+      <div class="head-actions"><button class="btn" data-act="dbReset">${ico('refresh')} Atjaunot noklusējumu</button><button class="btn primary" data-act="dbNew">${ico('plus')} Pievienot datu bāzi</button></div></div>
+    ${hint('datubazes', 'Kā lietot datu bāzes', `<ul><li>Ieraksti meklējamo frāzi un izvēlies datu bāzi — tā atvērsies jaunā cilnē ar rezultātiem.</li>
+      <li><b>Pievieno savas</b> (piem., savas augstskolas bibliotēkas katalogu) vai <b>dzēs</b> nevajadzīgās. Ja zini meklēšanas adresi, ieraksti to ar <b>{q}</b> meklējamā vārda vietā, piem., <code>https://scholar.google.com/scholar?q={q}</code>.</li>
+      <li>Abonētās datu bāzes (EBSCO u. c.) parasti pieejamas tikai caur augstskolas pieslēgumu.</li>
+      <li><b>Meklēšanas žurnāls</b> pieraksta, kur un ko meklēji — noder, rakstot metodoloģiju (“literatūra tika meklēta datubāzēs … ar atslēgvārdiem …”).</li></ul>`)}
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h2>${ico('search')} Ātrā meklēšana</h2></div>
+      <div class="row"><input id="db-q" placeholder='Piem., "outdoor education" AND children' style="flex:3;min-width:220px">
+        <select id="db-sel" style="flex:1;min-width:160px">${withSearch.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
+        <button class="btn primary" data-act="dbSearch">${ico('search')} Meklēt</button></div>
+      <p class="help" style="margin-top:8px">Padoms: lieto pēdiņas precīzai frāzei, <b>AND</b> / <b>OR</b> vārdu kombinēšanai; meklē arī angliski — tā atradīsi vairāk recenzētu rakstu.</p>
+    </div>
+    ${cats.map(cat => `<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 0 10px">${esc(cat)}</h3>
+      <div class="grid cols-3">${S.databases.filter(d => (d.cat || 'Cits') === cat).map(d => `<section class="card stack" style="gap:8px">
+        <div class="row nowrap"><b style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(d.name)}</b>${d.search ? '<span class="chip ok" title="Var meklēt tieši no paneļa">meklē</span>' : ''}</div>
+        <p class="small muted" style="flex:1">${esc(d.note || '')}</p>
+        <div class="row"><a class="btn sm primary" href="${esc(d.url)}" target="_blank" rel="noopener">${ico('ext')} Atvērt</a><span class="spacer"></span><button class="btn sm ghost icon" data-act="dbEdit" data-id="${d.id}" title="Labot">${ico('pen')}</button><button class="btn sm ghost icon danger" data-act="dbDel" data-id="${d.id}" title="Dzēst">${ico('trash')}</button></div>
+      </section>`).join('')}</div>`).join('') || empty('Nav nevienas datu bāzes. Pievieno vai atjauno noklusējumu.')}
+    <section class="card" style="margin-top:18px">
+      <div class="card-head"><h2>${ico('list')} Meklēšanas žurnāls</h2><div class="row">${S.searchLog.length ? `<button class="btn sm" data-act="copyLog">${ico('copy')} Kopēt</button><button class="btn sm danger" data-act="clearLog">${ico('trash')} Notīrīt</button>` : ''}</div></div>
+      ${S.searchLog.length ? `<div class="table-wrap"><table><thead><tr><th>Datums</th><th>Datu bāze</th><th>Meklētais</th></tr></thead><tbody>${S.searchLog.slice(0, 60).map(l => `<tr><td>${fmtDT(l.t)}</td><td>${esc(l.db)}</td><td>${esc(l.q)}</td></tr>`).join('')}</tbody></table></div>` : empty('Šeit parādīsies tavi meklējumi.')}
+    </section>`;
+  },
+  mount() { const q = $('#db-q'); if (q) q.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.dbSearch(); }); },
+};
+function dbForm(d) {
+  openModal({
+    narrow: true, title: d ? 'Labot datu bāzi' : 'Jauna datu bāze',
+    body: `<div class="form-grid" style="grid-template-columns:1fr">
+      <label class="f">Nosaukums <input id="db-name" value="${esc(d?.name || '')}" placeholder="Piem., Augstskolas bibliotēkas katalogs"></label>
+      <label class="f">Saite <input id="db-url" value="${esc(d?.url || '')}" placeholder="https://"></label>
+      <label class="f">Meklēšanas adrese (nav obligāti)<input id="db-search" value="${esc(d?.search || '')}" placeholder="https://…?q={q}"><span class="help">Atver datu bāzē jebkuru meklējumu, nokopē adresi no pārlūka un meklēto vārdu aizstāj ar <b>{q}</b>.</span></label>
+      <label class="f">Kategorija <input id="db-cat" value="${esc(d?.cat || '')}" placeholder="Piem., Nozares datu bāze" list="db-cats"><datalist id="db-cats">${[...new Set(S.databases.map(x => x.cat))].map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+      <label class="f">Piezīme <textarea id="db-note" rows="2" placeholder="Kam noder, kā pieslēgties">${esc(d?.note || '')}</textarea></label></div>`,
+    foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="dbSave" data-id="${d?.id || ''}">${ico('save')} Saglabāt</button>`,
+  });
+}
+
+/* =========================================================
+   VADLĪNIJAS: dokumentu bibliotēka, izvilkums, meklēšana
+   ========================================================= */
+const DOCS = new Map(); // id -> {id,name,kind,pages:[text],added}
+const CATS = [
+  ['apjoms', 'Apjoms un lappušu skaits', /apjom|lappus|\blpp\b|lapaspus|\blap(as|ām)\b|vārdu skait|zīmju skait|rakstzīm/giu],
+  ['noform', 'Noformējums: fonts, rindstarpa, malas', /times new roman|arial|calibri|burtu (izmēr|lielum)|šrift|fontu?\b|\b\d{1,2}\s?pt\b|punkt(u|i|ā)\b|rindstarp|intervāl|atkāp|izlīdzin|lapas mal|mal(a|as|ām|u)\b|\b\d(,\d)?\s?cm\b/giu],
+  ['strukt', 'Darba struktūra un daļas', /struktūr|titullap|anotācij|abstract|satur(s|a rādītāj)|ievad|nodaļ|apakšnodaļ|secinājum|priekšlikum|kopsavilkum|pielikum/giu],
+  ['ievads', 'Ievada elementi (mērķis, uzdevumi, hipotēze)', /mērķ(is|a|i)\b|uzdevum|hipotēz|pētījuma (objekt|priekšmet|jautājum|metod|bāz)|aktualitāt|novitāt|pētāmais/giu],
+  ['avoti', 'Avoti un literatūras saraksts', /avot|literatūr|bibliogrāf/giu],
+  ['cites', 'Citēšana un atsauces', /citē|citāt|atsauc|\bapa\b|iso\s?690|harvard|zemsvītr/giu],
+  ['tab', 'Tabulas, attēli, formulas', /tabul|attēl|zīmējum|diagramm|formul|grafik/giu],
+  ['num', 'Numerācija', /numur|numerāc/giu],
+  ['iesn', 'Iesniegšana, termiņi, aizstāvēšana', /iesnieg|termiņ|aizstāv|recenz|vērtēj|komisij|e-studij|turnitin|parakst/giu],
+  ['etika', 'Ētika, plaģiāts, mākslīgais intelekts', /plaģiāt|ētik|godīgum|mākslīg\S*\s+intelekt|\bmi\b|chatgpt|personas dat|piekrišan/giu],
+  ['valoda', 'Valoda un stils', /valod|stil(s|ā|u)\b|terminoloģ|personā|bezpersonisk/giu],
+];
+const OBLIG = /\bjā\p{L}+|nepieciešam|obligāt|drīkst|nedrīkst|ne mazāk|ne vairāk|vismaz|ieteicam|jābūt/iu;
+
+async function loadDocs() { DOCS.clear(); (await idb.all('docs')).forEach(d => DOCS.set(d.id, d)); }
+async function ensurePdfjs() {
+  if (window.pdfjsLib) return;
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+async function ensureMammoth() { if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'); }
+const fixHyphen = t => t.replace(/(\p{L})[-­]\n(\p{Ll})/gu, '$1$2');
+function chunkText(text) {
+  const paras = text.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean), pages = []; let cur = '';
+  paras.forEach(p => { if ((cur + p).length > 2800 && cur) { pages.push(cur.trim()); cur = ''; } cur += p + '\n'; });
+  if (cur.trim()) pages.push(cur.trim()); return pages.length ? pages : [''];
+}
+async function addGuideFiles(files) {
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    toast(`Apstrādā: ${file.name}…`);
+    try {
+      let pages, kind;
+      if (ext === 'pdf') {
+        await ensurePdfjs(); kind = 'pdf';
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; pages = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const tc = await (await pdf.getPage(i)).getTextContent(); let s = '';
+          tc.items.forEach(it => { s += it.str + (it.hasEOL ? '\n' : ' '); });
+          pages.push(fixHyphen(s.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')));
+        }
+        if (!pages.join('').trim()) toast('Šim PDF nav teksta slāņa (skenēts attēls) — izvilkums nebūs iespējams.', 'err');
+      } else if (ext === 'docx') {
+        await ensureMammoth(); kind = 'docx';
+        pages = chunkText((await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value);
+      } else { kind = 'txt'; pages = chunkText(await file.text()); }
+      const id = uid(), doc = { id, name: file.name, kind, pages, added: Date.now() };
+      await idb.put('docs', doc); await idb.put('files', { id, name: file.name, blob: file });
+      DOCS.set(id, doc); S.guidelines.push({ id, name: file.name, kind, pages: pages.length, added: doc.added, use: true });
+      save(); toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
+    } catch (e) { console.error(e); toast(`Neizdevās nolasīt ${file.name}: ${e.message}`, 'err'); }
+  }
+  if (current === 'vadlinijas') refresh();
+}
+const unitLabel = (kind, n) => kind === 'pdf' ? `${n}. lpp.` : `${n}. daļa`;
+function splitSentences(text) {
+  return text.replace(/\n(?=\p{Ll})/gu, ' ').split(/(?<=[.!?;])\s+(?=[\p{Lu}0-9•–\-])|\n+/u).map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length >= 18 && s.length <= 600);
+}
+function extractRequirements() {
+  const res = Object.fromEntries(CATS.map(c => [c[0], []]));
+  S.guidelines.filter(g => g.use !== false).forEach(g => {
+    const d = DOCS.get(g.id); if (!d) return;
+    d.pages.forEach((pg, pi) => splitSentences(pg).forEach(sen => {
+      CATS.forEach(([id, , re]) => {
+        const m = sen.match(re); if (!m) return;
+        let score = m.length + (/\d/.test(sen) ? 2 : 0) + (OBLIG.test(sen) ? 2 : 0);
+        if (sen.length < 40) score -= 1;
+        res[id].push({ text: sen, page: pi + 1, docId: d.id, docName: d.name, kind: d.kind, score });
+      });
+    }));
+  });
+  Object.keys(res).forEach(k => {
+    const seen = new Set();
+    res[k] = res[k].sort((a, b) => b.score - a.score).filter(x => { const key = norm(x.text).slice(0, 90); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 14).sort((a, b) => a.docId.localeCompare(b.docId) || a.page - b.page);
+  });
+  return res;
+}
+function hl(text, re) { let h = esc(text); if (re) h = h.replace(new RegExp(re.source, 'giu'), m => `<mark>${m}</mark>`); return h.replace(/(\d+([.,]\d+)?)/g, '<b>$1</b>'); }
+function snipHTML(x, re) {
+  const inList = S.checklist.some(c => c.docId === x.docId && c.page === x.page && c.text === x.text);
+  return `<div class="snip"><p>${hl(x.text, re)}</p><div class="meta">
+    <span class="chip info">${ico('file', 'style="width:13px;height:13px"')} ${esc(x.docName)} · ${unitLabel(x.kind, x.page)}</span>
+    <span class="spacer"></span>
+    <button class="btn sm" data-act="openDoc" data-id="${x.docId}" data-page="${x.page}" data-q="${esc(x.text.slice(0, 60))}">${ico('eye')} Pārbaudīt oriģinālā</button>
+    <button class="btn sm ${inList ? '' : 'primary'}" data-act="toChecklist" data-doc="${x.docId}" data-page="${x.page}" data-text="${esc(x.text)}" ${inList ? 'disabled' : ''}>${inList ? '✓ Sarakstā' : ico('plus') + ' Prasībām'}</button>
+    <button class="btn sm icon ghost" data-act="copyPlain" data-text="${esc(x.text + ` (${x.docName}, ${unitLabel(x.kind, x.page)})`)}" title="Kopēt">${ico('copy')}</button></div></div>`;
+}
+let guideQuery = '';
+PAGES.vadlinijas = {
+  render() {
+    const docs = S.guidelines;
+    return `
+    <div class="page-head"><div><h1>Vadlīniju izvilkums</h1><p>Metodiskie norādījumi, nolikumi, prasības — vienuviet un pārmeklējami</p></div>
+      <div class="head-actions"><button class="btn primary" data-act="pickGuide">${ico('upload')} Pievienot dokumentu</button></div></div>
+    ${warnBox('<b>Izvilkums ir automātisks un var kļūdīties</b> — izlaist prasību, paņemt nepilnu teikumu vai sajaukt kontekstu. Pie katra fragmenta norādīts dokuments un lappuse: <b>vienmēr pārbaudi oriģinālā</b>, pirms balsties uz to. Lappuse atbilst PDF faila lappusei, kas var atšķirties no drukātā numura.')}
+    ${hint('vadlinijas', 'Kā izmantot vadlīniju izvilkumu', `<ol>
+      <li>Pievieno savas augstskolas <b>metodiskās vadlīnijas</b> (PDF, DOCX vai TXT). Var pievienot vairākus dokumentus — piem., vadlīnijas, nolikumu un vadītāja piezīmes.</li>
+      <li>Panelis nolasa tekstu un sakārto svarīgāko pa tēmām: apjoms, noformējums, struktūra, citēšana, iesniegšana u. c. Teikumi ar skaitļiem un vārdiem “jā…”, “nepieciešams”, “ne mazāk” tiek rādīti augstāk.</li>
+      <li>Spied <b>Pārbaudīt oriģinālā</b>, lai atvērtu tieši to lappusi. <b>+ Prasībām</b> pievieno punktu tavam Prasību sarakstam.</li>
+      <li>Fails glabājas <b>tikai tavā pārlūkā</b>, uz internetu netiek sūtīts. Pirmajai PDF/DOCX apstrādei vajag internetu (ielādē lasīšanas bibliotēku).</li>
+      <li>Skenētiem PDF bez teksta slāņa izvilkums nedarbosies.</li></ol>`)}
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <section class="card">
+        <div class="card-head"><h2>${ico('file')} Dokumenti</h2><span class="muted small">${docs.length}</span></div>
+        <div class="drop" id="drop" data-act="pickGuide">${ico('upload', 'style="width:28px;height:28px"')}<div style="margin-top:6px"><b>Ievelc failu šeit</b> vai uzspied, lai izvēlētos</div><div class="small">PDF · DOCX · TXT</div></div>
+        <div class="list" style="margin-top:12px">${docs.map(g => `<div class="item"><input type="checkbox" ${g.use !== false ? 'checked' : ''} data-act="guideUse" data-id="${g.id}" title="Iekļaut izvilkumā" style="margin-top:3px"><div class="body"><div class="title">${esc(g.name)}</div><div class="meta"><span class="chip">${g.kind.toUpperCase()}</span><span>${g.pages} ${g.kind === 'pdf' ? 'lpp.' : 'daļas'}</span><span>${fmtDate(g.added)}</span></div></div>
+          <div class="acts"><button class="btn sm icon" data-act="openDoc" data-id="${g.id}" data-page="1" title="Skatīt">${ico('eye')}</button><button class="btn sm icon danger" data-act="delGuide" data-id="${g.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('')}</div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>${ico('search')} Meklēt vadlīnijās</h2></div>
+        <input id="g-q" placeholder="Piem., rindstarpa, pielikum, avotu skaits…" value="${esc(guideQuery)}">
+        <div class="row" style="margin-top:8px">${['apjoms', 'rindstarp', 'mal', 'citē', 'pielikum', 'anotācij', 'tabul', 'iesnieg'].map(w => `<button class="btn sm ghost" data-act="gq" data-q="${w}">${w}</button>`).join('')}</div>
+        <div class="list" id="g-results" style="margin-top:12px;max-height:420px;overflow:auto"></div>
+      </section>
+    </div>
+    <div id="extract">${docs.length ? '<div class="empty">Veido izvilkumu…</div>' : empty('Pievieno vismaz vienu dokumentu, lai redzētu izvilkumu.')}</div>`;
+  },
+  mount() {
+    const drop = $('#drop');
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => addGuideFiles([...e.dataTransfer.files]));
+    const q = $('#g-q'); q.addEventListener('input', debounce(() => { guideQuery = q.value; guideSearch(); }, 250)); guideSearch();
+    if (S.guidelines.length) setTimeout(() => {
+      const r = extractRequirements(), total = Object.values(r).reduce((a, b) => a + b.length, 0);
+      $('#extract') && ($('#extract').innerHTML = `<div class="card-head"><h2 style="font-size:18px;font-family:var(--serif)">Svarīgākais pa tēmām</h2><span class="muted small">${total} fragmenti</span></div>` +
+        CATS.map(([id, label, re]) => `<details class="cat" ${r[id].length && ['apjoms', 'noform', 'avoti'].includes(id) ? 'open' : ''}><summary>${label} <span class="chip ${r[id].length ? 'acc' : ''}">${r[id].length}</span></summary><div class="cat-body">${r[id].length ? r[id].map(x => snipHTML(x, re)).join('') : '<p class="muted small">Šajā tēmā nekas netika atrasts — pārbaudi dokumentu pats vai izmanto meklēšanu.</p>'}</div></details>`).join(''));
+    }, 30);
+  },
+};
+function guideSearch() {
+  const box = $('#g-results'); if (!box) return;
+  const q = guideQuery.trim(); if (q.length < 2) { box.innerHTML = '<p class="muted small">Ieraksti vismaz 2 burtus. Meklē arī pēc vārda daļas (piem., “pielikum”).</p>'; return; }
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu'), out = [];
+  S.guidelines.forEach(g => { const d = DOCS.get(g.id); if (!d) return; d.pages.forEach((pg, i) => splitSentences(pg).forEach(s => { if (re.test(s)) out.push({ text: s, page: i + 1, docId: d.id, docName: d.name, kind: d.kind }); })); });
+  box.innerHTML = out.length ? `<p class="muted small">${out.length} rezultāti${out.length > 60 ? ' (rādīti pirmie 60)' : ''}</p>` + out.slice(0, 60).map(x => snipHTML(x, re)).join('') : '<p class="muted small">Nekas netika atrasts.</p>';
+}
+let viewer = null;
+async function openDoc(id, page = 1, q = '') {
+  const d = DOCS.get(id); if (!d) return toast('Dokuments nav atrasts — iespējams, tas ir izdzēsts.', 'err');
+  let url = null; if (d.kind === 'pdf') { const f = await idb.get('files', id); if (f?.blob) url = URL.createObjectURL(f.blob); }
+  if (viewer?.url) URL.revokeObjectURL(viewer.url);
+  viewer = { id, page: +page, q, url, tab: (d.kind === 'pdf' && !isMobile()) ? 'pdf' : 'text' };
+  drawViewer();
+}
+function drawViewer() {
+  const v = viewer, d = DOCS.get(v.id), n = d.pages.length;
+  let txt = esc(d.pages[v.page - 1] || '');
+  if (v.q) { const words = v.q.split(/\s+/).filter(w => w.length > 3).slice(0, 6).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (words.length) txt = txt.replace(new RegExp(`(${words.join('|')})`, 'giu'), '<mark>$1</mark>'); }
+  openModal({
+    title: `${esc(d.name)} · ${unitLabel(d.kind, v.page)}`,
+    body: `<div class="row" style="margin-bottom:12px">
+      ${d.kind === 'pdf' ? `<div class="seg"><button class="${v.tab === 'pdf' ? 'on' : ''}" data-act="vTab" data-k="pdf">Oriģināls (PDF)</button><button class="${v.tab === 'text' ? 'on' : ''}" data-act="vTab" data-k="text">Nolasītais teksts</button></div>` : ''}
+      <span class="spacer"></span><button class="btn sm icon" data-act="vPage" data-d="-1" ${v.page <= 1 ? 'disabled' : ''}>${ico('up', 'style="transform:rotate(-90deg)"')}</button>
+      <span class="small"><b>${v.page}</b> / ${n}</span><button class="btn sm icon" data-act="vPage" data-d="1" ${v.page >= n ? 'disabled' : ''}>${ico('up', 'style="transform:rotate(90deg)"')}</button></div>
+      ${v.tab === 'pdf' && v.url ? `<iframe class="pdf-frame" src="${v.url}#page=${v.page}" title="PDF"></iframe><p class="help" style="margin-top:6px">Ja PDF neparādās (piem., telefonā), izvēlies “Nolasītais teksts”.</p>` : `<div class="page-text">${txt || '<span class="muted">Šajā lappusē teksts netika nolasīts.</span>'}</div>`}`,
+    foot: `<span class="small muted" style="margin-right:auto">⚠ Pārliecinies, ka prasība oriģinālā skan tieši tā.</span><button class="btn" data-act="closeModal">Aizvērt</button>`,
+  });
+}
+
+/* =========================================================
+   LAPA: Prasību saraksts
+   ========================================================= */
+PAGES.prasibas = {
+  render() {
+    const cl = S.checklist, done = cl.filter(c => c.done).length, pct = cl.length ? Math.round(done / cl.length * 100) : 0;
+    let list = cl; if (S.chkFilter === 'open') list = cl.filter(c => !c.done); else if (S.chkFilter === 'done') list = cl.filter(c => c.done);
+    const groups = {}; list.forEach(c => (groups[c.cat || 'Cits'] = groups[c.cat || 'Cits'] || []).push(c));
+    const cats = [...new Set(cl.map(c => c.cat || 'Cits'))];
+    return `
+    <div class="page-head"><div><h1>Prasību saraksts</h1><p>${done} no ${cl.length} izpildītas</p></div>
+      <div class="head-actions"><button class="btn" data-act="chkExport">${ico('download')} Lejupielādēt</button><button class="btn" data-act="chkGeneric">${ico('plus')} Vispārīgie punkti</button>${cl.length ? `<button class="btn danger" data-act="chkClear">${ico('trash')} Dzēst visu</button>` : ''}</div></div>
+    ${hint('prasibas', 'Kā lietot prasību sarakstu', `<ul><li>Šis ir tavs <b>pārbaudes saraksts</b> pirms iesniegšanas. Punkti nonāk šeit no Vadlīniju izvilkuma (poga <b>+ Prasībām</b>) vai tos pievieno pats.</li>
+      <li>Punktiem no vadlīnijām ir norāde <b>dokuments · lappuse</b> — spied <b>Oriģināls</b>, lai pārliecinātos par precīzu formulējumu.</li>
+      <li>“Vispārīgie punkti” ir tipiskas prasības, kas der lielākajai daļai darbu, bet <b>tavā augstskolā tās var atšķirties</b> — pielāgo vai dzēs.</li></ul>`)}
+    <div class="card" style="margin-bottom:16px"><div class="row" style="margin-bottom:10px"><b style="font-size:22px">${pct}%</b><div class="progress" style="flex:1"><i style="width:${pct}%"></i></div></div>
+      <div class="row"><input id="c-text" placeholder="Jauna prasība, piem., Rindstarpa 1,5" style="flex:3;min-width:220px"><input id="c-cat" placeholder="Kategorija" list="c-cats" style="flex:1;min-width:140px"><datalist id="c-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist><button class="btn primary" data-act="chkAdd">${ico('plus')} Pievienot</button></div></div>
+    <div class="seg" style="margin-bottom:14px">${[['all', 'Visas'], ['open', 'Neizpildītās'], ['done', 'Izpildītās']].map(([k, l]) => `<button class="${S.chkFilter === k ? 'on' : ''}" data-act="chkFilter" data-k="${k}">${l}</button>`).join('')}</div>
+    ${Object.keys(groups).length ? Object.entries(groups).map(([cat, items]) => `<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:16px 0 8px">${esc(cat)} · ${items.filter(i => i.done).length}/${items.length}</h3>
+      <div class="list">${items.map(c => `<div class="item ${c.done ? 'done' : ''}"><input type="checkbox" ${c.done ? 'checked' : ''} data-act="chkToggle" data-id="${c.id}" style="margin-top:3px"><div class="body"><div class="title" style="font-weight:500">${esc(c.text)}</div>
+        <div class="meta">${c.docId ? `<span class="chip info">${esc(c.docName)} · ${unitLabel(c.kind, c.page)}</span><span class="chip warn">Pārbaudi oriģinālā</span>` : c.generic ? '<span class="chip">Vispārīgs — pielāgo savām vadlīnijām</span>' : '<span class="chip">Pievienots manuāli</span>'}${c.note ? `<span>📝 ${esc(c.note)}</span>` : ''}</div></div>
+        <div class="acts">${c.docId && DOCS.has(c.docId) ? `<button class="btn sm" data-act="openDoc" data-id="${c.docId}" data-page="${c.page}" data-q="${esc(c.text.slice(0, 60))}">Oriģināls</button>` : ''}<button class="btn sm ghost icon" data-act="chkEdit" data-id="${c.id}" title="Labot">${ico('pen')}</button><button class="btn sm ghost icon danger" data-act="chkDel" data-id="${c.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('')}</div>`).join('') : empty('Saraksts ir tukšs.')}`;
+  },
+  mount() { $('#c-text').addEventListener('keydown', e => { if (e.key === 'Enter') ACT.chkAdd(); }); },
+};
+
+/* =========================================================
+   LAPA: Iestatījumi un dati
+   ========================================================= */
+let fsHandle = null, fsNeedsPerm = false, fsLast = 0;
+PAGES.iestatijumi = {
+  render() {
+    const s = S.settings, p = S.profile, fsOk = 'showSaveFilePicker' in window;
+    const seg = (path, opts) => `<div class="seg">${opts.map(([k, l]) => `<button class="${getPath(path) === k ? 'on' : ''}" data-act="setSeg" data-path="${path}" data-k="${k}">${l}</button>`).join('')}</div>`;
+    return `
+    <div class="page-head"><div><h1>Iestatījumi un dati</h1><p>Viss saglabājas automātiski</p></div></div>
+    ${hint('iestatijumi', 'Kur glabājas mani dati?', `<ul><li>Visi dati glabājas <b>tikai šajā pārlūkā šajā datorā</b> (localStorage un IndexedDB). Uz serveri nekas netiek sūtīts — arī tad, ja panelis atvērts no GitHub.</li>
+      <li>Ja notīrīsi pārlūka vēsturi/datus vai atvērsi citā pārlūkā, datus neredzēsi. Tāpēc regulāri <b>lejupielādē kopiju</b> vai <b>piesaisti failu datorā</b> (Chrome/Edge), kurā izmaiņas saglabāsies automātiski.</li>
+      <li>Lai pārnestu uz citu datoru: šeit “Lejupielādēt pilnu kopiju” → otrā datorā “Ielādēt kopiju no faila”.</li></ul>`)}
+    <div class="grid cols-2">
+      <section class="card"><div class="card-head"><h2>${ico('pen')} Darbs un profils</h2></div><div class="form-grid">
+        <label class="f">Tavs vārds<input data-bind="profile.name" value="${esc(p.name)}" placeholder="Vārds Uzvārds"></label>
+        <label class="f">Darba veids<select data-bind="profile.workType">${['Bakalaura darbs', 'Maģistra darbs', 'Diplomdarbs', 'Kursa darbs', 'Promocijas darbs', 'Cits darbs'].map(x => `<option ${p.workType === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+        <label class="f wide">Darba nosaukums<input data-bind="profile.title" value="${esc(p.title)}" placeholder="Darba tēma"></label>
+        <label class="f">Darba vadītājs<input data-bind="profile.supervisor" value="${esc(p.supervisor)}"></label>
+        <label class="f">Augstskola / programma<input data-bind="profile.university" value="${esc(p.university)}"></label></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('target')} Termiņš un mērķi</h2></div><div class="form-grid">
+        <label class="f">Iesniegšanas termiņš<input type="datetime-local" data-bind="settings.deadline" value="${esc(s.deadline)}"></label>
+        <label class="f">Vārdu mērķis (viss darbs)<input type="number" min="0" step="500" data-bind="settings.wordGoal" data-type="number" value="${s.wordGoal}"><span class="help">≈300 vārdi = 1 lpp. (12 pt, 1,5 rindstarpa)</span></label>
+        <label class="f">Min. avotu skaits<input type="number" min="0" data-bind="settings.minSources" data-type="number" value="${s.minSources}"></label>
+        <label class="f">Min. % svešvalodu avotu<input type="number" min="0" max="100" data-bind="settings.foreignMin" data-type="number" value="${s.foreignMin}"></label>
+        <label class="f">“Jauns avots” — ne vecāks par (gadi)<input type="number" min="1" max="50" data-bind="settings.recentYears" data-type="number" value="${s.recentYears}"></label>
+        <p class="help wide">Šos skaitļus paņem no savām metodiskajām vadlīnijām (sk. Vadlīniju izvilkums → Apjoms, Avoti).</p></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('sun')} Izskats</h2></div><div class="stack">
+        <div class="row"><span style="min-width:140px">Režīms</span>${seg('settings.theme', [['light', 'Gaišais'], ['dark', 'Tumšais'], ['system', 'Kā sistēmā']])}</div>
+        <div class="row"><span style="min-width:140px">Redaktora fonts</span>${seg('settings.editorFont', [['serif', 'Ar serifiem'], ['sans', 'Bez serifiem']])}</div>
+        <label class="row"><span style="min-width:140px">Teksta izmērs</span><input type="range" min="14" max="26" data-bind="settings.editorSize" data-type="number" value="${s.editorSize}" style="flex:1;max-width:260px"><b>${s.editorSize}px</b></label></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('book')} Avotu stils</h2></div><div class="stack">
+        <div class="row"><span style="min-width:140px">Stils</span>${seg('settings.style', [['apa', 'APA 7'], ['iso', 'ISO 690']])}</div>
+        <div class="row"><span style="min-width:140px">Saīsinājumi</span>${seg('settings.refLang', [['lv', 'Latviski (u. c., b. g.)'], ['en', 'Angliski (et al., n.d.)']])}</div>
+        <p class="help">Ja tavas vadlīnijas prasa citu stilu, ģenerētais teksts būs jāpielāgo manuāli.</p></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('sparkle')} Motivācija</h2></div><div class="stack">
+        <label class="row nowrap"><input type="checkbox" data-bind="settings.showQuotes" ${s.showQuotes ? 'checked' : ''}> Rādīt motivējošas domas pārskatā</label>
+        <label class="f">Mani citāti (katrs savā rindā)<textarea rows="4" data-bind="settings.customQuotes" placeholder="Pēc aizstāvēšanas — atvaļinājums!">${esc(s.customQuotes)}</textarea></label></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('save')} Dati un kopijas</h2></div><div class="stack">
+        <div class="row"><button class="btn primary" data-act="exportAll">${ico('download')} Lejupielādēt pilnu kopiju</button><button class="btn" data-act="importPick">${ico('upload')} Ielādēt kopiju no faila</button></div>
+        <p class="help">Pēdējā kopija: <b>${S.lastBackup ? fmtDT(S.lastBackup) : 'vēl nav veidota'}</b>. Kopijā ir viss: teksts, avoti, uzdevumi, vadlīniju dokumenti un momentuzņēmumi.</p>
+        <hr class="sep">
+        <b>Automātiska saglabāšana failā datorā</b>
+        ${fsOk ? (fsHandle ? `<div class="row"><span class="chip ${fsNeedsPerm ? 'warn' : 'ok'}">${fsNeedsPerm ? 'Jāatjauno atļauja' : '✓ Piesaistīts'}: ${esc(S.fsName || fsHandle.name)}</span>${fsNeedsPerm ? `<button class="btn sm primary" data-act="fsReconnect">Atjaunot</button>` : ''}<button class="btn sm danger" data-act="fsDisconnect">Atvienot</button></div><p class="help">Pēdējoreiz rakstīts: ${fsLast ? fmtDT(fsLast) : '—'}. Pēc pārlūka restartēšanas spied “Atjaunot”.</p>`
+        : `<button class="btn" data-act="fsConnect">${ico('link')} Izvēlēties failu datorā</button><p class="help">Izvēlies vietu (piem., mapi “Dokumenti” vai OneDrive/Google Drive sinhronizēto mapi) — katra izmaiņa tiks ierakstīta arī tur.</p>`)
+        : `<p class="help">Šis pārlūks neatbalsta tiešu rakstīšanu failā (to atbalsta Chrome un Edge datorā). Izmanto “Lejupielādēt pilnu kopiju”.</p>`}
+        <hr class="sep"><div class="row"><span class="small muted" id="storage-est">Aprēķina aizņemto vietu…</span><span class="spacer"></span><button class="btn sm danger" data-act="wipeAll">${ico('trash')} Dzēst visus datus</button></div></div></section>
+    </div>`;
+  },
+  async mount() {
+    try { const e = await navigator.storage.estimate(); const p = await navigator.storage.persisted?.(); $('#storage-est').innerHTML = `Aizņemts ~${(e.usage / 1048576).toFixed(1)} MB · ${p ? '✓ aizsargāts pret automātisku dzēšanu' : 'pārlūks var notīrīt, ja trūkst vietas'}`; } catch (e) { $('#storage-est').textContent = ''; }
+  },
+};
+function getPath(path) { return path.split('.').reduce((o, k) => o?.[k], S); }
+function setPath(path, v) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], S)[last] = v; }
+
+/* --- Kopijas, imports, fails datorā --- */
+const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+async function exportAll() {
+  const docs = await idb.all('docs'), files = await idb.all('files'), snaps = await idb.all('snapshots'), filesOut = [];
+  for (const f of files) if (f.blob) filesOut.push({ id: f.id, name: f.name, data: await blobToDataURL(f.blob) });
+  S.lastBackup = Date.now();
+  download(JSON.stringify({ app: 'terminalis', version: 5, exported: new Date().toISOString(), state: S, docs, files: filesOut, snapshots: snaps }), `terminalis-kopija-${dKey()}.json`, 'application/json');
+  save(); toast('Kopija lejupielādēta'); if (current === 'parskats' || current === 'iestatijumi') refresh();
+}
+async function importFile(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== 'terminalis' || !data.state) throw new Error('Tā nav Termināļa kopija');
+    if (!confirm(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Pašreizējie dati tiks aizstāti.`)) return;
+    await makeSnapshot('Pirms kopijas ielādes');
+    S = deepMerge(defaultState(), data.state);
+    if (data.docs) { await idb.clear('docs'); for (const d of data.docs) await idb.put('docs', d); }
+    if (data.files) { for (const f of data.files) { const b = await (await fetch(f.data)).blob(); await idb.put('files', { id: f.id, name: f.name, blob: b }); } }
+    if (data.snapshots) for (const s of data.snapshots) await idb.put('snapshots', s);
+    await loadDocs(); localStorage.setItem(KEY, JSON.stringify(S)); applyTheme(); render(); toast('Kopija ielādēta');
+  } catch (e) { toast('Neizdevās ielādēt: ' + e.message, 'err'); }
+}
+const writeFsSoon = debounce(() => writeFs(), 2500);
+async function writeFs() {
+  if (!fsHandle) return;
+  try {
+    if ((await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted') { fsNeedsPerm = true; updateSavePill(); return; }
+    const w = await fsHandle.createWritable();
+    await w.write(JSON.stringify({ app: 'terminalis', version: 5, exported: new Date().toISOString(), state: S }));
+    await w.close(); fsLast = Date.now(); fsNeedsPerm = false;
+  } catch (e) { console.warn('Faila rakstīšana', e); }
+  updateSavePill();
+}
+function updateSavePill() {
+  const t = $('#save-text'); if (!t) return;
+  t.textContent = saveFailed ? 'Kļūda — atmiņa pilna!' : fsHandle ? (fsNeedsPerm ? 'Pārlūkā · failam vajag atļauju' : 'Saglabāts pārlūkā un datorā') : 'Saglabāts pārlūkā';
+}
+
+/* =========================================================
+   LAPA: Palīdzība
+   ========================================================= */
+PAGES.palidziba = {
+  render() {
+    return `
+    <div class="page-head"><div><h1>Palīdzība</h1><p>Kā ātri sākt un ko var šis panelis</p></div></div>
+    <div class="grid cols-2">
+      <section class="card"><div class="card-head"><h2>${ico('play')} Ātrais starts (5 minūtes)</h2></div><ol style="padding-left:20px" class="stack">
+        <li><a href="#iestatijumi" data-go="iestatijumi">Iestatījumos</a> ieraksti darba nosaukumu, <b>termiņu</b> un <b>vārdu mērķi</b>.</li>
+        <li><a href="#vadlinijas" data-go="vadlinijas">Vadlīniju izvilkumā</a> pievieno savas augstskolas metodiskos norādījumus (PDF) un pārnes svarīgāko uz <b>Prasību sarakstu</b>.</li>
+        <li><a href="#rakstisana" data-go="rakstisana">Rakstīšanā</a> pielāgo nodaļas savai struktūrai un sāc rakstīt.</li>
+        <li>Katru izlasīto avotu uzreiz ieliec <a href="#avoti" data-go="avoti">Avotu bibliotēkā</a> ar piezīmēm un lappusēm.</li>
+        <li>Pirms vadītāja tikšanās un iesniegšanas atver <a href="#parbaude" data-go="parbaude">Avotu pārbaudi</a> un <a href="#prasibas" data-go="prasibas">Prasību sarakstu</a>.</li>
+        <li>Reizi nedēļā <b>lejupielādē kopiju</b> (Iestatījumi → Dati).</li></ol></section>
+      <section class="card"><div class="card-head"><h2>${ico('list')} Sadaļas</h2></div><div class="table-wrap"><table><tbody>
+        <tr><td><b>Pārskats</b></td><td>Termiņa atskaite, dienas temps, progress, sērija, sasniegumi</td></tr>
+        <tr><td><b>Rakstīšana</b></td><td>Melnraksts pa nodaļām, frāzes, atsauču ievietošana, kopijas, eksports uz Word</td></tr>
+        <tr><td><b>Uzdevumi</b></td><td>Darāmie darbi ar prioritāti un termiņu</td></tr>
+        <tr><td><b>Fokuss</b></td><td>Pomodoro taimeris, statistika, fona mūzika</td></tr>
+        <tr><td><b>Avotu bibliotēka</b></td><td>APA 7 / ISO 690 ģenerators, DOI/ISBN ielāde, piezīmes</td></tr>
+        <tr><td><b>Avotu pārbaude</b></td><td>Kļūdas ierakstos, necitēti avoti, atsauces bez avota, statistika</td></tr>
+        <tr><td><b>Datu bāzes</b></td><td>Savs datu bāzu saraksts, ātrā meklēšana, meklēšanas žurnāls</td></tr>
+        <tr><td><b>Vadlīnijas</b></td><td>Prasību izvilkums no PDF/DOCX ar lappušu norādēm</td></tr></tbody></table></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('settings')} Īsinājumtaustiņi</h2></div><div class="stack small">
+        <div><kbd>Ctrl</kbd> + <kbd>S</kbd> — momentuzņēmums (teksta kopija)</div>
+        <div><kbd>Esc</kbd> — iziet no fokusa režīma / aizvērt logu</div>
+        <div><kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> — pāriet uz sadaļu</div></div></section>
+      <section class="card"><div class="card-head"><h2>${ico('shield')} Privātums un drošība</h2></div><p class="small">Panelis darbojas pilnībā tavā pārlūkā. Teksts, avoti un dokumenti netiek sūtīti uz serveri. Internets tiek izmantots tikai: DOI/ISBN ielādei (Crossref, Open Library), PDF/DOCX lasīšanas bibliotēkas ielādei (cdnjs) un saitēm, kuras atver pats. Panelis neraksta darbu tavā vietā un neaizstāj vadītāja vai vadlīniju norādes.</p></section>
+      <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('help')} Biežākie jautājumi</h2></div><div class="stack small">
+        <details><summary><b>Atvēru paneli citā datorā — kur ir mani dati?</b></summary><p style="margin-top:6px">Dati glabājas tajā pārlūkā, kurā tos ievadīji. Pārnes tos ar “Lejupielādēt pilnu kopiju” → “Ielādēt kopiju no faila”.</p></details>
+        <details><summary><b>Vai izvilkumam no vadlīnijām var pilnībā uzticēties?</b></summary><p style="margin-top:6px">Nē. Tas palīdz ātri atrast vietas dokumentā, bet var kļūdīties. Tāpēc pie katra fragmenta ir lappuse un poga “Pārbaudīt oriģinālā”.</p></details>
+        <details><summary><b>Kāpēc Word failā formatējums nav tieši tāds, kā vajag?</b></summary><p style="margin-top:6px">Eksports dod pamata noformējumu (Times New Roman 12 pt, 1,5 rindstarpa). Malas, numerāciju, saturu un titullapu sakārto Word pēc savām vadlīnijām.</p></details>
+        <details><summary><b>Vai var lietot telefonā?</b></summary><p style="margin-top:6px">Jā — izkārtojums pielāgojas jebkuram ekrānam. Pārlūka izvēlnē “Pievienot sākuma ekrānam” to var instalēt kā lietotni. Dati telefonā ir atsevišķi no datora.</p></details>
+      </div></section>
+    </div>
+    <p class="muted small" style="text-align:center;margin-top:24px">Terminālis v5 · akadēmiskā darba panelis · <a href="https://cadet.lv" target="_blank" rel="noopener">CADET.LV</a></p>`;
+  },
+};
+
+/* =========================================================
+   DARBĪBAS (visas pogas ar data-act)
+   ========================================================= */
+const byId = (arr, id) => arr.find(x => x.id === id);
+const ACT = {
+  toggleTheme() { const cur = document.documentElement.dataset.theme; S.settings.theme = cur === 'dark' ? 'light' : 'dark'; applyTheme(); save(); if (current === 'iestatijumi') refresh(); },
+  openNav() { document.body.classList.add('nav-open'); },
+  closeNav() { document.body.classList.remove('nav-open'); },
+  closeModal() { closeModal(); if (viewer?.url) { URL.revokeObjectURL(viewer.url); viewer = null; } },
+  refresh() { refresh(); toast('Atjaunots'); },
+  exportAll, nextQuote() { quoteIdx++; const q = $('#quote'); if (q) { q.style.opacity = 0; setTimeout(() => { const a = allQuotes(); q.textContent = `“${a[quoteIdx % a.length]}”`; q.style.opacity = 1; }, 300); } },
+
+  /* Rakstīšana */
+  async snapshot() { await makeSnapshot('Manuāli'); toast('📸 Kopija saglabāta'); },
+  snapList, zen() { document.body.classList.toggle('zen'); if (document.body.classList.contains('zen')) $('#editor')?.focus(); },
+  selChap(el) { S.activeChapter = el.dataset.id; save(); refresh(); },
+  addChap() { const t = prompt('Jaunās nodaļas nosaukums:', `${S.chapters.length}. nodaļa`); if (!t) return; const c = { id: uid(), title: t, text: '', goal: 0 }; const i = S.chapters.findIndex(x => x.id === S.activeChapter); S.chapters.splice(i + 1, 0, c); S.activeChapter = c.id; save(); refresh(); },
+  moveChap(el) { const i = S.chapters.findIndex(x => x.id === S.activeChapter), j = i + +el.dataset.dir; if (j < 0 || j >= S.chapters.length) return; [S.chapters[i], S.chapters[j]] = [S.chapters[j], S.chapters[i]]; save(); updateChapCounts(); },
+  async delChap() {
+    const c = activeChap(); if (S.chapters.length < 2) return toast('Jābūt vismaz vienai nodaļai', 'err');
+    if (!confirm(`Dzēst nodaļu “${c.title}”${c.text.trim() ? ` (${countWords(c.text)} vārdi)` : ''}? Pirms dzēšanas tiks izveidota kopija.`)) return;
+    await makeSnapshot('Pirms nodaļas dzēšanas'); S.chapters = S.chapters.filter(x => x.id !== c.id); S.activeChapter = S.chapters[0].id; save(); refresh(); toast('Nodaļa dzēsta (atjaunojama no Kopijām)');
+  },
+  fontSize(el) { S.settings.editorSize = Math.min(28, Math.max(13, S.settings.editorSize + +el.dataset.d)); $('#editor').style.setProperty('--ed-size', S.settings.editorSize + 'px'); save(); },
+  toggleSide() { S.ui.sideHidden = !S.ui.sideHidden; save(); refresh(); },
+  addPhrase() { const v = $('#new-phrase').value; if (!v.trim()) return; S.phrases.push(v.endsWith(' ') ? v : v + ' '); save(); refresh(); },
+  delPhrase(el) { S.phrases.splice(+el.dataset.i, 1); save(); refresh(); },
+  async snapRestore(el) {
+    const s = await idb.get('snapshots', el.dataset.id); if (!s) return;
+    if (!confirm(`Atjaunot tekstu no ${fmtDT(s.time)}? Pašreizējais teksts tiks saglabāts kā kopija.`)) return;
+    await makeSnapshot('Pirms atjaunošanas'); S.chapters = s.chapters.map(c => ({ id: uid(), title: c.title, text: c.text, goal: 0 })); S.scratch = s.scratch || ''; S.activeChapter = S.chapters[0].id; trackWords(); save(); closeModal(); render(); toast('Teksts atjaunots');
+  },
+  async snapDownload(el) { const s = await idb.get('snapshots', el.dataset.id); if (s) download(snapToText(s), `kopija-${dKey(new Date(s.time))}.txt`); },
+  async snapDel(el) { await idb.del('snapshots', el.dataset.id); snapList(); },
+  exportMenu() {
+    openModal({ narrow: true, title: 'Eksportēt darbu', body: `<div class="list">
+      <button class="item" data-act="expDoc" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><div class="body"><div class="title">${ico('file')} Word dokuments (.doc)</div><div class="meta">Visas nodaļas + avotu saraksts · Times New Roman 12 pt, rindstarpa 1,5</div></div></button>
+      <button class="item" data-act="expTxt" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><div class="body"><div class="title">${ico('file')} Teksta fails (.txt)</div><div class="meta">Tīrs teksts, visas nodaļas</div></div></button>
+      <button class="item" data-act="expChap" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><div class="body"><div class="title">${ico('file')} Tikai šī nodaļa (.txt)</div><div class="meta">${esc(activeChap().title)}</div></div></button>
+      <button class="item" data-act="expRefs" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><div class="body"><div class="title">${ico('book')} Avotu saraksts (.txt)</div><div class="meta">Alfabētiskā secībā, izvēlētajā stilā</div></div></button></div>
+      <p class="help" style="margin-top:12px">Pēc eksporta Word pārbaudi malas, lappušu numurus, saturu un titullapu pēc savām vadlīnijām.</p>` });
+  },
+  expDoc() { exportDoc(); closeModal(); },
+  expTxt() { download(workText(), `${fileSafe(S.profile.title || 'Darbs')}-${dKey()}.txt`); closeModal(); },
+  expChap() { const c = activeChap(); download(`${c.title}\n\n${c.text}`, `${fileSafe(c.title)}.txt`); closeModal(); },
+  expRefs() { computeSuffixes(); download(sortedSources().map(s => formatRef(s).plain).join('\n\n'), `avoti-${dKey()}.txt`); closeModal(); },
+
+  /* Uzdevumi */
+  addTask() {
+    const el = $('#t-text'); let text = el.value.trim(); if (!text) return el.focus();
+    let prio = $('#t-prio').value; if (text.startsWith('!')) { prio = 'high'; text = text.replace(/^!+\s*/, ''); }
+    S.tasks.push({ id: uid(), text, prio, due: $('#t-due').value, chap: $('#t-chap').value, done: false, added: Date.now() }); save(); refresh(); $('#t-text')?.focus();
+  },
+  toggleTask(el) { const t = byId(S.tasks, el.dataset.id); t.done = !t.done; if (t.done) { S.stats.tasksDone = (S.stats.tasksDone || 0) + 1; toast('✓ Labi padarīts!'); } save(); checkAch(); refresh(); },
+  editTask(el) { const t = byId(S.tasks, el.dataset.id); const v = prompt('Labot uzdevumu:', t.text); if (v === null) return; t.text = v.trim() || t.text; const d = prompt('Termiņš (GGGG-MM-DD, tukšs — bez termiņa):', t.due || ''); if (d !== null) t.due = /^\d{4}-\d{2}-\d{2}$/.test(d.trim()) ? d.trim() : ''; save(); refresh(); },
+  delTask(el) { S.tasks = S.tasks.filter(t => t.id !== el.dataset.id); save(); refresh(); },
+  clearDone() { if (!confirm('Dzēst visus paveiktos uzdevumus?')) return; S.tasks = S.tasks.filter(t => !t.done); save(); refresh(); },
+  taskFilter(el) { S.taskFilter = el.dataset.k; save(); refresh(); },
+
+  /* Fokuss */
+  pomoMode(el) { const p = S.pomo; if (p.endAt && !confirm('Taimeris darbojas. Pārslēgt?')) return; p.mode = el.dataset.k; p.dur = p.mode === 'focus' ? 25 : 5; p.endAt = null; p.left = null; save(); refresh(); },
+  pomoStart() { const p = S.pomo; p.endAt = Date.now() + (p.left ?? p.dur * 60) * 1000; p.left = null; save(); refresh(); },
+  pomoPause() { const p = S.pomo; p.left = pomoLeft(); p.endAt = null; save(); refresh(); },
+  pomoReset() { const p = S.pomo; p.endAt = null; p.left = null; save(); refresh(); },
+  pomoSet(el) { const p = S.pomo; p.dur = +el.dataset.m; p.endAt = null; p.left = null; save(); refresh(); },
+  pomoCustom() { const m = +$('#pomo-custom').value; if (!m || m < 1 || m > 240) return toast('Ievadi minūtes no 1 līdz 240', 'err'); ACT.pomoSet({ dataset: { m } }); },
+  async notifPerm() { if (!('Notification' in window)) return toast('Pārlūks neatbalsta paziņojumus', 'err'); const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Paziņojumi atļauti' : 'Paziņojumi nav atļauti'); },
+  openRadio(el) { const r = byId(S.radios, el.dataset.id); window.open(r.url, 'TerminalisRadio', 'width=860,height=520'); },
+  delRadio(el) { S.radios = S.radios.filter(r => r.id !== el.dataset.id); save(); refresh(); },
+  addRadio() { const n = $('#r-name').value.trim(), u = $('#r-url').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Ievadi derīgu saiti (https://…)', 'err'); S.radios.push({ id: uid(), name: n || u, url: u }); save(); refresh(); },
+
+  /* Avoti */
+  srcNew() { srcForm(blankSource()); },
+  srcEdit(el) { const s = byId(S.sources, el.dataset.id); if (s) srcForm(s); },
+  srcSave() {
+    if (!editing.title.trim() && !editing.authors.trim()) return toast('Ievadi vismaz nosaukumu vai autoru', 'err');
+    editing.pages = editing.pages ? dash(editing.pages) : ''; editing.doi = cleanDoi(editing.doi);
+    const i = S.sources.findIndex(x => x.id === editing.id);
+    if (i >= 0) S.sources[i] = editing; else S.sources.push(editing);
+    save(); closeModal(); checkAch(); refresh(); toast(i >= 0 ? 'Avots atjaunināts' : 'Avots pievienots');
+  },
+  srcDel(el) { const s = byId(S.sources, el.dataset.id); if (!confirm(`Dzēst avotu “${(s.title || '').slice(0, 60)}”?`)) return; S.sources = S.sources.filter(x => x.id !== s.id); save(); refresh(); },
+  copyRef(el) { computeSuffixes(); const f = formatRef(byId(S.sources, el.dataset.id)); copyText(f.plain, `<span style="font-family:'Times New Roman';font-size:12pt">${f.html}</span>`); },
+  copyCite(el) { computeSuffixes(); copyText(inText(byId(S.sources, el.dataset.id))); },
+  copyAllRefs() {
+    if (!S.sources.length) return toast('Nav avotu', 'err'); computeSuffixes();
+    const l = sortedSources().map(formatRef);
+    copyText(l.map(f => f.plain).join('\n'), l.map(f => `<p style="font-family:'Times New Roman';font-size:12pt;margin:0 0 6pt 1.27cm;text-indent:-1.27cm">${f.html}</p>`).join(''));
+  },
+  setStyle(el) { S.settings.style = el.dataset.k; save(); refresh(); },
+  setRefLang(el) { S.settings.refLang = el.dataset.k; save(); refresh(); },
+  doiImport() {
+    openModal({ narrow: true, title: 'Ielādēt avotu pēc DOI vai ISBN', body: `<label class="f">DOI, doi.org saite vai ISBN<input id="doi-in" placeholder="10.1080/02640414.2019.1234567 vai 978-9934-0-1234-5"></label>
+      <p class="help" style="margin-top:8px">DOI dati nāk no <b>Crossref</b>, ISBN — no <b>Open Library</b>. Pēc ielādes atvērsies forma, kur dati jāpārbauda pret oriģinālu (īpaši autoru vārdi, latviešu burti un lappuses).</p>`,
+      foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="doiFetch" id="doi-btn">${ico('download')} Ielādēt</button>` });
+    const i = $('#doi-in'); i.focus(); i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.doiFetch(); });
+  },
+  async doiFetch() {
+    const v = $('#doi-in').value.trim(); if (!v) return; const b = $('#doi-btn'); b.disabled = true; b.textContent = 'Ielādē…';
+    try {
+      const doi = cleanDoi(v), isbn = v.replace(/[-\s]/g, '');
+      const src = /^10\.\d{4,9}\//.test(doi) ? await fetchDoi(doi) : /^(\d{9}[\dXx]|\d{13})$/.test(isbn) ? await fetchIsbn(isbn) : (() => { throw new Error('Tas neizskatās pēc DOI vai ISBN'); })();
+      if (S.sources.some(s => (src.doi && cleanDoi(s.doi).toLowerCase() === src.doi.toLowerCase()) || norm(s.title) === norm(src.title))) toast('Uzmanību: līdzīgs avots jau ir bibliotēkā', 'err');
+      srcForm(src, 'Dati ielādēti automātiski. <b>Pārbaudi tos pret oriģinālo avotu</b> — datubāzēs mēdz būt kļūdas (latviešu burti, autoru secība, lappuses). Pēc pārbaudes atzīmē “Pārbaudīts oriģinālā”.');
+    } catch (e) { toast(e.message.includes('fetch') ? 'Nav savienojuma ar datubāzi — pārbaudi internetu' : e.message, 'err'); b.disabled = false; b.innerHTML = ico('download') + ' Ielādēt'; }
+  },
+  chkLevel(el) { S.chkLevel = el.dataset.k; save(); refresh(); },
+
+  /* Datu bāzes */
+  dbNew() { dbForm(null); },
+  dbEdit(el) { dbForm(byId(S.databases, el.dataset.id)); },
+  dbSave(el) {
+    const name = $('#db-name').value.trim(), url = $('#db-url').value.trim(), search = $('#db-search').value.trim();
+    if (!name || !/^https?:\/\//.test(url)) return toast('Vajag nosaukumu un saiti, kas sākas ar https://', 'err');
+    if (search && !search.includes('{q}')) return toast('Meklēšanas adresē jābūt {q}', 'err');
+    const d = { name, url, search, cat: $('#db-cat').value.trim() || 'Cits', note: $('#db-note').value.trim() };
+    const ex = byId(S.databases, el.dataset.id); if (ex) Object.assign(ex, d); else S.databases.push({ id: uid(), ...d });
+    save(); closeModal(); refresh(); toast('Datu bāze saglabāta');
+  },
+  dbDel(el) { const d = byId(S.databases, el.dataset.id); if (!confirm(`Noņemt “${d.name}” no saraksta?`)) return; S.databases = S.databases.filter(x => x.id !== d.id); save(); refresh(); },
+  dbReset() { if (!confirm('Pievienot noklusējuma datu bāzes, kuru sarakstā trūkst? Tavas pievienotās paliks.')) return; const have = new Set(S.databases.map(d => norm(d.name))); defaultDatabases().forEach(d => { if (!have.has(norm(d.name))) S.databases.push(d); }); save(); refresh(); },
+  dbSearch() {
+    const q = $('#db-q').value.trim(), d = byId(S.databases, $('#db-sel').value); if (!q) return $('#db-q').focus(); if (!d) return toast('Nav datu bāzes ar meklēšanas adresi', 'err');
+    window.open(d.search.replace('{q}', encodeURIComponent(q)), '_blank', 'noopener');
+    S.searchLog.unshift({ t: Date.now(), db: d.name, q }); S.searchLog = S.searchLog.slice(0, 200); save(); refresh();
+  },
+  copyLog() { copyText(S.searchLog.map(l => `${new Date(l.t).toLocaleDateString('lv-LV')}\t${l.db}\t${l.q}`).join('\n')); },
+  clearLog() { if (confirm('Notīrīt meklēšanas žurnālu?')) { S.searchLog = []; save(); refresh(); } },
+
+  /* Vadlīnijas */
+  pickGuide() { $('#file-guide').click(); },
+  guideUse(el) { const g = byId(S.guidelines, el.dataset.id); g.use = el.checked; save(); refresh(); },
+  async delGuide(el) { const g = byId(S.guidelines, el.dataset.id); if (!confirm(`Dzēst dokumentu “${g.name}”? Prasību saraksta punkti paliks.`)) return; await idb.del('docs', g.id); await idb.del('files', g.id); DOCS.delete(g.id); S.guidelines = S.guidelines.filter(x => x.id !== g.id); save(); refresh(); },
+  gq(el) { guideQuery = el.dataset.q; $('#g-q').value = guideQuery; guideSearch(); },
+  openDoc(el) { openDoc(el.dataset.id, +el.dataset.page || 1, el.dataset.q || ''); },
+  vTab(el) { viewer.tab = el.dataset.k; drawViewer(); },
+  vPage(el) { viewer.page = Math.min(DOCS.get(viewer.id).pages.length, Math.max(1, viewer.page + +el.dataset.d)); drawViewer(); },
+  toChecklist(el) {
+    const d = DOCS.get(el.dataset.doc), cat = CATS.find(([, , re]) => { re.lastIndex = 0; return new RegExp(re.source, 'iu').test(el.dataset.text); });
+    S.checklist.push({ id: uid(), text: el.dataset.text, cat: cat ? cat[1].split(':')[0].split(' (')[0] : 'No vadlīnijām', done: false, docId: d.id, docName: d.name, kind: d.kind, page: +el.dataset.page });
+    save(); el.disabled = true; el.innerHTML = '✓ Sarakstā'; el.classList.remove('primary'); renderNav(); toast('Pievienots Prasību sarakstam');
+  },
+  copyPlain(el) { copyText(el.dataset.text); },
+
+  /* Prasības */
+  chkAdd() { const t = $('#c-text').value.trim(); if (!t) return; S.checklist.push({ id: uid(), text: t, cat: $('#c-cat').value.trim() || 'Manas prasības', done: false }); save(); refresh(); $('#c-text')?.focus(); },
+  chkToggle(el) { const c = byId(S.checklist, el.dataset.id); c.done = !c.done; save(); checkAch(); refresh(); },
+  chkEdit(el) { const c = byId(S.checklist, el.dataset.id); const v = prompt('Prasības teksts:', c.text); if (v === null) return; c.text = v.trim() || c.text; const n = prompt('Piezīme (nav obligāti):', c.note || ''); if (n !== null) c.note = n.trim(); save(); refresh(); },
+  chkDel(el) { S.checklist = S.checklist.filter(c => c.id !== el.dataset.id); save(); refresh(); },
+  chkFilter(el) { S.chkFilter = el.dataset.k; save(); refresh(); },
+  chkGeneric() { const have = new Set(S.checklist.map(c => c.text)); const add = defaultChecklist().filter(c => !have.has(c.text)); S.checklist.push(...add); save(); refresh(); toast(add.length ? `Pievienoti ${add.length} punkti` : 'Visi vispārīgie punkti jau ir sarakstā'); },
+  chkClear() { if (confirm('Dzēst visu prasību sarakstu?')) { S.checklist = []; save(); refresh(); } },
+  chkExport() { download(S.checklist.map(c => `[${c.done ? 'x' : ' '}] ${c.text}${c.docName ? ` — ${c.docName}, ${unitLabel(c.kind, c.page)}` : ''}${c.note ? ` (${c.note})` : ''}`).join('\n'), `prasibas-${dKey()}.txt`); },
+
+  /* Iestatījumi */
+  setSeg(el) { setPath(el.dataset.path, el.dataset.k); save(); if (el.dataset.path === 'settings.theme') applyTheme(); refresh(); },
+  importPick() { $('#file-import').click(); },
+  async fsConnect() {
+    try {
+      fsHandle = await showSaveFilePicker({ suggestedName: 'terminalis-dati.json', types: [{ description: 'Termināļa dati', accept: { 'application/json': ['.json'] } }] });
+      await idb.put('files', { id: 'fsHandle', handle: fsHandle }); S.fsName = fsHandle.name; save(); await writeFs(); toast('Fails piesaistīts — izmaiņas tiks rakstītas arī datorā'); refresh();
+    } catch (e) { if (e.name !== 'AbortError') toast('Neizdevās: ' + e.message, 'err'); }
+  },
+  async fsReconnect() { if (fsHandle && (await fsHandle.requestPermission({ mode: 'readwrite' })) === 'granted') { fsNeedsPerm = false; await writeFs(); toast('Savienojums ar failu atjaunots'); refresh(); } },
+  async fsDisconnect() { fsHandle = null; fsNeedsPerm = false; S.fsName = ''; await idb.del('files', 'fsHandle'); save(); refresh(); },
+  async wipeAll() {
+    if (!confirm('DZĒST VISUS DATUS? Teksts, avoti, uzdevumi, dokumenti un kopijas tiks neatgriezeniski izdzēsti no šī pārlūka.')) return;
+    if (prompt('Lai apstiprinātu, ieraksti: DZĒST') !== 'DZĒST') return toast('Atcelts');
+    localStorage.removeItem(KEY); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload();
+  },
+};
+const CHANGE = {
+  selChapSel(el) { S.activeChapter = el.value; save(); refresh(); },
+  insertPhrase(el) { if (el.value) insertAtCursor(el.value); el.value = ''; },
+  insertCite(el) { const [k, id] = el.value.split(':'); const s = byId(S.sources, id); el.value = ''; if (!s) return; computeSuffixes(); insertAtCursor(k === 'n' ? inText(s, true) + ' ' : ' ' + inText(s)); },
+};
+
+/* ---------- Notikumu deleģēšana ---------- */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); ACT.closeNav(); go(g.dataset.go); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && ACT[a.dataset.act] && !a.disabled) { if (a.tagName === 'A') e.preventDefault(); ACT[a.dataset.act](a, e); }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-change]'); if (c && CHANGE[c.dataset.change]) CHANGE[c.dataset.change](c);
+});
+const onBind = e => {
+  const el = e.target.closest('[data-bind]'); if (!el) return;
+  if (e.type === 'input' && (el.tagName === 'SELECT' || el.type === 'checkbox')) return;
+  const v = el.type === 'checkbox' ? el.checked : el.dataset.type === 'number' ? (+el.value || 0) : el.value;
+  setPath(el.dataset.bind, v); save();
+  if (el.dataset.rerender) refresh();
+  if (el.dataset.bind === 'settings.editorSize') { const b = el.parentElement.querySelector('b'); if (b) b.textContent = v + 'px'; }
+};
+document.addEventListener('input', onBind);
+document.addEventListener('change', onBind);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') ACT.closeModal(); });
+$('#file-import').addEventListener('change', e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ''; });
+$('#file-guide').addEventListener('change', e => { addGuideFiles([...e.target.files]); e.target.value = ''; });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); ACT.snapshot(); }
+  if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) ACT.closeModal(); else if (document.body.classList.contains('zen')) ACT.zen(); else ACT.closeNav(); }
+  if (e.altKey && /^[1-9]$/.test(e.key)) { const ids = NAV.flatMap(g => g.items.map(i => i[0])); if (ids[+e.key - 1]) { e.preventDefault(); go(ids[+e.key - 1]); } }
+});
+window.addEventListener('hashchange', render);
+window.addEventListener('beforeunload', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } } });
+
+/* ---------- Palaišana ---------- */
+async function init() {
+  const started = Date.now();
+  load();
+  $('#menu-btn').innerHTML = ico('menu'); $('#modal-x').innerHTML = ico('x');
+  applyTheme(); today(); trackWords();
+  try { await idb.open(); await loadDocs(); const h = await idb.get('files', 'fsHandle'); if (h?.handle) { fsHandle = h.handle; fsNeedsPerm = (await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted'; } }
+  catch (e) { console.warn('IndexedDB nav pieejams', e); }
+  // Sinhronizē dokumentu sarakstu ar IndexedDB
+  S.guidelines = S.guidelines.filter(g => DOCS.has(g.id));
+  render(); updateSavePill(); checkAch();
+  try { navigator.storage?.persist?.(); } catch (e) { }
+  setInterval(() => makeSnapshot('Automātiski'), 30 * 60 * 1000);
+  setInterval(() => { if (S.settings.showQuotes && current === 'parskats') ACT.nextQuote(); }, 20000);
+  setInterval(() => { const k = dKey(); if (!S.daily[k]) { today(); if (current === 'parskats') refresh(); } }, 60000);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  // Ielādes ekrāns — 3 sekundes
+  const sp = $('#splash'); if (sp) {
+    const hide = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); };
+    sp.addEventListener('click', hide);
+    setTimeout(hide, Math.max(0, 3000 - (Date.now() - started)));
+  }
+}
+init();
+
+</script>
+</body>
+</html>
