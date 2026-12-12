@@ -1461,7 +1461,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.7.2';
+const APP_VERSION = '6.7.3';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2755,7 +2755,7 @@ async function addWorkFile(file) {
     const acad = ACAD.analyze(units, { glossary: S.terms });
     if (acad.words < 30) toast('Failā gandrīz nav teksta (skenēts PDF?). Analīze būs nepilnīga.', 'err');
     const mainText = acad.mainText; delete acad.mainText;
-    WORK = { id: workDocId(), name: file.name, units, acad, mainText, headings, addedAt: Date.now() };
+    WORK = { id: workDocId(), name: file.name, units, acad, mainText, headings, addedAt: Date.now(), acadVer: ANALYSIS_VER };
     await idb.put('docs', WORK);
     await idb.put('files', { id: workFileId(), name: file.name, blob: file });
     const prev = lastVersion();
@@ -2831,7 +2831,7 @@ PAGES.darbs = {
     const legacy = S.chapters.filter(c => (c.text || '').trim());
     return `
     <div class="page-head"><div><h1>Mans darbs</h1><p>${v ? `Pēdējā versija: <b>${esc(v.name)}</b> · ${fmtDT(v.at)}` : 'Raksti Word kā parasti — šeit ieliec failu, lai redzētu progresu un pārbaudītu darbu'}</p></div>
-      <div class="head-actions"><button class="btn ${v ? '' : 'primary'}" data-act="pickWork">${ico('upload')} ${v ? 'Ielikt jaunu versiju' : 'Ielikt darbu'}</button>${v ? `<button class="btn primary" data-act="toCheaker">${ico('shield')} Pārbaudīt CHEAKER</button>` : ''}</div></div>
+      <div class="head-actions"><button class="btn ${v ? '' : 'primary'}" data-act="pickWork">${ico('upload')} ${v ? 'Ielikt jaunu versiju' : 'Ielikt darbu'}</button>${v ? `<button class="btn primary" data-act="toCheaker">${ico('shield')} Pārbaudīt CHEAKER</button>` : ''}${v ? `<button class="btn" data-act="reanalyzeWork" title="Pārbaudīt darbu vēlreiz ar jaunāko analīzi">${ico('refresh')} Pārbaudīt vēlreiz</button>` : ''}</div></div>
     ${hint('darbs', 'Kā strādā “Mans darbs”', `<ol>
       <li>Raksti darbu <b>Word</b>, LibreOffice vai Google Docs. Kad gribi redzēt progresu vai pārbaudīt — <b>ieliec failu</b>: .docx (ieteicams), .doc, .odt, .pdf, .rtf, .html vai .txt. No Google Docs: Fails → Lejupielādēt → Microsoft Word (.docx). Katra reize saglabājas kā <b>versija</b>.</li>
       <li>Panelis saskaita vārdus pamattekstā un pa nodaļām, pārbauda <b>struktūru</b>, <b>atsauces tekstā ↔ avotu sarakstu</b>, tabulu/attēlu numerāciju un noformējuma sīkumus. Nodaļas tiek atpazītas pēc Word <b>virsrakstu stiliem</b> (Virsraksts 1–3).</li>
@@ -2923,11 +2923,32 @@ function profileCheckHTML() {
       : chk ? `<div class="ac-pills">${chk.map(c => `<span class="ac-pill ${c.ok ? 'ok' : 'miss'}">${c.ok ? '✓' : '?'} ${esc(c.want)}</span>`).join('')}</div><p class="help" style="margin-top:8px">Salīdzina nodaļu nosaukumus ar tipisku ${esc(p.name.toLowerCase())} darba uzbūvi. Ja tava augstskola prasa citu struktūru — sek vadlīnijām.</p><button class="btn sm" data-go="struktura" style="margin-top:6px">Skatīt paraugu</button>` : '<p class="muted small">Ieliec darbu.</p>'}
   </section>`;
 }
+// Kad analīze uzlabota (jauna versija), esošo darbu pārbauda no jauna — rezultāti atbilst jaunākajai loģikai
+const ANALYSIS_VER = (window.ACAD?.VERSION || '') + '/6.7.3';
+async function refreshAnalysis(manual) {
+  if (!WORK) { if (manual) toast('Vispirms ieliec darba failu', 'err'); return false; }
+  if (!manual && WORK.acadVer === ANALYSIS_VER) return false;
+  try {
+    const f = await idb.get('files', workFileId());
+    let units = WORK.units, headings = WORK.headings;
+    if (f?.blob) { const file = f.blob instanceof File ? f.blob : new File([f.blob], f.name || WORK.name, { type: f.blob.type }); const x = await extractUnits(file); units = x.units; headings = x.headings; }
+    if (!units) return false;
+    const a = ACAD.analyze(units, { glossary: S.terms }); const mainText = a.mainText; delete a.mainText;
+    Object.assign(WORK, { units, headings, acad: a, mainText, acadVer: ANALYSIS_VER }); await idb.put('docs', WORK);
+    const v = S.work.versions.find(x => x.name === WORK.name && (!WORK.syncedAt || true)) || lastVersion();
+    if (v === lastVersion()) Object.assign(v, { cites: a.cites, refs: a.refsCount, orphan: a.orphan.length, uncited: a.uncited.length, counts: a.counts, pagesEst: a.pagesEst, headings });
+    save();
+    if (manual) toast(`Darbs pārbaudīts no jauna: ${a.cites} atsauces, ${a.refsCount} avoti sarakstā, ${a.orphan.length} bez avota`, 'ok');
+    if (['darbs', 'parskats', 'parbaude'].includes(current)) refresh();
+    return true;
+  } catch (e) { console.warn('reanalīze', e); if (manual) toast('Neizdevās pārbaudīt vēlreiz: ' + e.message, 'err'); return false; }
+}
 async function reanalyze() {
   if (!WORK?.units) return;
   const a = ACAD.analyze(WORK.units, { glossary: S.terms }); WORK.mainText = a.mainText; delete a.mainText; WORK.acad = a; await idb.put('docs', WORK);
 }
 Object.assign(ACT_EXTRA, {
+  reanalyzeWork() { toast('Pārbauda darbu vēlreiz…', 'info'); refreshAnalysis(true); },
   async termAdd() { const t = $('#term-t').value.trim(); if (!t) return $('#term-t').focus(); S.terms = [...(S.terms || []), { id: uid(), term: t, variants: $('#term-v').value.split(',').map(x => x.trim()).filter(Boolean) }]; save(); await reanalyze(); refresh(); $('#term-t')?.focus(); },
   async termDel(el) { S.terms = S.terms.filter(t => t.id !== el.dataset.id); save(); await reanalyze(); refresh(); },
 });
@@ -4767,7 +4788,8 @@ async function init() {
   catch (e) { console.warn('IndexedDB nav pieejams', e); }
   // Sinhronizē dokumentu sarakstu ar IndexedDB
   S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && !String(g.id).startsWith('__work'));
-  renderProjSwitch(); updateInstallBtn(); paintConn(); render(); updateSavePill(); checkAch(); initCloud();
+  renderProjSwitch(); updateInstallBtn(); paintConn(); render();
+  setTimeout(() => refreshAnalysis(false), 1500); updateSavePill(); checkAch(); initCloud();
   const sw0 = sessionStorage.getItem('terminalis_switched'); if (sw0) { sessionStorage.removeItem('terminalis_switched'); $('#splash')?.remove(); setTimeout(() => toast(`Atvērts darbs: ${curProj().title}`), 300); if (S.account && GOOGLE_ON && !tokenValid()) setSync('auth'); }
     // adresē nepaliek ?q= (citādi “Pievienot sākuma ekrānam” saglabātu meklējumu)
   if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
