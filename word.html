@@ -672,6 +672,14 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 .in-word #word-bar .btn.sm{padding:5px 8px}
 @media (max-width:380px){.in-word #word-bar .wb-lbl{display:none}}
 
+.wi-list{display:grid;gap:8px}
+.wi{border:1px solid var(--border);border-left:4px solid var(--muted);border-radius:var(--radius-sm);padding:8px 10px;background:var(--surface)}
+.wi.err{border-left-color:var(--red,#e5484d)}.wi.warn{border-left-color:var(--amber)}.wi.info{border-left-color:var(--accent)}
+.wi-h{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.wi-h b{font-size:14px;min-width:0;overflow-wrap:anywhere}
+.wi-ex{margin-top:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.wi-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wb-iss{color:var(--amber);border-color:var(--amber)}
+
 </style>
 </head>
 <body>
@@ -1544,7 +1552,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.13';
+const APP_VERSION = '6.14';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -4633,7 +4641,7 @@ document.addEventListener('click', e => {
    - versijas automātiski (ik 30 min, ja mainījies) + Google Drive
    ========================================================= */
 const WORD_MODE = window.WV_HOST === 'word';
-let wordBound = false, wordReady = false, wordBusy = false, wordLastSig = '', wordLastFull = 0, wordLastUp = 0, wordState = 'gaida', wordTimer = null, wordName = '';
+let wordParas = null, wordBound = false, wordReady = false, wordBusy = false, wordLastSig = '', wordLastFull = 0, wordLastUp = 0, wordState = 'gaida', wordTimer = null, wordName = '';
 const WORD_FULL_MIN = 12000, WORD_VER_MS = 30 * 60000, WORD_UP_MS = 10 * 60000;
 
 function wordInit() {
@@ -4691,6 +4699,7 @@ async function wordRefresh(newVersion) {
   try {
     try { wordLastSig = await wordSig(); } catch (e) { }
     const file = await wordFile(); wordLastFull = Date.now();
+    try { wordParas = await Word.run(async ctx => { const ps = ctx.document.body.paragraphs; ps.load('items/text'); await ctx.sync(); return ps.items.map(p => p.text || ''); }); } catch (e) { wordParas = null; }
     const { units, headings, kind } = await extractUnits(file);
     const acad = ACAD.analyze(units, { glossary: S.terms }); const mainText = acad.mainText; delete acad.mainText;
     WORK = { id: workDocId(), name: file.name, units, acad, mainText, headings, addedAt: Date.now(), acadVer: ANALYSIS_VER, word: true };
@@ -4776,7 +4785,7 @@ function wordPaint() {
   if (!WORD_MODE) return;
   let b = $('#word-bar');
   if (!b) { b = document.createElement('div'); b.id = 'word-bar'; const m = $('#main'); m?.parentElement.insertBefore(b, m); }
-  b.innerHTML = `<span class="wb-dot ${wordReady ? (wordBusy ? 'busy' : 'on') : ''}"></span><span class="wb-t"><b>Word</b> · ${esc(wordState)}</span><button class="btn sm ghost" data-act="wordNow" title="Analizēt tagad">${ico('refresh')}</button><button class="btn sm" data-act="wordVersion" title="Saglabāt versiju">${ico('save')}<span class="wb-lbl"> Versija</span></button><button class="btn sm primary" data-act="wordFmtOpen" title="Sakārtot dokumenta formatējumu">${ico('pen')}<span> Formatēt</span></button>`;
+  b.innerHTML = `<span class="wb-dot ${wordReady ? (wordBusy ? 'busy' : 'on') : ''}"></span><span class="wb-t"><b>Word</b> · ${esc(wordState)}</span>${(() => { const n = WORK?.acad ? wordIssues().filter(x => x.sev !== 'info').length : 0; return n ? `<button class="btn sm wb-iss" data-act="wordIssuesGo" title="Jālabo">${ico('alert')} ${n}</button>` : ''; })()}<button class="btn sm ghost" data-act="wordNow" title="Analizēt tagad">${ico('refresh')}</button><button class="btn sm" data-act="wordVersion" title="Saglabāt versiju">${ico('save')}<span class="wb-lbl"> Versija</span></button><button class="btn sm primary" data-act="wordFmtOpen" title="Sakārtot dokumenta formatējumu">${ico('pen')}<span> Formatēt</span></button>`;
 }
 // Word režīmā pie kopēšanas pogām — “Ielikt Word”; pie ievades laukiem — “Paņemt no Word”
 let wordPutMode = null;
@@ -4789,6 +4798,7 @@ function wordDecorate(root = document) {
     if (b.closest('.ai-out') && b.dataset.act === 'copyPlain') { const r = document.createElement('button'); r.className = 'btn sm'; r.dataset.act = 'wordPut'; r.dataset.mode = 'replace'; r.title = 'Aizstāt Word atlasīto tekstu'; r.textContent = 'Aizstāt atlasīto'; w.after(r); }
   });
   if (wordReady && !wordBound && !root.querySelector('#word-bind')) { const m = $('#main'); if (m) m.insertAdjacentHTML('afterbegin', wordBindHTML()); }
+  if (current === 'darbs' && WORK?.acad && !root.querySelector('#word-issues')) { let first = $('#main .card:not(#word-bind)'); while (first && first.parentElement && first.parentElement.id !== 'main') first = first.parentElement; if (first) first.insertAdjacentHTML('beforebegin', wordIssuesHTML()); }
   if (current === 'darbs' && !root.querySelector('#word-fmt')) { let first = $('#main .card:not(#word-bind)'); while (first && first.parentElement && first.parentElement.id !== 'main') first = first.parentElement; if (first) first.insertAdjacentHTML('beforebegin', wordFmtHTML().replace('card span-12', 'card').replace('id="word-fmt"', 'id="word-fmt" style="margin-bottom:16px"')); }
   [['#ws-in', 'writeIn'], ['#notes-ta', 'notes']].forEach(([sel, k]) => {
     const ta = root.querySelector(sel); if (!ta || ta.previousElementSibling?.dataset?.act === 'wordTake') return;
@@ -4958,6 +4968,67 @@ Object.assign(ACT_EXTRA, {
   wordBindHere() { S.work.wordDoc = wordName; save(); wordBound = true; $('#word-bind')?.remove(); wordLastSig = ''; wordRefresh('force'); },
   wordBindNew() { createProject({ title: wordName.replace(/\.docx$/i, ''), typeId: S.settings.workTypeId || 'bakalaura', copySchool: true }); },
   wordBindProj(el) { const id = el.dataset.id, st = readJSON(projKey(id)); if (!st) return; st.work = st.work || {}; st.work.wordDoc = wordName; localStorage.setItem(projKey(id), JSON.stringify(st)); switchProject(id); },
+});
+
+/* --- Labojamais: saraksts ar to, kas jālabo uzreiz (no darba analīzes + CHEAKER) --- */
+const FIXABLE = { 'Dubultas atstarpes': 'dbl', 'Atstarpe pirms pieturzīmes': 'punct', 'Defise skaitļu diapazonā (jālieto domuzīme “–”)': 'range' };
+function wordIssues() {
+  const a = WORK?.acad; if (!a) return [];
+  const out = [], ex = e => (e || []).map(x => ({ t: x.t, loc: x.loc }));
+  // atstarpes — no paša Word teksta (failā tās var būt jau saspiestas)
+  const own = [['Dubultas atstarpes', /\S {2,}\S/g], ['Atstarpe pirms pieturzīmes', / +[,;:!?](?!\d)| +\.(?![\d.])/g]];
+  const typo = (a.typo || []).filter(t => !wordParas || !own.some(o => o[0] === t.label));
+  if (wordParas) own.forEach(([label, re]) => { let n = 0; const e = []; wordParas.forEach(p => { for (const m of p.matchAll(re)) { n++; if (e.length < 6) e.push({ t: p.slice(Math.max(0, m.index - 30), m.index + m[0].length + 20) }); } }); if (n) typo.unshift({ label, n, ex: e }); });
+  typo.forEach(t => out.push({ sev: FIXABLE[t.label] ? 'warn' : 'info', title: t.label, n: t.n, ex: ex(t.ex), fix: FIXABLE[t.label] }));
+  if (a.orphan?.length) out.push({ sev: 'err', title: 'Atsauces tekstā bez avota sarakstā', n: a.orphan.length, ex: a.orphan.slice(0, 6).map(o => ({ t: `${(o.names || [o.fam]).join(', ')}, ${o.year}`, q: `${o.fam}, ${o.year}` })) });
+  if (a.uncited?.length) out.push({ sev: 'warn', title: 'Avoti sarakstā, uz kuriem nav atsauces', n: a.uncited.length, ex: ex(a.uncited) });
+  (a.refIssues || []).filter(r => r.lvl !== 'info' || /skatīšanās datuma/.test(r.msg)).forEach(r => out.push({ sev: r.lvl === 'err' ? 'err' : r.lvl === 'warn' ? 'warn' : 'info', title: r.msg, n: (r.ex || []).length || 1, ex: ex(r.ex) }));
+  (a.captions?.issues || []).forEach(c => out.push({ sev: c.lvl === 'err' ? 'err' : 'warn', title: c.msg || c.t, n: 1, ex: ex(c.ex) }));
+  if (WORK.headings === 0 || (Array.isArray(WORK.headings) && !WORK.headings.length)) out.push({ sev: 'warn', title: 'Nav Word virsrakstu stilu (vajag automātiskajam saturam)', n: 1, ex: [], act: 'wordFmtOpen' });
+  const v = lastVersion(), ck = v?.cheaker;
+  if (!ck) out.push({ sev: 'info', title: 'CHEAKER vēl nav pārbaudījis šo versiju', n: 0, ex: [], act: 'toCheaker' });
+  else (ck.signals || []).filter(s => s.lvl === 'high' || s.lvl === 'med').forEach(s => out.push({ sev: s.lvl === 'high' ? 'err' : 'warn', title: 'CHEAKER: ' + s.t, n: 0, ex: [], act: 'toCheaker' }));
+  const ord = { err: 0, warn: 1, info: 2 }; return out.sort((x, y) => ord[x.sev] - ord[y.sev]);
+}
+let wiPos = {};
+function wordIssuesHTML() {
+  const L = wordIssues(), bad = L.filter(x => x.sev !== 'info').length;
+  return `<section class="card" id="word-issues" style="margin-bottom:16px"><div class="card-head"><h2>${ico('alert')} Jālabo</h2><span class="chip ${bad ? 'warn' : 'ok'}">${bad ? bad + ' vietas' : 'viss kārtībā'}</span></div>
+    ${L.length ? `<div class="wi-list">${L.map((x, i) => `<div class="wi ${x.sev}"><div class="wi-h"><b>${esc(x.title)}</b>${x.n ? `<span class="chip">${x.n}</span>` : ''}</div>
+      ${x.ex[0] ? `<div class="wi-ex small muted">${esc(x.ex[(wiPos[i] || 0) % x.ex.length].t)}</div>` : ''}
+      <div class="wi-b">${x.ex.length ? `<button class="btn sm" data-act="wiShow" data-i="${i}">${ico('search')} Rādīt${x.ex.length > 1 ? ` ${((wiPos[i] || 0) % x.ex.length) + 1}/${x.ex.length}` : ''}</button>` : ''}${x.fix ? `<button class="btn sm primary" data-act="wiFix" data-fix="${x.fix}">${ico('check')} Labot visus</button>` : ''}${x.act ? `<button class="btn sm" data-act="${x.act}">${x.act === 'toCheaker' ? 'Pārbaudīt CHEAKER' : 'Formatēt'}</button>` : ''}</div></div>`).join('')}</div>` : '<p class="small muted">Nekas nav atrasts.</p>'}
+  </section>`;
+}
+async function wordFixAll(kind) {
+  let n = 0;
+  await Word.run(async ctx => {
+    const body = ctx.document.body;
+    if (kind === 'dbl') for (let k = 0; k < 8; k++) { const r = body.search('  ', { matchCase: false }); r.load('items'); await ctx.sync(); if (!r.items.length) break; r.items.forEach(i => i.insertText(' ', 'Replace')); n += r.items.length; await ctx.sync(); }
+    if (kind === 'punct') for (const p of [',', '.', ';', ':', '?', '!', ')']) for (let k = 0; k < 4; k++) {
+      const r = body.search(' ' + p, { matchCase: false }); r.load('items/text'); await ctx.sync(); if (!r.items.length) break;
+      const ok = r.items.filter(i => !(p === '.' && /\.\.$/.test(i.text))); ok.forEach(i => i.insertText(p, 'Replace')); n += ok.length; await ctx.sync(); if (ok.length < r.items.length) break;
+    }
+    if (kind === 'range') {
+      const r = body.search('[0-9]-[0-9]', { matchWildcards: true }); r.load('items/text'); await ctx.sync();
+      const ps = r.items.map(i => { const p = i.paragraphs.getFirst(); p.load('text'); return p; }); await ctx.sync();
+      r.items.forEach((i, k) => { if (/https?:|www\.|doi|isbn|issn|tel\.|\+371/i.test(ps[k].text)) return; i.insertText(i.text.replace('-', '–'), 'Replace'); n++; }); await ctx.sync();
+    }
+  });
+  return n;
+}
+Object.assign(ACT_EXTRA, {
+  async wiShow(el) {
+    const i = +el.dataset.i, x = wordIssues()[i]; if (!x?.ex.length) return;
+    const k = (wiPos[i] || 0) % x.ex.length, e = x.ex[k]; wiPos[i] = k + 1;
+    await wordGoto(e.loc, (e.q || e.t).replace(/^…|…$/g, ''));
+    const box = $('#word-issues'); if (box) box.outerHTML = wordIssuesHTML();
+  },
+  async wiFix(el) {
+    if (!wordReady) return;
+    try { toast('Labo…'); const n = await wordFixAll(el.dataset.fix); toast(n ? `Izlabotas ${n} vietas` : 'Nekas nebija jālabo', 'ok'); track('word_fix', { kind: el.dataset.fix, n }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 800); }
+    catch (e) { toast('Word: ' + e.message, 'err'); }
+  },
+  wordIssuesGo() { if (current !== 'darbs') go('darbs'); setTimeout(() => focusBlock('#word-issues'), 120); },
 });
 
 /* =========================================================
