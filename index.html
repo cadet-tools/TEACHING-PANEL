@@ -571,6 +571,27 @@ body.gated{overflow:hidden}
 #ck-frame .ck-head b{display:flex;align-items:center;gap:7px}#ck-frame .ck-head svg{width:17px;height:17px}
 #ck-frame .ck-head .btn{margin-left:auto}
 #ck-frame iframe{flex:1;width:100%;border:0;background:#fff}
+.perms{display:grid;gap:8px}
+.perm{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i b s" "i a a";gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)}
+.perm-ico{grid-area:i;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);align-self:start}.perm-ico svg{width:17px;height:17px}
+.perm-b{grid-area:b;min-width:0;display:flex;flex-direction:column}.perm-b small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.perm .chip{grid-area:s;justify-self:end;white-space:nowrap}
+.perm-a{grid-area:a;display:flex;gap:8px;flex-wrap:wrap}.perm-a:empty{display:none}
+.perm-help{margin:-2px 0 4px;padding:8px 12px;border-left:3px solid var(--amber);background:var(--amber-soft);border-radius:6px;font-size:13px;line-height:1.5}
+@media (min-width:900px){.perm{grid-template-columns:auto 1fr auto auto;grid-template-areas:"i b a s"}.perm-a{justify-content:flex-end}}
+/* ---------- Pogas telefonā: vienādas, līdzinātas, nelūst ---------- */
+@media (max-width:760px){
+  .page-head{flex-direction:column;align-items:stretch;gap:12px}
+  .head-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .head-actions>.btn,.head-actions>a.btn{flex:1 1 auto;justify-content:center}
+  .btn{max-width:100%;text-align:center}
+  .card-head{flex-wrap:wrap;row-gap:8px}
+  .card-head>.seg{max-width:100%}
+  .row:not(:has(> :not(.btn))):has(> .btn + .btn)>.btn{flex:1 1 auto;justify-content:center;margin-left:0!important}
+  .stack>.btn,.card>.btn{align-self:stretch;justify-content:center}
+  .seg{flex-wrap:wrap}
+}
+@media (max-width:760px){.row>.spacer{display:none}.row:has(> .spacer)>.btn{flex:1 1 auto;justify-content:center}}
 
 </style>
 </head>
@@ -1440,7 +1461,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.6.5';
+const APP_VERSION = '6.7.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2365,6 +2386,7 @@ PAGES.iestatijumi = {
     ${hint('iestatijumi', 'Kur glabājas mani dati?', S.account ? `<ul><li>Dati glabājas <b>šajā ierīcē</b> un tiek automātiski sinhronizēti ar <b>tavu Google Drive</b> (slēptā lietotnes mapē, ko redzi tikai tu).</li><li>Pieslēdzoties ar to pašu Google kontu citā ierīcē, redzēsi tos pašus datus. Telefonam izmanto “Atvērt telefonā”.</li><li>Darba failu un vadlīniju dokumentus sinhronizē ar pogu ☁ — tā lieki neaizņemsi vietu.</li></ul>` : `<ul><li>Visi dati glabājas <b>tikai šajā pārlūkā šajā datorā</b> (localStorage un IndexedDB).</li>
       <li>Ja notīrīsi pārlūka datus vai atvērsi citā pārlūkā, datus neredzēsi. Regulāri <b>lejupielādē kopiju</b> vai <b>piesaisti failu datorā</b> (Chrome/Edge).</li>
       <li>Lai pārnestu uz citu datoru: “Lejupielādēt pilnu kopiju” → otrā datorā “Ielādēt kopiju no faila”.</li></ul>`)}
+    ${permsCardHTML()}
     <div class="grid cols-2">
       ${accountCardHTML()}
       ${profileCardHTML()}
@@ -2410,6 +2432,7 @@ PAGES.iestatijumi = {
     </div>`;
   },
   async mount() {
+    fillPerms();
     try { const e = await navigator.storage.estimate(); const p = await navigator.storage.persisted?.(); $('#storage-est').innerHTML = `Aizņemts ~${(e.usage / 1048576).toFixed(1)} MB · ${p ? '✓ aizsargāts pret automātisku dzēšanu' : 'pārlūks var notīrīt, ja trūkst vietas'}`; } catch (e) { $('#storage-est').textContent = ''; }
   },
 };
@@ -3010,7 +3033,7 @@ function colorCardHTML() {
       </div>
     </div>
     <hr class="sep">
-    <div class="row"><button class="btn sm" data-act="colorResetMode">${ico('refresh')} Atjaunot ${mode === 'dark' ? 'tumšā' : 'gaišā'} režīma krāsas</button><button class="btn sm danger" data-act="colorResetAll">Atjaunot visu</button><span class="spacer"></span>
+    <div class="row"><button class="btn sm" data-act="colorResetMode">${ico('refresh')} Atjaunot ${mode === 'dark' ? 'tumšā' : 'gaišā'} režīma krāsas</button><button class="btn sm danger" data-act="colorResetAll">Atjaunot visu</button>
       <button class="btn sm" data-act="colorExport">${ico('copy')} Kopēt tēmu</button><button class="btn sm" data-act="colorImport">${ico('upload')} Ielīmēt tēmu</button></div>
   </section>`;
 }
@@ -4385,6 +4408,53 @@ setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 if (sessionStorage.getItem('wv_updated')) { sessionStorage.removeItem('wv_updated'); setTimeout(() => toast(`WriteVibe atjaunināts uz v${APP_VERSION} ✓`, 'ok'), 3300); }
 
+/* ---------- Atļaujas (Iestatījumi) ---------- */
+function permsCardHTML() {
+  const n = notifStatus(), apple = ['ios', 'ipad'].includes(deviceInfo().os);
+  const row = (id, icon, title, desc, state, btns) => `<div class="perm" id="perm-${id}"><span class="perm-ico">${ico(icon)}</span><div class="perm-b"><b>${title}</b><small>${desc}</small></div><span class="chip ${state[0]}" data-st>${state[1]}</span><div class="perm-a">${btns}</div></div>`;
+  const ga = !!CFG.gaMeasurementId;
+  return `<section class="card" id="perms" style="margin-bottom:16px"><div class="card-head"><h2>${ico('shield')} Atļaujas</h2><button class="btn sm ghost" data-act="permsRefresh">${ico('refresh')} Pārbaudīt</button></div>
+    <p class="help" style="margin-bottom:10px">Šeit vari dot vai pārbaudīt atļaujas, kas vajadzīgas WriteVibe funkcijām. Ja kāda ir aizliegta, zem tās redzēsi, kur to ieslēgt.</p>
+    <div class="perms">
+      ${row('notif', 'alert', 'Paziņojumi', 'Brīdinājums, kad beidzas fokusa sesija — arī ja lietotne ir fonā.', n.k === 'on' ? ['ok', 'atļauts'] : n.k === 'ask' ? ['', 'nav atļauts'] : ['warn', n.k === 'install' ? 'jāinstalē' : n.k === 'denied' ? 'aizliegts' : 'nav atbalsta'],
+        n.k === 'on' ? `<button class="btn sm" data-act="notifTest">Pārbaudīt</button>` : n.k === 'ask' ? `<button class="btn sm primary" data-act="notifPerm">Atļaut</button>` : n.k === 'install' ? `<button class="btn sm primary" data-go="instalet">Kā instalēt</button>` : '')}
+      ${n.k === 'denied' || n.k === 'install' ? `<p class="perm-help">${esc(n.t)}</p>` : ''}
+      ${row('sound', 'music', 'Skaņa', 'Signāls taimera beigās. ' + (apple ? 'iPhone: pārbaudi, vai nav ieslēgts klusais režīms (slēdzis sānā).' : 'Pārliecinies, ka ierīcei ir ieslēgta skaņa.'), S.settings.sound ? ['ok', 'ieslēgta'] : ['', 'izslēgta'],
+        `<button class="btn sm ${S.settings.sound ? '' : 'primary'}" data-act="soundToggle">${S.settings.sound ? 'Izslēgt' : 'Ieslēgt'}</button><button class="btn sm" data-act="soundTest">Pārbaudīt</button>`)}
+      ${row('storage', 'database', 'Pastāvīga krātuve', 'Pārlūks neizdzēsīs WriteVibe datus, ja ierīcē pietrūkst vietas.', ['', 'pārbauda…'], `<button class="btn sm" data-act="persistAsk">Atļaut</button>`)}
+      ${row('popup', 'ext', 'Jaunas cilnes', 'Vajadzīgas CHEAKER, rīku un Google pieslēgšanās logiem.', ['', 'nav pārbaudīts'], `<button class="btn sm" data-act="popupTest">Pārbaudīt</button>`)}
+      <p class="perm-help" id="popup-help" hidden>${apple ? 'iPhone: <b>Iestatījumi → Apps → Safari</b> → izslēdz <b>Bloķēt uznirstošos logus</b>. Chrome iPhone: <b>••• → Iestatījumi → Satura iestatījumi → Bloķēt uznirstošos logus</b> → izslēdz.' : 'Adreses joslas labajā malā spied bloķēto logu ikonu → <b>Vienmēr atļaut uznirstošos logus no šīs vietnes</b>. Vai: pārlūka iestatījumi → Vietnes iestatījumi → Uznirstošie logi → atļauj šai vietnei.'} Telefonā un instalētajā lietotnē CHEAKER atveras iegultā logā, tāpēc tur šī atļauja nav obligāta.</p>
+      ${GOOGLE_ON ? row('google', 'link', 'Google konts un Drive', 'Sinhronizācija starp ierīcēm tavā Google Drive.', S.account ? (tokenValid() ? ['ok', 'pieslēgts'] : ['warn', 'jāapstiprina']) : ['', 'nav pieslēgts'],
+        S.account ? (tokenValid() ? `<button class="btn sm" data-act="cloudSync">Sinhronizēt</button>` : `<button class="btn sm primary" data-act="cloudReconnect">Apstiprināt</button>`) : `<button class="btn sm primary" data-act="acctChip">Pieslēgties</button>`) : ''}
+      ${ga ? row('stats', 'target', 'Lietošanas statistika', 'Anonīmi skaita, kuras sadaļas lieto (Google Analytics). Nav obligāta.', consent() === 'yes' ? ['ok', 'atļauta'] : ['', 'nav atļauta'],
+        consent() === 'yes' ? `<button class="btn sm" data-act="consentNo">Atsaukt</button>` : `<button class="btn sm" data-act="consentYes">Atļaut</button>`) : ''}
+    </div></section>`;
+}
+async function fillPerms() {
+  const el = $('#perm-storage'); if (!el) return;
+  const chip = el.querySelector('[data-st]'), btn = el.querySelector('button');
+  try {
+    if (!navigator.storage?.persisted) { chip.className = 'chip'; chip.textContent = 'nav atbalsta'; btn.hidden = true; return; }
+    const p = await navigator.storage.persisted();
+    chip.className = 'chip ' + (p ? 'ok' : ''); chip.textContent = p ? 'atļauta' : 'nav atļauta'; btn.hidden = p;
+  } catch (e) { }
+}
+Object.assign(ACT_EXTRA, {
+  permsRefresh() { refresh(); toast('Atļaujas pārbaudītas'); },
+  soundToggle() { S.settings.sound = !S.settings.sound; save(); if (S.settings.sound) beep(true); refresh(); },
+  async persistAsk() {
+    try { const ok = await navigator.storage.persist(); toast(ok ? 'Pastāvīgā krātuve atļauta' : 'Pārlūks pagaidām neatļāva. Tas biežāk atļauj, ja lietotne ir instalēta vai bieži lietota.', ok ? 'ok' : 'err'); } catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
+    fillPerms();
+  },
+  popupTest() {
+    const w = window.open('', '_blank', 'width=320,height=200');
+    const el = $('#perm-popup'), chip = el?.querySelector('[data-st]');
+    if (w) { try { w.document.write('<title>WriteVibe</title><p style="font:16px system-ui;padding:20px">✓ Jaunas cilnes ir atļautas. Šo logu var aizvērt.</p>'); setTimeout(() => { try { w.close(); } catch (e) { } }, 1500); } catch (e) { }
+      if (chip) { chip.className = 'chip ok'; chip.textContent = 'atļauts'; } $('#popup-help').hidden = true; toast('Jaunas cilnes ir atļautas', 'ok'); }
+    else { if (chip) { chip.className = 'chip warn'; chip.textContent = 'bloķēts'; } $('#popup-help').hidden = false; toast('Pārlūks bloķē jaunas cilnes — zemāk redzi, kā atļaut', 'err'); }
+  },
+});
+
 /* =========================================================
    MEKLĒŠANA: viss panelis vienā logā (Ctrl+K)
    Meklē sadaļās, uzdevumos, avotos, prasībās, vadlīnijās,
@@ -4401,6 +4471,7 @@ const PAGE_WORDS = {
 
 /* Rīka funkcijas — lai meklētājs atrod arī iestatījumus un pogas */
 const FEATURES = [
+  ['Atļaujas', 'Paziņojumi, skaņa, krātuve, jaunas cilnes, Google, statistika — viss vienuviet', 'iestatijumi', 'atļaujas atļaut piekļuve permissions paziņojumi skaņa krātuve uznirstošie logi cilnes popup google statistika'],
   ['Paziņojumi', 'Atļaut un pārbaudīt paziņojumus (fokusa taimera beigas)', 'fokuss', 'paziņojumi paziņojums notifikācijas atgādinājums brīdinājums push zvans', 'notifPerm'],
   ['Skaņas signāls', 'Ieslēgt un pārbaudīt skaņu taimera beigās', 'fokuss', 'skaņa skaņas signāls zvans pīkstiens beep audio pārbaudīt skaņu', 'soundTest'],
   ['Fokusa taimeris (Pomodoro)', 'Sākt fokusa sesiju vai pauzi', 'fokuss', 'taimeris pomodoro fokuss pauze minūtes sesija koncentrēšanās'],
