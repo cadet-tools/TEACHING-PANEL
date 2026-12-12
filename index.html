@@ -1194,7 +1194,7 @@ const defaultState = () => ({
   version: 5,
   profile: { name: '', workType: 'Bakalaura darbs', title: '', supervisor: '', university: '' },
   settings: {
-    deadline: '', deadlineSet: false, wordGoal: 12000, minSources: 40, foreignMin: 30, recentYears: 10,
+    deadline: '', deadlineSet: false, deadlineAt: 0, wordGoal: 12000, minSources: 40, foreignMin: 30, recentYears: 10,
     style: 'apa', refLang: 'lv', theme: 'system', editorFont: 'serif', editorSize: 18,
     cheakerUrl: 'https://cadet-tools.github.io/cheaker/',
     showQuotes: true, sound: true, customQuotes: '',
@@ -1236,7 +1236,7 @@ function migrateOld(st) {
     const td = JSON.parse(localStorage.getItem('bakalaurs_todos') || '[]');
     td.forEach(t => { const hi = t.text.trim().startsWith('!'); st.tasks.push({ id: uid(), text: t.text.replace(/^!\s*/, ''), done: !!t.done, prio: hi ? 'high' : 'med', due: '', chap: '', added: Date.now() }); });
     const set = JSON.parse(localStorage.getItem('bakalaurs_settings') || '{}');
-    if (set.deadline) { st.settings.deadline = set.deadline; st.settings.deadlineSet = true; } if (set.goal) st.settings.wordGoal = +set.goal;
+    if (set.deadline) { st.settings.deadline = set.deadline; st.settings.deadlineSet = true; st.settings.deadlineAt = Date.now(); } if (set.goal) st.settings.wordGoal = +set.goal;
     return !!(draft || src.length || td.length);
   } catch (e) { return false; }
 }
@@ -1246,7 +1246,7 @@ function load() {
   S = raw ? deepMerge(defaultState(), raw) : defaultState();
   applyGlobal(S);
   // agrāk termiņš tika uzlikts automātiski (+60 dienas) — tagad to iestata pats lietotājs
-  if (S.settings.deadline && !S.settings.deadlineSet) S.settings.deadline = '';
+  normDeadline(S);
   if (!raw && KEY === BASE_KEY && migrateOld(S)) setTimeout(() => toast('Ielādēti dati no iepriekšējās paneļa versijas'), 800);
 }
 let saveFailed = false;
@@ -1284,6 +1284,17 @@ function streak() {
   if (n > (S.stats.bestStreak || 0)) S.stats.bestStreak = n;
   return n;
 }
+// Vecās versijas pašas uzlika termiņu “šodiena + 60 d. 23:59” un sinhronizācijā to pārbīdīja uz priekšu.
+// Derīgs ir tikai lietotāja iestatītais termiņš (deadlineAt = kad iestatīts).
+function normDeadline(st) {
+  const s = st.settings || (st.settings = {});
+  if (typeof s.deadlineAt !== 'number' || (!s.deadlineAt && s.deadline)) {
+    if (!s.deadlineSet || /T23:59$/.test(s.deadline || '') || typeof s.deadlineAt !== 'number') { s.deadline = ''; s.deadlineSet = false; }
+    s.deadlineAt = s.deadlineAt || 0;
+  }
+  if (!s.deadlineSet) s.deadline = '';
+}
+function setDeadlineValue(v) { S.settings.deadline = v || ''; S.settings.deadlineSet = !!v; S.settings.deadlineAt = Date.now(); }
 function deadlineInfo() {
   const ms = S.settings.deadline ? new Date(S.settings.deadline).getTime() - Date.now() : NaN;
   return { ms, valid: !isNaN(ms), daysLeft: Math.max(1, Math.ceil(ms / 864e5)) };
@@ -1423,7 +1434,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.6';
+const APP_VERSION = '6.6.1';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -3710,8 +3721,9 @@ function mergeState(L, R) {
   out.settings.colors = clone((N.settings || {}).colors || out.settings.colors);
   // termiņš: lietotāja iestatītais vienmēr pārspēj veco automātisko
   const ls = L.settings || {}, rs = R.settings || {};
-  if (ls.deadlineSet !== rs.deadlineSet) { const src = ls.deadlineSet ? ls : rs; out.settings.deadline = src.deadline; out.settings.deadlineSet = true; }
-  if (!out.settings.deadlineSet) out.settings.deadline = '';
+  const la = typeof ls.deadlineAt === 'number' ? ls.deadlineAt : -1, ra = typeof rs.deadlineAt === 'number' ? rs.deadlineAt : -1;
+  if (la < 0 && ra < 0) { out.settings.deadline = ''; out.settings.deadlineSet = false; out.settings.deadlineAt = 0; }
+  else { const src = la >= ra ? ls : rs; out.settings.deadline = src.deadlineSet ? src.deadline : ''; out.settings.deadlineSet = !!src.deadlineSet; out.settings.deadlineAt = Math.max(la, ra, 0); }
   for (const [p, key] of Object.entries(SYNC_ARR)) {
     const a = getP(N, p) || [], b = getP(O, p) || [], ids = new Set(a.map(x => x[key]));
     setP(out, p, clone([...a, ...b.filter(x => !ids.has(x[key]))].filter(x => !tomb[x[key]])));
@@ -4261,10 +4273,10 @@ PAGES.instalet = {
 };
 function updateInstallBtn() { const b = $('#install-btn'); if (b) b.hidden = isStandalone(); }
 Object.assign(ACT_EXTRA, {
-  saveDeadline() { const v = $('#dl-in')?.value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); S.settings.deadline = v; S.settings.deadlineSet = true; save(); toast('Termiņš saglabāts'); refresh(); },
+  saveDeadline() { const v = $('#dl-in')?.value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); setDeadlineValue(v); save(); toast('Termiņš saglabāts'); refresh(); },
   setDeadline() { openModal({ narrow: true, title: 'Iesniegšanas termiņš', body: `<label class="f">Datums un laiks<input type="datetime-local" id="dl-in" value="${esc(S.settings.deadline || '')}"></label><p class="help">Termiņš katram darbam ir savs.</p>`, foot: `<button class="btn danger" data-act="clearDeadline">Noņemt termiņu</button><button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="saveDeadlineModal">Saglabāt</button>` }); },
-  saveDeadlineModal() { const v = $('#dl-in').value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); S.settings.deadline = v; S.settings.deadlineSet = true; closeModal(); save(); refresh(); },
-  clearDeadline() { S.settings.deadline = ''; S.settings.deadlineSet = false; closeModal(); save(); refresh(); },
+  saveDeadlineModal() { const v = $('#dl-in').value; if (!v) return toast('Izvēlies datumu un laiku', 'err'); setDeadlineValue(v); closeModal(); save(); refresh(); },
+  clearDeadline() { setDeadlineValue(''); closeModal(); save(); refresh(); },
   async installApp() { if (!deferredInstall) return go('instalet'); deferredInstall.prompt(); const r = await deferredInstall.userChoice.catch(() => null); track('install_prompt', { outcome: r?.outcome || 'unknown' }); deferredInstall = null; refresh(); },
   connClick() { if (!navigator.onLine) return toast('Nav interneta. Darbs turpinās — izmaiņas saglabājas šajā ierīcē un sinhronizēsies, kad savienojums atjaunosies.', 'info'); if (S.account && !tokenValid()) return reconnect(); if (S.account) return ACT.cloudSync(); go('iestatijumi'); },
 });
@@ -4625,7 +4637,7 @@ const onBind = e => {
   const el = e.target.closest('[data-bind]'); if (!el) return;
   if (e.type === 'input' && (el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const v = el.type === 'checkbox' ? el.checked : el.dataset.type === 'number' ? (+el.value || 0) : el.value;
-  setPath(el.dataset.bind, v); if (el.dataset.bind === 'settings.deadline') S.settings.deadlineSet = !!v; save();
+  setPath(el.dataset.bind, v); if (el.dataset.bind === 'settings.deadline') setDeadlineValue(v); save();
   if (el.dataset.rerender) refresh();
   if (el.dataset.bind === 'settings.editorSize') { const b = el.parentElement.querySelector('b'); if (b) b.textContent = v + 'px'; }
 };
