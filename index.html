@@ -1461,7 +1461,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.7.1';
+const APP_VERSION = '6.7.2';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2784,10 +2784,12 @@ async function sendToCheaker() {
   const v = lastVersion(); if (!v) return toast('Vispirms ieliec darba failu', 'err');
   if (location.protocol === 'file:') return toast('Savienojums ar CHEAKER darbojas, kad WriteVibe atvērts no interneta adreses, nevis no faila datorā.', 'err');
   let target; try { target = new URL(S.settings.cheakerUrl || 'https://cadet-tools.github.io/cheaker/', location.href); } catch (e) { return toast('Nepareiza CHEAKER adrese iestatījumos', 'err'); }
+  // Atsevišķa sesija: CHEAKER nerāda instruktora saglabātos darbus un nesaglabā šo
+  target.searchParams.set('from', 'writevibe'); target.searchParams.set('s', uid().slice(0, 8));
   // Logs jāatver uzreiz pēc pieskāriena — citādi pārlūks (īpaši iPhone) to bloķē. Telefonā un instalētā lietotnē — iegultā logā.
   const embed = isStandalone() || matchMedia('(max-width:760px)').matches;
   let win = null, framed = false;
-  if (!embed) win = window.open(target.href, 'cheaker');
+  if (!embed) win = window.open(target.href, 'cheaker-' + target.searchParams.get('s'));
   if (!win) { win = cheakerFrame(target.href); framed = true; }
   const job = cheakerJob = { win, framed, origin: target.origin, blob: null, name: '', vid: v.id, sent: false, ready: false };
   toast('Atver CHEAKER…', 'info'); track('cheaker_send', { mode: framed ? 'frame' : 'tab' });
