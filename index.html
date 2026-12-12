@@ -391,6 +391,43 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1p
 .preset .sw{width:22px;height:22px;border-radius:50%;border:1px solid}
 input[type=range]{accent-color:var(--accent);padding:0;border:0;box-shadow:none}
 
+/* ---------- Pieteikšanās ekrāns ---------- */
+#gate{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:20px;background:radial-gradient(1100px 600px at 50% 35%,var(--accent-soft) 0%,var(--bg) 60%);overflow:auto;transition:opacity .35s}
+#gate.out{opacity:0;pointer-events:none}
+body.gated{overflow:hidden}
+.gate-card{width:min(440px,100%);background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.12);padding:32px 28px;text-align:center}
+.gate-logo{width:72px;height:72px;margin:0 auto 14px}.gate-logo svg{width:72px;height:72px;display:block}
+.gate-card h1{font-family:var(--serif);font-size:30px;line-height:1.1}
+.gate-sub{color:var(--muted);margin:4px 0 22px}
+.gate-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;font-size:17px;font-weight:650;border-radius:12px;cursor:pointer}
+.gate-btn.google{background:var(--accent);color:var(--on-accent);border:0;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.gate-btn.google:hover{filter:brightness(1.07)}
+.gate-btn[disabled]{opacity:.7;cursor:wait}
+.gate-err{color:var(--red);font-size:14px;min-height:20px;margin:10px 0 0}
+.gate-list{list-style:none;text-align:left;margin:18px 0 0;display:flex;flex-direction:column;gap:12px;font-size:14.5px}
+.gate-list li{display:flex;gap:10px;align-items:flex-start}.gate-list svg{color:var(--accent);margin-top:2px}
+.gate-foot{font-size:12.5px;color:var(--muted);margin-top:22px}
+
+/* ---------- Sinhronizācija, piekrišana, konts, QR ---------- */
+.sync-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--blue-soft);border:1px solid color-mix(in srgb,var(--blue) 30%,transparent);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:14px}
+.sync-strip>svg{color:var(--blue)}.sync-strip span{flex:1;min-width:200px}
+#consent{position:fixed;left:18px;bottom:18px;z-index:150;width:min(460px,calc(100vw - 36px));display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 14px 40px rgba(0,0,0,.16);padding:16px;animation:tin .3s ease}
+.consent-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-2);flex:none}
+.consent-body{flex:1;min-width:220px;font-size:14px}.consent-body p{color:var(--muted);margin-top:3px;font-size:13.5px}
+.consent-acts{display:flex;gap:8px;width:100%;justify-content:flex-end}
+@media (max-width:760px){#consent{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:auto}}
+.acct{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.acct-pic{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--border)}
+.acct-ini{display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:22px}
+.qr-wrap{text-align:center}.qr{width:min(240px,70vw);margin:0 auto 14px;background:#fff;padding:10px;border-radius:12px}.qr svg{width:100%;height:auto;display:block}
+.qr-steps{text-align:left;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.cloud-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;background:var(--surface)}
+.cloud-row>div{flex:1;min-width:200px}.cloud-row>svg{color:var(--accent)}
+.cloud-row.down{border-style:solid;border-color:color-mix(in srgb,var(--blue) 40%,transparent);background:var(--blue-soft)}.cloud-row.down>svg{color:var(--blue)}
+.cloud-row.ok{border-style:solid;border-color:color-mix(in srgb,var(--green) 35%,transparent)}.cloud-row.ok>svg{color:var(--green)}
+.pp h2{font-size:17px;margin:22px 0 8px}.pp ul{padding-left:20px}.pp li{margin:4px 0}.pp p{margin:6px 0}
+.pp-sum{background:var(--accent-soft);border-radius:var(--radius-sm);padding:12px 14px}.pp-date{color:var(--muted);margin-top:18px}
+
 </style>
 </head>
 <body>
@@ -440,7 +477,7 @@ input[type=range]{accent-color:var(--accent);padding:0;border:0;box-shadow:none}
     <div class="sidebar-foot">
       <button class="mini-timer" id="mini-timer" data-go="fokuss" title="Fokusa taimeris darbojas"></button>
       <button class="nav-item" data-act="toggleTheme" title="Mainīt gaišo / tumšo režīmu"><span id="theme-ico"></span><span id="theme-label">Tumšais režīms</span></button>
-      <div class="save-pill" id="save-pill" title="Kur glabājas dati"><i class="dot" id="save-dot"></i><span id="save-text">Saglabāts pārlūkā</span></div>
+      <div class="save-pill" id="save-pill" title="Saglabāšana un sinhronizācija" data-act="pillClick" style="cursor:pointer"><i class="dot" id="save-dot"></i><span id="save-text">Saglabāts pārlūkā</span></div>
     </div>
   </aside>
   <div class="scrim" data-act="closeNav"></div>
@@ -467,7 +504,9 @@ input[type=range]{accent-color:var(--accent);padding:0;border:0;box-shadow:none}
 <input type="file" id="file-import" accept="application/json,.json" hidden>
 <input type="file" id="file-work" accept=".docx,.doc,.odt,.rtf,.pdf,.html,.htm,.txt,.md" hidden>
 <input type="file" id="file-guide" accept=".docx,.doc,.odt,.rtf,.pdf,.html,.htm,.txt,.md" multiple hidden>
+<script src="config.js"></script>
 <script>
+const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> Terminālis ir rīks akadēmiska darba izstrādei. Lai to lietotu, tu piesakies ar savu Google kontu. Tavi dati (progress, piezīmes, avoti, uzdevumi un, ja izvēlies, darba fails) glabājas <b>tavā paša Google Drive</b> slēptā lietotnes mapē un tavā ierīcē. Izstrādātājam tavi dati nav pieejami. Lietošanas statistika (Google Analytics) tiek vākta <b>tikai ar tavu piekrišanu</b>.</div>\n\n<h2>1. Pārzinis un saziņa</h2>\n<p>Rīka izstrādātājs un pārzinis attiecībā uz lietošanas statistiku: <b>Jānis Eglis</b>. Jautājumus par privātumu un datu dzēšanu var uzdot GitHub repozitorijā <a href=\"https://github.com/cadet-tools/TEACHING-PANEL\" target=\"_blank\" rel=\"noopener\">cadet-tools/TEACHING-PANEL</a> (sadaļa “Issues”).</p>\n\n<h2>2. Pieslēgšanās ar Google</h2>\n<p>Pieslēdzoties ar Google, rīks no Google saņem tavu <b>vārdu, e-pasta adresi, profila attēlu</b> un konta identifikatoru. Šie dati tiek glabāti <b>tikai tavā ierīcē</b>, lai parādītu, kurš konts ir pieslēgts, un lai pēc nejaušības neapvienotu dažādu kontu datus. Tie netiek nosūtīti izstrādātājam.</p>\n<p>Rīks pieprasa šādas Google atļaujas:</p>\n<ul>\n<li><b>openid, email, profile</b> — lai tevi identificētu un parādītu konta nosaukumu;</li>\n<li><b>drive.appdata</b> — lai saglabātu rīka datus tava Google Drive <b>slēptā lietotnes mapē</b>. Rīks <b>neredz un nevar mainīt</b> citus tavus Drive failus;</li>\n<li><b>drive.file</b> — tikai failiem, ko rīks pats izveido.</li>\n</ul>\n<p>Rīka izmantošana un datu nodošana, kas saņemti no Google API, atbilst <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener\">Google API Services User Data Policy</a>, tostarp “Limited Use” prasībām. Google lietotāju dati netiek pārdoti, netiek izmantoti reklāmai un netiek nodoti trešajām personām.</p>\n<p>Atļauju jebkurā brīdī vari atsaukt Google konta iestatījumos: <a href=\"https://myaccount.google.com/permissions\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/permissions</a>.</p>\n\n<h2>3. Kādi dati tiek glabāti un kur</h2>\n<ul>\n<li><b>Tavā Google Drive (slēptā lietotnes mapē):</b> iestatījumi, profils, uzdevumi, avoti, prasību saraksts, piezīmes, vadītāja piezīmes, versiju vēsture un statistika. Ja izvēlies pogu ☁, tur tiek saglabāts arī darba fails un vadlīniju dokumenti. Datus redzi tikai tu, un tie aizņem vietu tavā Google kvotā.</li>\n<li><b>Tavā ierīcē (pārlūka localStorage un IndexedDB):</b> tie paši dati, lai rīks darbotos ātri un bezsaistē, kā arī ieliktais darba fails un tā nolasītais teksts.</li>\n<li><b>Kešatmiņā (service worker):</b> tikai paša rīka faili darbam bezsaistē. Tavi dati tajā netiek glabāti.</li>\n</ul>\n<p>Izstrādātājam <b>nav servera</b>, kurā glabātos lietotāju dati.</p>\n\n<h2>4. Lietošanas statistika (Google Analytics 4)</h2>\n<p>Ja <b>piekrīti</b> (piekrišanas logā vai iestatījumos), rīks izmanto Google Analytics 4, lai izstrādātājs redzētu, cik cilvēku rīku lieto un kuras funkcijas ir noderīgas. Bez piekrišanas Google Analytics netiek ielādēts un sīkdatnes netiek izmantotas.</p>\n<ul>\n<li><b>Kas tiek vākts:</b> apmeklētās sadaļas, galvenās darbības (piem., “darbs ielikts”, “avots pievienots”, “CHEAKER pārbaude”), ierīces un pārlūka veids, aptuvena atrašanās vieta (valsts/pilsēta) un pseidonīms lietotāja identifikators, kas iegūts ar vienvirziena šifrēšanu (SHA-256) no Google konta ID. Tas ļauj saskaitīt lietotājus, neredzot, kas viņi ir.</li>\n<li><b>Kas netiek vākts:</b> tavs vārds, e-pasts, darba saturs, avoti, piezīmes un faili.</li>\n<li><b>Sīkdatnes:</b> <code>_ga</code> un <code>_ga_*</code> (Google Analytics). Tās tiek iestatītas tikai pēc piekrišanas.</li>\n<li><b>Glabāšanas laiks:</b> saskaņā ar Google Analytics iestatījumiem (līdz 14 mēnešiem).</li>\n<li><b>Apstrādātājs:</b> Google Ireland Limited. Dati var tikt nosūtīti ārpus ES saskaņā ar Google līguma standartklauzulām un ES–ASV datu privātuma regulējumu. Sk. <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">Google privātuma politiku</a>.</li>\n<li><b>Tiesiskais pamats:</b> tava piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu vari atsaukt jebkurā brīdī: <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n</ul>\n\n<h2>5. Citi ārējie pakalpojumi</h2>\n<ul>\n<li><b>GitHub Pages:</b> rīka mitināšana. GitHub var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener\">GitHub privātuma paziņojumu</a>).</li>\n<li><b>cdnjs.cloudflare.com:</b> PDF, Word un QR bibliotēku ielāde. Tavi faili netiek sūtīti.</li>\n<li><b>Crossref un Open Library:</b> tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li>\n<li><b>CHEAKER</b> (cadet-tools.github.io/cheaker): spiežot “Pārbaudīt CHEAKER”, darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> (bez servera), un atpakaļ tiek saņemts tikai rezultāta kopsavilkums.</li>\n<li>Saites, ko atver pats (datu bāzes, mūzika u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgo vietņu noteikumi.</li>\n</ul>\n\n<h2>6. Tavas tiesības un iespējas</h2>\n<ul>\n<li><b>Piekļūt un eksportēt:</b> <i>Iestatījumi → Lejupielādēt pilnu kopiju</i> (viss vienā failā).</li>\n<li><b>Dzēst no Google Drive:</b> <i>Iestatījumi → Dzēst manus datus no Google Drive</i>, vai atsauc rīka piekļuvi Google konta iestatījumos.</li>\n<li><b>Dzēst no ierīces:</b> <i>Izrakstīties un notīrīt šo ierīci</i> vai <i>Dzēst visus datus</i>.</li>\n<li><b>Atsaukt statistikas piekrišanu:</b> <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n<li>Tev ir tiesības iesniegt sūdzību Datu valsts inspekcijā (<a href=\"https://www.dvi.gov.lv\" target=\"_blank\" rel=\"noopener\">dvi.gov.lv</a>).</li>\n</ul>\n\n<h2>7. Citu personu dati</h2>\n<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām izmantot anonimizētus datus.</p>\n\n<h2>8. Bērni</h2>\n<p>Rīks ir paredzēts studentiem un pieaugušajiem. Google konta lietošanai piemēro Google vecuma prasības.</p>\n\n<h2>9. Izmaiņas</h2>\n<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā ar jaunu spēkā stāšanās datumu.</p>\n<p class=\"pp-date\">Spēkā no 2026. gada 12. decembra.</p>\n";
 /* =========================================================
    ACAD — akadēmiska darba pārbaude (kopīgs modulis)
    Izmanto CHEAKER (cadet-tools/cheaker) un Terminālis (cadet-tools/teaching-panel).
@@ -956,6 +995,7 @@ const defaultState = () => ({
   pomo: { mode: 'focus', dur: 25, endAt: null, left: null, task: '' },
   radios: [{ id: uid(), name: 'Lofi Girl — lofi hip hop radio', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' }],
   hintsSeen: {}, lastBackup: null, fsName: '', ui: { sideHidden: false },
+  account: null, meta: { updatedAt: 0, lastRemote: 0, tomb: {} },
 });
 
 /* ---------- Stāvoklis ---------- */
@@ -994,7 +1034,7 @@ const persist = debounce(() => {
   catch (e) { saveFailed = true; toast('Pārlūka atmiņa ir pilna! Lejupielādē kopiju (Iestatījumi → Dati).', 'err'); }
   setSaving(false); writeFsSoon();
 }, 450);
-function save() { setSaving(true); persist(); }
+function save() { markChanged(); setSaving(true); persist(); }
 function setSaving(b) {
   const dot = $('#save-dot'); if (dot) dot.classList.toggle('busy', b);
   updateSavePill();
@@ -1099,11 +1139,11 @@ function render() {
   renderNav();
   $('#top-title').textContent = PAGE_TITLES[current] || 'Terminālis';
   const main = $('#main');
-  main.innerHTML = PAGES[current].render() + footerHTML();
-  PAGES[current].mount?.();
+  main.innerHTML = syncStripHTML() + PAGES[current].render() + footerHTML();
+  PAGES[current].mount?.(); trackPage();
   window.scrollTo(0, 0);
 }
-function refresh() { const y = window.scrollY; renderNav(); $('#main').innerHTML = PAGES[current].render() + footerHTML(); PAGES[current].mount?.(); window.scrollTo(0, y); }
+function refresh() { const y = window.scrollY; renderNav(); $('#main').innerHTML = syncStripHTML() + PAGES[current].render() + footerHTML(); PAGES[current].mount?.(); window.scrollTo(0, y); }
 
 /* ---------- Motivācija ---------- */
 const QUOTES = [
@@ -1158,7 +1198,7 @@ const checkAch = debounce(() => {
 function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : h < 18 ? 'Labdien' : 'Labvakar'; }
 const PAGES = {};
 const ACT_EXTRA = {};
-const APP_VERSION = '5.4';
+const APP_VERSION = '6.0';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>Terminālis</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1341,7 +1381,7 @@ function pomoFinish() {
   p.endAt = null; p.left = null;
   if (wasFocus) { const d = today(); d.pomos = (d.pomos || 0) + 1; d.focus = (d.focus || 0) + p.dur; S.stats.totalPomos = (S.stats.totalPomos || 0) + 1; p.mode = 'break'; p.dur = d.pomos % 4 === 0 ? 15 : 5; }
   else { p.mode = 'focus'; p.dur = 25; }
-  save(); beep(); checkAch();
+  save(); beep(); checkAch(); if (wasFocus) track('pomo_done', { minutes: p.dur || 0 });
   const msg = wasFocus ? 'Fokusa sesija pabeigta! Laiks pauzei.' : 'Pauze beigusies. Atpakaļ pie darba!';
   toast(msg);
   try { if (Notification.permission === 'granted') new Notification('Terminālis', { body: msg }); } catch (e) { }
@@ -1872,7 +1912,7 @@ async function addGuideFiles(files) {
       const id = uid(), doc = { id, name: file.name, kind, pages, added: Date.now() };
       await idb.put('docs', doc); await idb.put('files', { id, name: file.name, blob: file });
       DOCS.set(id, doc); S.guidelines.push({ id, name: file.name, kind, pages: pages.length, added: doc.added, use: true });
-      save(); toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
+      save(); track('guide_upload', { format: kind }); toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
     } catch (e) { console.error(e); toast(`Neizdevās nolasīt ${file.name}: ${e.message}`, 'err'); }
   }
   if (current === 'vadlinijas') refresh();
@@ -1929,7 +1969,7 @@ PAGES.vadlinijas = {
         <div class="card-head"><h2>${ico('file')} Dokumenti</h2><span class="muted small">${docs.length}</span></div>
         <div class="drop" id="drop" data-act="pickGuide">${ico('upload', 'style="width:28px;height:28px"')}<div style="margin-top:6px"><b>Ievelc failu šeit</b> vai uzspied, lai izvēlētos</div><div class="small">PDF · DOCX · DOC · ODT · RTF · HTML · TXT</div></div>
         <div class="list" style="margin-top:12px">${docs.map(g => `<div class="item"><input type="checkbox" ${g.use !== false ? 'checked' : ''} data-act="guideUse" data-id="${g.id}" title="Iekļaut izvilkumā" style="margin-top:3px"><div class="body"><div class="title">${esc(g.name)}</div><div class="meta"><span class="chip">${g.kind.toUpperCase()}</span><span>${g.pages} ${g.kind === 'pdf' ? 'lpp.' : 'daļas'}</span><span>${fmtDate(g.added)}</span></div></div>
-          <div class="acts"><button class="btn sm icon" data-act="openDoc" data-id="${g.id}" data-page="1" title="Skatīt">${ico('eye')}</button><button class="btn sm icon danger" data-act="delGuide" data-id="${g.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('')}</div>
+          <div class="acts">${!DOCS.has(g.id) ? `<button class="btn sm primary" data-act="cloudGuideDown" data-id="${g.id}" title="Lejupielādēt no tava Google Drive">${ico('download')} No Drive</button>` : `${S.account && !g.cloud ? `<button class="btn sm icon" data-act="cloudGuideUp" data-id="${g.id}" title="Sinhronizēt uz citām ierīcēm (tavs Google Drive)">☁</button>` : g.cloud ? '<span class="chip ok" title="Pieejams arī citās ierīcēs">☁ ✓</span>' : ''}<button class="btn sm icon" data-act="openDoc" data-id="${g.id}" data-page="1" title="Skatīt">${ico('eye')}</button>`}<button class="btn sm icon danger" data-act="delGuide" data-id="${g.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('')}</div>
       </section>
       <section class="card">
         <div class="card-head"><h2>${ico('search')} Meklēt vadlīnijās</h2></div>
@@ -2019,10 +2059,11 @@ PAGES.iestatijumi = {
     const seg = (path, opts) => `<div class="seg">${opts.map(([k, l]) => `<button class="${getPath(path) === k ? 'on' : ''}" data-act="setSeg" data-path="${path}" data-k="${k}">${l}</button>`).join('')}</div>`;
     return `
     <div class="page-head"><div><h1>Iestatījumi un dati</h1><p>Viss saglabājas automātiski</p></div></div>
-    ${hint('iestatijumi', 'Kur glabājas mani dati?', `<ul><li>Visi dati glabājas <b>tikai šajā pārlūkā šajā datorā</b> (localStorage un IndexedDB). Uz serveri nekas netiek sūtīts — arī tad, ja panelis atvērts no GitHub.</li>
-      <li>Ja notīrīsi pārlūka vēsturi/datus vai atvērsi citā pārlūkā, datus neredzēsi. Tāpēc regulāri <b>lejupielādē kopiju</b> vai <b>piesaisti failu datorā</b> (Chrome/Edge), kurā izmaiņas saglabāsies automātiski.</li>
-      <li>Lai pārnestu uz citu datoru: šeit “Lejupielādēt pilnu kopiju” → otrā datorā “Ielādēt kopiju no faila”.</li></ul>`)}
+    ${hint('iestatijumi', 'Kur glabājas mani dati?', S.account ? `<ul><li>Dati glabājas <b>šajā ierīcē</b> un tiek automātiski sinhronizēti ar <b>tavu Google Drive</b> (slēptā lietotnes mapē, ko redzi tikai tu).</li><li>Pieslēdzoties ar to pašu Google kontu citā ierīcē, redzēsi tos pašus datus. Telefonam izmanto “Atvērt telefonā”.</li><li>Darba failu un vadlīniju dokumentus sinhronizē ar pogu ☁ — tā lieki neaizņemsi vietu.</li></ul>` : `<ul><li>Visi dati glabājas <b>tikai šajā pārlūkā šajā datorā</b> (localStorage un IndexedDB).</li>
+      <li>Ja notīrīsi pārlūka datus vai atvērsi citā pārlūkā, datus neredzēsi. Regulāri <b>lejupielādē kopiju</b> vai <b>piesaisti failu datorā</b> (Chrome/Edge).</li>
+      <li>Lai pārnestu uz citu datoru: “Lejupielādēt pilnu kopiju” → otrā datorā “Ielādēt kopiju no faila”.</li></ul>`)}
     <div class="grid cols-2">
+      ${accountCardHTML()}
       <section class="card"><div class="card-head"><h2>${ico('pen')} Darbs un profils</h2></div><div class="form-grid">
         <label class="f">Tavs vārds<input data-bind="profile.name" value="${esc(p.name)}" placeholder="Vārds Uzvārds"></label>
         <label class="f">Darba veids<select data-bind="profile.workType">${['Bakalaura darbs', 'Maģistra darbs', 'Diplomdarbs', 'Kursa darbs', 'Promocijas darbs', 'Cits darbs'].map(x => `<option ${p.workType === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -2076,7 +2117,7 @@ async function exportAll() {
   for (const f of files) if (f.blob) filesOut.push({ id: f.id, name: f.name, data: await blobToDataURL(f.blob) });
   S.lastBackup = Date.now();
   download(JSON.stringify({ app: 'terminalis', version: 5, exported: new Date().toISOString(), state: S, docs, files: filesOut, snapshots: snaps }), `terminalis-kopija-${dKey()}.json`, 'application/json');
-  save(); toast('Kopija lejupielādēta'); if (current === 'parskats' || current === 'iestatijumi') refresh();
+  save(); track('export_backup'); toast('Kopija lejupielādēta'); if (current === 'parskats' || current === 'iestatijumi') refresh();
 }
 async function importFile(file) {
   try {
@@ -2103,6 +2144,7 @@ async function writeFs() {
 }
 function updateSavePill() {
   const t = $('#save-text'); if (!t) return;
+  if (syncLabel()) return updateSyncUI();
   t.textContent = saveFailed ? 'Kļūda — atmiņa pilna!' : fsHandle ? (fsNeedsPerm ? 'Pārlūkā · failam vajag atļauju' : 'Saglabāts pārlūkā un datorā') : 'Saglabāts pārlūkā';
 }
 
@@ -2184,20 +2226,8 @@ PAGES.par = {
 };
 PAGES.privatums = {
   render() {
-    const sec = (t, b) => `<section class="card"><h2 style="font-size:16px;margin-bottom:8px">${t}</h2><div class="small stack" style="gap:6px">${b}</div></section>`;
-    return `
-    <div class="page-head"><div><h1>Privātuma politika</h1><p>Spēkā no 2026. gada 12. decembra · Terminālis v${APP_VERSION}</p></div></div>
-    <div class="warn-box" style="background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)">${ico('shield')}<div><b>Īsumā:</b> Terminālis nevāc personas datus. Viss, ko ievadi vai ieliec (darba fails, avoti, piezīmes, vadlīnijas), glabājas <b>tikai tavā pārlūkā tavā ierīcē</b>. Rīkam nav servera daļas, kontu, sīkdatņu, reklāmu vai analītikas.</div></div>
-    <div class="grid cols-2">
-      ${sec('1. Pārzinis un saziņa', `<p>Rīka izstrādātājs: <b>Jānis Eglis</b>. Jautājumus par privātumu var uzdot GitHub repozitorijā <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">cadet-tools/TEACHING-PANEL</a>.</p><p>Izstrādātājam nav piekļuves taviem datiem. Tie netiek nosūtīti izstrādātājam vai citām personām.</p>`)}
-      ${sec('2. Kādi dati tiek glabāti un kur', `<ul style="padding-left:18px"><li><b>localStorage</b>: iestatījumi, profils (vārds, darba nosaukums, ja to ieraksti), uzdevumi, avoti, prasību saraksts, versiju kopsavilkumi, statistika.</li><li><b>IndexedDB</b>: ieliktais darba fails un tā nolasītais teksts, vadlīniju dokumenti, kopijas, piesaistītā faila atļauja.</li><li><b>Kešatmiņa (service worker)</b>: tikai paša rīka faili (lapa, ikonas, bibliotēkas) darbam bezsaistē. Tavi dati tajā netiek glabāti.</li></ul><p>Dati paliek ierīcē, līdz tos izdzēs pats vai notīrīsi pārlūka datus.</p>`)}
-      ${sec('3. Ārējie pieprasījumi', `<p>Rīks sazinās ar ārējiem pakalpojumiem tikai šādos gadījumos:</p><ul style="padding-left:18px"><li><b>GitHub Pages</b>: rīka ielāde. GitHub kā mitinātājs var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privātuma paziņojumu</a>).</li><li><b>cdnjs.cloudflare.com</b>: PDF un Word lasīšanas bibliotēku ielāde, kad pirmo reizi ieliec šādu failu. Tavs fails netiek sūtīts.</li><li><b>Crossref</b> un <b>Open Library</b>: tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li><li>Saites, ko atver pats (datu bāzes, mūzika, likumi.lv u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgās vietnes noteikumi.</li></ul>`)}
-      ${sec('4. Savienojums ar CHEAKER', `<p>Spiežot “Pārbaudīt CHEAKER”, tavs darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> ar <code>postMessage</code>. Fails netiek augšupielādēts serverī. Panelis failu nosūta tikai uz adresi, kas norādīta iestatījumos (noklusējums: cadet-tools.github.io/cheaker).</p><p>CHEAKER atpakaļ nosūta tikai rezultāta kopsavilkumu (pazīmju līmenis, stila indekss, skaitļi). Uz pašu CHEAKER attiecas tā privātuma politika (cilne “Privātums”).</p>`)}
-      ${sec('5. Sīkdatnes un izsekošana', `<p>Rīks neizmanto sīkdatnes, analītiku, reklāmas vai citus izsekošanas rīkus un neveido lietotāja profilu.</p>`)}
-      ${sec('6. Tavas iespējas', `<ul style="padding-left:18px"><li><b>Eksportēt</b> visus datus vienā failā: <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi → Lejupielādēt pilnu kopiju</a>.</li><li><b>Dzēst</b> visus datus: <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi → Dzēst visus datus</a>, vai notīrot pārlūka vietnes datus.</li><li>Pēc izvēles <b>piesaistīt failu datorā</b>, kur dati tiek saglabāti tavā izvēlētajā vietā. Tavā datorā vai mākoņmapē tos pārvaldi pats.</li></ul>`)}
-      ${sec('7. Citu personu dati', `<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām panelī un ieliktajā failā izmantot anonimizētus datus.</p>`)}
-      ${sec('8. Izmaiņas', `<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā un GitHub repozitorijā ar jaunu spēkā stāšanās datumu.</p>`)}
-    </div>`;
+    return `<div class="page-head"><div><h1>Privātuma politika</h1><p>Terminālis v${APP_VERSION} · <a href="privacy.html" target="_blank" rel="noopener">atvērt atsevišķā lapā</a></p></div></div>
+    <section class="card pp">${PRIVACY_HTML}</section>`;
   },
 };
 
@@ -2389,13 +2419,13 @@ async function addWorkFile(file) {
     const acad = ACAD.analyze(units);
     if (acad.words < 30) toast('Failā gandrīz nav teksta (skenēts PDF?). Analīze būs nepilnīga.', 'err');
     const mainText = acad.mainText; delete acad.mainText;
-    WORK = { id: '__work', name: file.name, units, acad, mainText, headings };
+    WORK = { id: '__work', name: file.name, units, acad, mainText, headings, addedAt: Date.now() };
     await idb.put('docs', WORK);
     await idb.put('files', { id: '__workfile', name: file.name, blob: file });
     const prev = lastVersion();
     const v = { id: uid(), at: Date.now(), name: file.name, kind, size: file.size, words: acad.words, mainWords: acad.mainWords, pagesEst: acad.pagesEst, cites: acad.cites, refs: acad.refsCount, orphan: acad.orphan.length, uncited: acad.uncited.length, counts: acad.counts, headings, cheaker: null };
     S.work.versions.unshift(v); S.work.versions = S.work.versions.slice(0, 100);
-    trackWords(); save(); checkAch();
+    trackWords(); save(); checkAch(); track('work_upload', { format: kind, words: acad.mainWords });
     toast(prev ? `Jauna versija: ${nf(v.mainWords)} vārdi (${v.mainWords - (prev.mainWords || 0) >= 0 ? '+' : ''}${nf(v.mainWords - (prev.mainWords || 0))})` : `Darbs ielikts: ${nf(v.mainWords)} vārdi pamattekstā`);
     if (current === 'darbs' || current === 'parskats' || current === 'parbaude') refresh();
   } catch (e) { console.error(e); toast('Neizdevās nolasīt failu: ' + e.message, 'err'); }
@@ -2411,7 +2441,7 @@ async function sendToCheaker() {
   const win = window.open(target.href, 'cheaker');
   if (!win) return toast('Pārlūks bloķēja jaunu cilni — atļauj uznirstošos logus šai lapai', 'err');
   cheakerJob = { win, origin: target.origin, blob: f.blob, name: f.name, vid: v.id, sent: false };
-  toast('Atver CHEAKER…');
+  toast('Atver CHEAKER…'); track('cheaker_send');
   setTimeout(() => { if (cheakerJob && !cheakerJob.sent && cheakerJob.vid === v.id) toast('CHEAKER neatbildēja. Ja tas atvērās, ievelc failu tajā pats.', 'err'); }, 15000);
 }
 window.addEventListener('message', async ev => {
@@ -2450,6 +2480,7 @@ PAGES.darbs = {
       <section class="card stat"><div class="label">${ico('link', 'style="width:15px;height:15px"')} Atsauces / avoti</div><div class="value">${v.cites} <small>/ ${v.refs}</small></div>${v.orphan ? `<span class="chip err" style="align-self:flex-start">${v.orphan} bez avota</span>` : v.refs ? '<span class="chip ok" style="align-self:flex-start">sakrīt</span>' : '<span class="muted small">saraksts nav atrasts</span>'}</section>
       <section class="card stat"><div class="label">${ico('shield', 'style="width:15px;height:15px"')} CHEAKER</div>${v.cheaker ? `<div class="value" style="font-size:20px">${esc(v.cheaker.level)}</div><span class="chip ${LEVEL[v.cheaker.level]?.[0] || ''}" style="align-self:flex-start">${v.cheaker.style != null ? 'stila indekss ' + v.cheaker.style + '/100' : esc(LEVEL[v.cheaker.level]?.[1] || '')}</span>` : `<div class="value" style="font-size:18px;color:var(--muted)">nav pārbaudīts</div><button class="btn sm" data-act="toCheaker" style="align-self:flex-start">Pārbaudīt</button>`}</section>
     </div>
+    ${cloudWorkRow()}
     ${!v.headings && /\.(docx|odt|doc)$/i.test(v.name) ? warnBox('Word failā netika atrasti <b>virsrakstu stili</b> (Virsraksts 1/2/3), tāpēc nodaļas noteiktas aptuveni. Word izmanto stilus “Virsraksts 1” nodaļām — tas vajadzīgs arī automātiskajam saturam.') : ''}
     <div class="grid dash">
       <section class="card span-8">
@@ -2497,6 +2528,16 @@ PAGES.darbs = {
   },
 };
 function readiness() { const ch = workChapters(); if (!ch.length) return 0; return Math.round(ch.reduce((a, t) => a + ST[S.work.status[norm(t)] || 'todo'][2], 0) / ch.length); }
+
+function cloudWorkRow() {
+  if (!GOOGLE_ON || !S.account) return '';
+  const sy = S.work.synced;
+  if (sy && (!WORK || (WORK.syncedAt !== sy.at && (WORK.addedAt || 0) < sy.at)))
+    return `<div class="cloud-row down">${ico('download')}<div><b>Citā ierīcē sinhronizēts darba fails</b><div class="small muted">${esc(sy.name)} · ${fmtDT(sy.at)}</div></div><button class="btn sm primary" data-act="cloudWorkDown">Lejupielādēt šajā ierīcē</button></div>`;
+  if (WORK && sy && WORK.syncedAt === sy.at) return `<div class="cloud-row ok">${ico('check')}<div><b>Darba fails pieejams arī citās tavās ierīcēs</b><div class="small muted">${esc(sy.name)} · ${fmtDT(sy.at)}</div></div></div>`;
+  if (WORK) return `<div class="cloud-row">${ico('upload')}<div><b>Vēlies redzēt šo darbu arī telefonā vai citā datorā?</b><div class="small muted">Fails tiks saglabāts tavā Google Drive slēptā mapē. Progress un vēsture sinhronizējas arī bez tā.</div></div><button class="btn sm" data-act="cloudWorkUp">☁ Sinhronizēt failu</button></div>`;
+  return '';
+}
 
 /* =========================================================
    KRĀSAS: pilna tēmas pielāgošana (gaišajam un tumšajam režīmam)
@@ -2621,7 +2662,7 @@ document.addEventListener('change', e => { if (e.target.dataset.color || e.targe
 function redrawColorCard() { const card = $('#color-card'); if (!card) return; const y = window.scrollY; card.outerHTML = colorCardHTML(); window.scrollTo(0, y); }
 Object.assign(ACT_EXTRA, {
   colorMode(el) { S.settings.theme = el.dataset.k; applyTheme(); save(); redrawColorCard(); },
-  colorPreset(el) { const [n, l, d] = COLOR_PRESETS[+el.dataset.i]; S.settings.colors = { light: { ...l }, dark: { ...d } }; applyColors(); save(); redrawColorCard(); toast(`Tēma “${n}” lietota abiem režīmiem`); },
+  colorPreset(el) { const [n, l, d] = COLOR_PRESETS[+el.dataset.i]; S.settings.colors = { light: { ...l }, dark: { ...d } }; applyColors(); save(); redrawColorCard(); track('theme_preset', { name: n }); toast(`Tēma “${n}” lietota abiem režīmiem`); },
   colorReset(el) { setColor(el.dataset.k, DEFAULT_COLORS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][el.dataset.k]); redrawColorCard(); },
   colorResetMode() { const m = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; S.settings.colors = { ...(S.settings.colors || {}), [m]: {} }; applyColors(); save(); redrawColorCard(); },
   colorResetAll() { if (!confirm('Atjaunot visas krāsas un noapaļojumu uz noklusējumu?')) return; S.settings.colors = { light: {}, dark: {} }; S.settings.radius = 14; applyColors(); save(); redrawColorCard(); },
@@ -2633,6 +2674,368 @@ Object.assign(ACT_EXTRA, {
     catch (e) { toast('Tas nav derīgs tēmas kods', 'err'); }
   },
 });
+
+/* =========================================================
+   MĀKONIS: Google pieteikšanās, sinhronizācija lietotāja paša
+   Google Drive (slēptā lietotnes mapē), QR telefonam, GA4.
+   Izstrādātājam serveris nav vajadzīgs — katrs lietotājs
+   izmanto savu Google kontu un savu Drive vietu.
+   ========================================================= */
+const CFG = window.TERMINALIS_CONFIG || {};
+const GOOGLE_ON = !!(CFG.googleClientId && /apps\.googleusercontent\.com$/.test(CFG.googleClientId));
+const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
+const DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+const STATE_FILE = 'terminalis-state.json';
+const LOCAL_ONLY = ['account', 'ui', 'pomo', 'fsName', 'chapters', 'activeChapter', 'srcQuery', 'srcFilter', 'srcSort', 'taskFilter', 'chkFilter', 'chkLevel'];
+const SYNC_ARR = { tasks: 'id', sources: 'id', checklist: 'id', databases: 'id', radios: 'id', guidelines: 'id', 'work.versions': 'id', 'work.feedback': 'id' };
+const hintParam = new URLSearchParams(location.search).get('hint') || '';
+const isLocalDev = () => location.protocol === 'file:';
+let gTok = null, gExp = 0, tokenClient = null, syncState = 'off', syncMsg = '', lastSync = 0, syncing = false, syncAgain = false, syncApplying = false, prevIds = null, pendingRemote = false;
+const tokenValid = () => !!gTok && Date.now() < gExp;
+const getP = (o, p) => p.split('.').reduce((x, k) => x?.[k], o);
+const setP = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); ks.reduce((x, k) => (x[k] = x[k] || {}), o)[last] = v; };
+const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
+
+/* ---------- Izmaiņu uzskaite (dzēsto ierakstu “kapakmeņi”) ---------- */
+function collectIds() { const o = {}; for (const [p, k] of Object.entries(SYNC_ARR)) o[p] = new Set((getP(S, p) || []).map(x => x[k])); return o; }
+function markChanged() {
+  if (syncApplying || !S) return;
+  S.meta = S.meta || { updatedAt: 0, lastRemote: 0, tomb: {} }; S.meta.tomb = S.meta.tomb || {};
+  S.meta.updatedAt = Date.now();
+  const cur = collectIds();
+  if (prevIds) for (const p in prevIds) for (const id of prevIds[p]) if (!cur[p].has(id)) S.meta.tomb[id] = Date.now();
+  prevIds = cur; scheduleSync();
+}
+const scheduleSync = debounce(() => { if (S.account && tokenValid()) syncNow(); else if (S.account && GOOGLE_ON) setSync('auth'); }, 3500);
+function persistRaw() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+
+/* ---------- Google pieteikšanās ---------- */
+async function ensureGis() { if (!window.google?.accounts?.oauth2) await loadScript('https://accounts.google.com/gsi/client'); }
+function requestToken() {
+  return new Promise(async (resolve, reject) => {
+    try { await ensureGis(); } catch (e) { return reject(new Error('Neizdevās sazināties ar Google. Pārbaudi interneta savienojumu.')); }
+    if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CFG.googleClientId, scope: SCOPES, callback: () => { } });
+    tokenClient.callback = r => {
+      if (r.error) return reject(new Error(r.error === 'access_denied' ? 'Pieslēgšanās tika atcelta.' : (r.error_description || r.error)));
+      if (!google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.appdata')) return reject(new Error('Netika atļauta piekļuve Google Drive. Mēģini vēlreiz un atstāj atzīmētu atļauju “skatīt un pārvaldīt lietotnes datus” — tur glabāsies tikai šī rīka dati.'));
+      gTok = r.access_token; gExp = Date.now() + ((+r.expires_in || 3600) - 120) * 1000; resolve(gTok);
+    };
+    tokenClient.error_callback = e => reject(new Error(e.type === 'popup_closed' ? 'Google logs tika aizvērts. Mēģini vēlreiz.' : e.type === 'popup_failed_to_open' ? 'Pārlūks bloķēja Google logu — atļauj uznirstošos logus šai lapai.' : 'Neizdevās pieslēgties (' + e.type + ').'));
+    tokenClient.requestAccessToken({ prompt: S.account ? '' : 'select_account', login_hint: S.account?.email || hintParam || undefined });
+  });
+}
+async function gfetch(url, opt = {}) {
+  if (!tokenValid()) throw Object.assign(new Error('auth'), { auth: true });
+  const r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + gTok } });
+  if (r.status === 401) { gTok = null; throw Object.assign(new Error('auth'), { auth: true }); }
+  if (!r.ok) throw new Error('Google Drive kļūda ' + r.status);
+  return r;
+}
+async function sha(text) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32); }
+
+async function googleLogin(btn) {
+  const err = $('#gate-err'); if (err) err.textContent = '';
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.innerHTML = 'Pieslēdzas…'; }
+  try {
+    await requestToken();
+    const info = await (await gfetch('https://www.googleapis.com/oauth2/v3/userinfo')).json();
+    if (S.account && S.account.sub !== info.sub) {
+      // cits konts šajā ierīcē — iepriekšējā konta dati netiek sajaukti
+      const keepTheme = S.settings.theme; S = defaultState(); S.settings.theme = keepTheme;
+      for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); DOCS.clear(); WORK = null;
+    }
+    S.account = { sub: info.sub, uid: await sha('terminalis:' + info.sub), email: info.email || '', name: info.name || info.email || 'Lietotājs', picture: info.picture || '', since: S.account?.since || Date.now() };
+    persistRaw(); closeGate();
+    await syncNow(true);
+    gaIdentify(); track('login', { method: 'Google' });
+    toast(`Sveiks, ${S.account.name.split(' ')[0]}! Dati sinhronizējas ar tavu Google kontu.`);
+    initConsent();
+  } catch (e) {
+    console.warn(e);
+    if (err) err.textContent = e.message; else toast(e.message, 'err');
+  } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = btn.dataset.label; } }
+}
+async function reconnect() { try { await requestToken(); await syncNow(true); } catch (e) { toast(e.message, 'err'); } }
+
+/* ---------- Drive (appDataFolder) ---------- */
+async function dFind(name) {
+  const q = encodeURIComponent(`name='${name.replace(/'/g, "\\'")}'`);
+  const r = await (await gfetch(`${DRIVE}/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime,size,appProperties)&pageSize=10`)).json();
+  return (r.files || [])[0] || null;
+}
+async function dList() { const r = await (await gfetch(`${DRIVE}/files?spaces=appDataFolder&fields=files(id,name,size)&pageSize=1000`)).json(); return r.files || []; }
+async function dRead(id, as = 'json') { const r = await gfetch(`${DRIVE}/files/${id}?alt=media`); return as === 'json' ? r.json() : r.blob(); }
+async function dWrite(name, body, mime, id) {
+  const blob = body instanceof Blob ? body : new Blob([body], { type: mime });
+  if (id) { await gfetch(`${UPLOAD}/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': mime || 'application/octet-stream' }, body: blob }); return id; }
+  const fd = new FormData();
+  fd.append('metadata', new Blob([JSON.stringify({ name, parents: ['appDataFolder'] })], { type: 'application/json' }));
+  fd.append('file', blob);
+  return (await (await gfetch(`${UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', body: fd })).json()).id;
+}
+async function dDelete(id) { await gfetch(`${DRIVE}/files/${id}`, { method: 'DELETE' }).catch(() => { }); }
+async function dPut(name, body, mime) { const f = await dFind(name); return dWrite(name, body, mime, f?.id); }
+
+/* ---------- Sapludināšana ---------- */
+const uniqBy = (arr, f) => { const s = new Set(); return arr.filter(x => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); };
+function mergeState(L, R) {
+  const lt = L.meta?.updatedAt || 0, rt = R.meta?.updatedAt || 0;
+  const rNewer = rt > lt || !L.meta?.lastRemote;
+  const N = rNewer ? R : L, O = rNewer ? L : R;
+  const out = clone(L);
+  const tomb = { ...(L.meta?.tomb || {}) }; for (const [k, v] of Object.entries(R.meta?.tomb || {})) tomb[k] = Math.max(tomb[k] || 0, v);
+  const cut = Date.now() - 120 * 864e5; for (const k in tomb) if (tomb[k] < cut) delete tomb[k];
+  for (const k of ['profile', 'scratch', 'phrases']) if (N[k] !== undefined) out[k] = clone(N[k]);
+  out.lastBackup = Math.max(L.lastBackup || 0, R.lastBackup || 0) || null;
+  out.settings = { ...clone(O.settings || {}), ...clone(N.settings || {}) };
+  out.settings.colors = clone((N.settings || {}).colors || out.settings.colors);
+  for (const [p, key] of Object.entries(SYNC_ARR)) {
+    const a = getP(N, p) || [], b = getP(O, p) || [], ids = new Set(a.map(x => x[key]));
+    setP(out, p, clone([...a, ...b.filter(x => !ids.has(x[key]))].filter(x => !tomb[x[key]])));
+  }
+  out.checklist = uniqBy(out.checklist, c => c.generic ? 'g:' + c.text : c.id);
+  out.databases = uniqBy(out.databases, d => norm(d.name));
+  out.radios = uniqBy(out.radios, r => r.url);
+  out.work = out.work || {};
+  out.work.versions = uniqBy(out.work.versions || [], v => v.id).sort((x, y) => y.at - x.at).slice(0, 100);
+  out.work.status = { ...((O.work || {}).status || {}), ...((N.work || {}).status || {}) };
+  const ws = [L.work?.synced, R.work?.synced].filter(Boolean).sort((x, y) => y.at - x.at)[0]; out.work.synced = ws || null;
+  out.searchLog = uniqBy([...(N.searchLog || []), ...(O.searchLog || [])], x => x.t + '|' + x.q).sort((a, b) => b.t - a.t).slice(0, 200);
+  out.daily = {}; for (const k of new Set([...Object.keys(L.daily || {}), ...Object.keys(R.daily || {})])) {
+    const x = (L.daily || {})[k] || {}, y = (R.daily || {})[k] || {};
+    out.daily[k] = { start: Math.min(x.start ?? Infinity, y.start ?? Infinity) === Infinity ? 0 : Math.min(x.start ?? Infinity, y.start ?? Infinity), written: Math.max(x.written || 0, y.written || 0), pomos: Math.max(x.pomos || 0, y.pomos || 0), focus: Math.max(x.focus || 0, y.focus || 0) };
+  }
+  out.stats = {}; for (const k of new Set([...Object.keys(L.stats || {}), ...Object.keys(R.stats || {})])) out.stats[k] = Math.max((L.stats || {})[k] || 0, (R.stats || {})[k] || 0);
+  out.ach = { ...(R.ach || {}), ...(L.ach || {}) }; for (const k in R.ach || {}) if (L.ach?.[k]) out.ach[k] = Math.min(L.ach[k], R.ach[k]);
+  out.hintsSeen = { ...(R.hintsSeen || {}), ...(L.hintsSeen || {}) };
+  const localUnsynced = lt > 0 && lt !== (L.meta?.lastRemote || 0);
+  out.meta = { ...(L.meta || {}), tomb, updatedAt: localUnsynced ? Date.now() : Math.max(lt, rt) };
+  return deepMerge(defaultState(), out);
+}
+const pickSync = st => { const o = {}; for (const k in st) if (!LOCAL_ONLY.includes(k)) o[k] = st[k]; return o; };
+const isTyping = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
+const deviceName = () => { const u = navigator.userAgent; return /iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Ierīce'; };
+
+async function syncNow(manual) {
+  if (!GOOGLE_ON || !S.account) return;
+  if (!tokenValid()) return setSync('auth');
+  if (!navigator.onLine) return setSync('offline');
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; setSync('busy');
+  try {
+    S.meta = S.meta || { updatedAt: 0, lastRemote: 0, tomb: {} };
+    const f = await dFind(STATE_FILE); let changed = false;
+    if (f) {
+      const remote = await dRead(f.id), rs = remote && remote.app === 'terminalis' ? remote.state : null;
+      if (rs && rs.meta && rs.meta.updatedAt && rs.meta.updatedAt !== S.meta.lastRemote) {
+        const merged = mergeState(S, rs); syncApplying = true; S = merged; syncApplying = false; changed = true;
+      }
+    }
+    if (!f || changed || S.meta.updatedAt !== S.meta.lastRemote) {
+      const payload = JSON.stringify({ app: 'terminalis', v: 1, at: Date.now(), device: deviceName(), state: pickSync(S) });
+      await dWrite(STATE_FILE, payload, 'application/json', f?.id);
+    }
+    S.meta.lastRemote = S.meta.updatedAt; persistRaw(); prevIds = collectIds();
+    lastSync = Date.now(); setSync('ok');
+    if (changed) { applyTheme(); trackWords(); if (isTyping()) pendingRemote = true; else refresh(); }
+    if (manual === true && changed) toast('Dati atjaunināti no citas ierīces');
+  } catch (e) {
+    syncApplying = false;
+    if (e.auth) setSync('auth'); else { console.warn('sync', e); setSync(navigator.onLine ? 'error' : 'offline', e.message); }
+  } finally { syncing = false; if (syncAgain) { syncAgain = false; scheduleSync(); } }
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRemote && !isTyping()) { pendingRemote = false; refresh(); } }, 300));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S?.account) { if (tokenValid()) syncNow(); else setSync('auth'); } });
+window.addEventListener('online', () => { if (S?.account && tokenValid()) syncNow(); });
+setInterval(() => { if (document.visibilityState === 'visible' && S?.account && tokenValid() && !syncing) syncNow(); }, 45000);
+
+/* ---------- Statuss ---------- */
+function setSync(st, msg = '') { syncState = st; syncMsg = msg; updateSyncUI(); }
+function syncLabel() {
+  if (!GOOGLE_ON || !S.account) return null;
+  return { busy: 'Sinhronizē…', ok: `Sinhronizēts ${lastSync ? new Date(lastSync).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }) : ''}`, auth: 'Pieskaries, lai sinhronizētu', offline: 'Bezsaistē — saglabāts ierīcē', error: 'Sinhronizācijas kļūda', off: 'Sinhronizācija' }[syncState] || 'Sinhronizācija';
+}
+function syncStripHTML() {
+  if (!GOOGLE_ON || !S.account || syncState !== 'auth') return '';
+  return `<div class="sync-strip" id="sync-strip">${ico('refresh')}<span><b>Sinhronizācija apturēta.</b> Lai redzētu izmaiņas no citām ierīcēm un saglabātu šīs, apstiprini savu Google kontu.</span><button class="btn sm primary" data-act="cloudReconnect">Turpināt kā ${esc((S.account.name || '').split(' ')[0])}</button></div>`;
+}
+function updateSyncUI() {
+  const l = syncLabel(), t = $('#save-text'), d = $('#save-dot');
+  if (l && t) { t.textContent = l; if (d) { d.classList.toggle('busy', syncState === 'busy' || syncState === 'auth'); d.style.background = syncState === 'error' ? 'var(--red)' : ''; } }
+  const main = $('#main'); if (!main) return;
+  const old = $('#sync-strip'), html = syncStripHTML();
+  if (old && !html) old.remove(); else if (!old && html) main.insertAdjacentHTML('afterbegin', html);
+}
+
+/* ---------- Pieteikšanās ekrāns ---------- */
+function gateHTML() {
+  const local = isLocalDev();
+  return `<div class="gate-card">
+    <div class="gate-logo">${$('.brand-mark')?.innerHTML || ''}</div>
+    <h1>Terminālis</h1><p class="gate-sub">Akadēmiskā darba panelis</p>
+    ${local ? `<div class="warn-box" style="text-align:left">${ico('alert')}<div>Panelis atvērts no faila datorā. Google pieslēgšanās darbojas tikai no interneta adreses (GitHub Pages).</div></div><button class="btn primary gate-btn" data-act="gateLocal">Turpināt bez sinhronizācijas</button>` :
+      `<button class="gate-btn google" data-act="googleLogin">${ico('link')} <span>Pieslēgties ar Google</span></button>
+    <p class="gate-err" id="gate-err" role="alert"></p>`}
+    <ul class="gate-list">
+      <li>${ico('shield')}<span>Tavi dati glabājas <b>tavā Google Drive</b> slēptā mapē. Neviens cits tos neredz.</span></li>
+      <li>${ico('refresh')}<span><b>Visas tavas ierīces</b> — dators, telefons, planšete — rāda to pašu.</span></li>
+      <li>${ico('check')}<span>Nav jāizdomā parole. Pietiek ar <b>vienu klikšķi</b>.</span></li>
+    </ul>
+    <p class="gate-foot">Pieslēdzoties tu piekrīti <a href="privacy.html" target="_blank" rel="noopener">privātuma politikai</a>. · Izstrādātājs Jānis Eglis</p>
+  </div>`;
+}
+function showGate() { if ($('#gate')) return; const g = document.createElement('div'); g.id = 'gate'; g.setAttribute('role', 'dialog'); g.innerHTML = gateHTML(); document.body.appendChild(g); document.body.classList.add('gated'); }
+function closeGate() { const g = $('#gate'); if (g) { g.classList.add('out'); setTimeout(() => g.remove(), 400); } document.body.classList.remove('gated'); }
+
+/* ---------- Lielie faili pēc pieprasījuma ---------- */
+async function cloudWorkUp() {
+  if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+  const f = await idb.get('files', '__workfile'); if (!f?.blob || !WORK) return toast('Nav darba faila, ko sinhronizēt', 'err');
+  toast('Augšupielādē darbu tavā Google Drive…');
+  try {
+    await dPut('terminalis-work.bin', f.blob, f.blob.type || 'application/octet-stream');
+    const at = Date.now(); WORK.syncedAt = at;
+    await dPut('terminalis-work.json', JSON.stringify({ ...WORK, fileName: f.name }), 'application/json');
+    await idb.put('docs', WORK);
+    S.work.synced = { name: WORK.name, at, vid: lastVersion()?.id || '' }; save(); track('sync_files', { type: 'work' });
+    toast('Darbs pieejams arī citās tavās ierīcēs'); refresh();
+  } catch (e) { toast(e.auth ? 'Jāapstiprina Google konts vēlreiz' : 'Neizdevās augšupielādēt: ' + e.message, 'err'); }
+}
+async function cloudWorkDown() {
+  if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+  toast('Lejupielādē darbu no Google Drive…');
+  try {
+    const fj = await dFind('terminalis-work.json'), fb = await dFind('terminalis-work.bin'); if (!fj || !fb) throw new Error('fails nav atrasts');
+    const data = await dRead(fj.id), blob = await dRead(fb.id, 'blob');
+    const file = new File([blob], data.fileName || data.name || 'darbs', { type: blob.type });
+    WORK = { ...data, id: '__work', syncedAt: S.work.synced?.at || data.syncedAt, addedAt: Date.now() }; delete WORK.fileName;
+    await idb.put('docs', WORK); await idb.put('files', { id: '__workfile', name: file.name, blob: file });
+    toast('Darbs lejupielādēts šajā ierīcē'); refresh();
+  } catch (e) { toast('Neizdevās lejupielādēt: ' + e.message, 'err'); }
+}
+async function cloudGuideUp(id) {
+  if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+  const d = DOCS.get(id), f = await idb.get('files', id), g = S.guidelines.find(x => x.id === id); if (!d || !g) return;
+  toast(`Augšupielādē “${d.name}”…`);
+  try { await dPut(`terminalis-guide-${id}.json`, JSON.stringify(d), 'application/json'); if (f?.blob) await dPut(`terminalis-guide-${id}.bin`, f.blob, f.blob.type || 'application/octet-stream'); g.cloud = Date.now(); save(); track('sync_files', { type: 'guide' }); toast('Dokuments pieejams citās ierīcēs'); refresh(); }
+  catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
+}
+async function cloudGuideDown(id) {
+  if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+  try {
+    const fj = await dFind(`terminalis-guide-${id}.json`); if (!fj) throw new Error('nav atrasts Drive');
+    const d = await dRead(fj.id); await idb.put('docs', d); DOCS.set(id, d);
+    const fb = await dFind(`terminalis-guide-${id}.bin`); if (fb) { const b = await dRead(fb.id, 'blob'); await idb.put('files', { id, name: d.name, blob: new File([b], d.name, { type: b.type }) }); }
+    toast(`Lejupielādēts: ${d.name}`); refresh();
+  } catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
+}
+async function cloudGuideDelete(id) { if (!tokenValid()) return; for (const n of [`terminalis-guide-${id}.json`, `terminalis-guide-${id}.bin`]) { const f = await dFind(n).catch(() => null); if (f) await dDelete(f.id); } }
+
+/* ---------- QR telefonam ---------- */
+async function showPhoneQR() {
+  const url = `${location.origin}${location.pathname}${S.account?.email ? '?hint=' + encodeURIComponent(S.account.email) : ''}`;
+  let svg = '';
+  try { if (!window.qrcode) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'); const q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { svg = ''; }
+  track('qr_open');
+  openModal({ narrow: true, title: 'Atvērt telefonā', body: `<div class="qr-wrap">${svg ? `<div class="qr">${svg}</div>` : `<p class="muted">QR kodu neizdevās izveidot (vajag internetu). Atver telefonā šo adresi:</p>`}
+    <ol class="qr-steps"><li>Atver telefona <b>kameru</b> un pavērs to pret kodu.</li><li>Uzspied uz saites, kas parādās.</li><li>Spied <b>“Pieslēgties ar Google”</b> un izvēlies <b>${esc(S.account?.email || 'to pašu kontu')}</b>.</li><li>Gatavs — redzēsi tos pašus datus. Ieteicams: pārlūka izvēlnē <b>“Pievienot sākuma ekrānam”</b>.</li></ol>
+    <div class="row nowrap" style="margin-top:8px"><input value="${esc(url)}" readonly style="font-size:13px"><button class="btn sm" data-act="copyPlain" data-text="${esc(url)}">${ico('copy')}</button></div></div>` });
+}
+
+/* ---------- Google Analytics 4 (tikai ar piekrišanu) ---------- */
+const CONSENT_KEY = 'terminalis_consent';
+const consent = () => { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } };
+const GA_ON = () => !!CFG.gaMeasurementId && /^G-[A-Z0-9]+$/.test(CFG.gaMeasurementId);
+function initConsent() {
+  if (!GA_ON() || document.body.classList.contains('gated')) return;
+  const c = consent(); if (c === 'yes') loadGA(); else if (c === null) showConsent();
+}
+function showConsent() {
+  if ($('#consent')) return;
+  const el = document.createElement('div'); el.id = 'consent'; el.setAttribute('role', 'dialog');
+  el.innerHTML = `<div class="consent-ico">${ico('target')}</div><div class="consent-body"><b>Palīdzi uzlabot Termināli</b><p>Vai drīkstam anonīmi skaitīt, kuras sadaļas tiek lietotas? Tam izmanto Google Analytics un sīkdatnes. Tavs darbs, piezīmes un e-pasts netiek sūtīti. <a href="privacy.html" target="_blank" rel="noopener">Vairāk</a></p></div>
+    <div class="consent-acts"><button class="btn sm primary" data-act="consentYes">Piekrītu</button><button class="btn sm" data-act="consentNo">Nē, paldies</button></div>`;
+  document.body.appendChild(el);
+}
+function setConsent(v) {
+  try { localStorage.setItem(CONSENT_KEY, v); } catch (e) { }
+  $('#consent')?.remove();
+  if (v === 'yes') { loadGA(); toast('Paldies! Statistika palīdzēs uzlabot rīku.'); }
+  else if (window.gtag) { document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga/.test(n)).forEach(n => { document.cookie = `${n}=; Max-Age=0; path=/`; document.cookie = `${n}=; Max-Age=0; path=/; domain=${location.hostname}`; }); location.reload(); }
+}
+function loadGA() {
+  if (!GA_ON() || window.__gaLoaded) return; window.__gaLoaded = true;
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', CFG.gaMeasurementId, { send_page_view: false, cookie_flags: 'SameSite=Lax;Secure', ...(S.account?.uid ? { user_id: S.account.uid } : {}) });
+  loadScript('https://www.googletagmanager.com/gtag/js?id=' + CFG.gaMeasurementId).catch(() => { });
+  trackPage();
+}
+function gaIdentify() { if (window.gtag && consent() === 'yes' && S.account?.uid) gtag('config', CFG.gaMeasurementId, { send_page_view: false, user_id: S.account.uid }); }
+function track(ev, p = {}) { try { if (window.gtag && consent() === 'yes') gtag('event', ev, p); } catch (e) { } }
+function trackPage() { track('page_view', { page_title: PAGE_TITLES[current] || current, page_location: location.origin + location.pathname + '#' + current }); }
+
+/* ---------- Konta kartīte iestatījumos ---------- */
+function accountCardHTML() {
+  if (!GOOGLE_ON) return `<section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('refresh')} Sinhronizācija ar Google</h2><span class="chip">Nav iestatīta</span></div>
+    <p class="small">Šajā paneļa versijā Google pieslēgšanās vēl nav ieslēgta, tāpēc dati glabājas tikai šajā pārlūkā. <span class="muted">Administratoram: ieraksti Google Client ID failā <code>config.js</code> (sk. README “Google iestatīšana”).</span></p></section>`;
+  if (!S.account) return '';
+  const a = S.account, ga = GA_ON();
+  return `<section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('refresh')} Konts un sinhronizācija</h2><span class="chip ${syncState === 'ok' ? 'ok' : syncState === 'error' ? 'err' : 'warn'}">${esc(syncLabel() || '')}</span></div>
+    <div class="acct">
+      ${a.picture ? `<img src="${esc(a.picture)}" alt="" referrerpolicy="no-referrer" class="acct-pic">` : `<span class="acct-pic acct-ini">${esc((a.name || '?')[0])}</span>`}
+      <div style="flex:1;min-width:0"><b style="font-size:16px">${esc(a.name)}</b><div class="muted small">${esc(a.email)}</div><div class="help">Dati glabājas tavā Google Drive slēptā lietotnes mapē. Pēdējā sinhronizācija: ${lastSync ? fmtDT(lastSync) : '—'}</div></div>
+      <div class="row"><button class="btn sm primary" data-act="cloudSync">${ico('refresh')} Sinhronizēt tagad</button><button class="btn sm" data-act="cloudQR">${ico('upload', 'style="transform:rotate(90deg)"')} Atvērt telefonā</button></div>
+    </div>
+    <hr class="sep">
+    <div class="grid cols-2">
+      <div class="stack" style="gap:6px"><b class="small">Kas sinhronizējas automātiski</b><p class="small muted">Progress, versiju vēsture, uzdevumi, piezīmes, vadītāja piezīmes, avoti, prasības, datu bāzes, iestatījumi un krāsas.</p>
+        <b class="small" style="margin-top:6px">Pēc pieprasījuma (ar pogu)</b><p class="small muted">Darba fails (“Mans darbs”) un vadlīniju dokumenti — pie katra ir poga ☁.</p></div>
+      <div class="stack" style="gap:8px">
+        ${ga ? `<label class="row nowrap small"><input type="checkbox" data-act="consentToggle" ${consent() === 'yes' ? 'checked' : ''}> Atļaut anonīmu lietošanas statistiku (Google Analytics)</label>` : ''}
+        <div class="row"><button class="btn sm" data-act="cloudLogout">Izrakstīties</button><button class="btn sm danger" data-act="cloudWipe">${ico('trash')} Dzēst manus datus no Google Drive</button></div></div>
+    </div></section>`;
+}
+
+/* ---------- Darbības ---------- */
+Object.assign(ACT_EXTRA, {
+  googleLogin(el) { googleLogin(el); },
+  pillClick() { if (S.account && !tokenValid()) reconnect(); else go('iestatijumi'); },
+  gateLocal() { closeGate(); },
+  cloudReconnect() { reconnect(); },
+  cloudSync() { if (tokenValid()) syncNow(true); else reconnect(); },
+  cloudQR() { showPhoneQR(); },
+  cloudWorkUp() { cloudWorkUp(); }, cloudWorkDown() { cloudWorkDown(); },
+  cloudGuideUp(el) { cloudGuideUp(el.dataset.id); }, cloudGuideDown(el) { cloudGuideDown(el.dataset.id); },
+  consentYes() { setConsent('yes'); }, consentNo() { setConsent('no'); },
+  consentToggle(el) { setConsent(el.checked ? 'yes' : 'no'); },
+  cloudLogout() {
+    openModal({ narrow: true, title: 'Izrakstīties', body: `<p>Tavi dati paliek tavā Google Drive — pieslēdzoties vēlreiz, tie atgriezīsies.</p><p class="muted small" style="margin-top:8px">Ja šis ir <b>kopīgs vai svešs dators</b>, izvēlies “notīrīt šo ierīci”, lai te nepaliktu tavs darbs un piezīmes.</p>`,
+      foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn" data-act="logoutKeep">Izrakstīties</button><button class="btn danger" data-act="logoutWipe">Izrakstīties un notīrīt šo ierīci</button>` });
+  },
+  async logoutKeep() { await doLogout(false); }, async logoutWipe() { await doLogout(true); },
+  async cloudWipe() {
+    if (!confirm('Dzēst VISUS Termināļa datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.')) return;
+    if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
+    try { for (const f of await dList()) await dDelete(f.id); S.meta.lastRemote = 0; S.work.synced = null; S.guidelines.forEach(g => delete g.cloud); persistRaw(); toast('Dati izdzēsti no Google Drive'); refresh(); }
+    catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
+  },
+});
+async function doLogout(wipe) {
+  closeModal();
+  if (tokenValid()) { try { await syncNow(); } catch (e) { } try { google.accounts.oauth2.revoke(gTok, () => { }); } catch (e) { } }
+  gTok = null; gExp = 0;
+  if (wipe) { localStorage.removeItem(KEY); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload(); return; }
+  S.account = null; persistRaw(); location.reload();
+}
+
+/* ---------- Palaišana ---------- */
+function initCloud() {
+  prevIds = collectIds();
+  if (!GOOGLE_ON) { initConsent(); return; }
+  if (!S.account) { showGate(); return; }
+  setSync('auth'); initConsent();
+}
 
 /* =========================================================
    DARBĪBAS (visas pogas ar data-act)
@@ -2690,7 +3093,7 @@ const ACT = {
     if (!editing.title.trim() && !editing.authors.trim()) return toast('Ievadi vismaz nosaukumu vai autoru', 'err');
     editing.pages = editing.pages ? dash(editing.pages) : ''; editing.doi = cleanDoi(editing.doi);
     const i = S.sources.findIndex(x => x.id === editing.id);
-    if (i >= 0) S.sources[i] = editing; else S.sources.push(editing);
+    if (i >= 0) S.sources[i] = editing; else { S.sources.push(editing); track('source_add', { type: editing.type }); }
     save(); closeModal(); checkAch(); refresh(); toast(i >= 0 ? 'Avots atjaunināts' : 'Avots pievienots');
   },
   srcDel(el) { const s = byId(S.sources, el.dataset.id); if (!confirm(`Dzēst avotu “${(s.title || '').slice(0, 60)}”?`)) return; S.sources = S.sources.filter(x => x.id !== s.id); save(); refresh(); },
@@ -2715,7 +3118,7 @@ const ACT = {
       const doi = cleanDoi(v), isbn = v.replace(/[-\s]/g, '');
       const src = /^10\.\d{4,9}\//.test(doi) ? await fetchDoi(doi) : /^(\d{9}[\dXx]|\d{13})$/.test(isbn) ? await fetchIsbn(isbn) : (() => { throw new Error('Tas neizskatās pēc DOI vai ISBN'); })();
       if (S.sources.some(s => (src.doi && cleanDoi(s.doi).toLowerCase() === src.doi.toLowerCase()) || norm(s.title) === norm(src.title))) toast('Uzmanību: līdzīgs avots jau ir bibliotēkā', 'err');
-      srcForm(src, 'Dati ielādēti automātiski. <b>Pārbaudi tos pret oriģinālo avotu</b> — datubāzēs mēdz būt kļūdas (latviešu burti, autoru secība, lappuses). Pēc pārbaudes atzīmē “Pārbaudīts oriģinālā”.');
+      track('doi_import'); srcForm(src, 'Dati ielādēti automātiski. <b>Pārbaudi tos pret oriģinālo avotu</b> — datubāzēs mēdz būt kļūdas (latviešu burti, autoru secība, lappuses). Pēc pārbaudes atzīmē “Pārbaudīts oriģinālā”.');
     } catch (e) { toast(e.message.includes('fetch') ? 'Nav savienojuma ar datubāzi — pārbaudi internetu' : e.message, 'err'); b.disabled = false; b.innerHTML = ico('download') + ' Ielādēt'; }
   },
   chkLevel(el) { S.chkLevel = el.dataset.k; save(); refresh(); },
@@ -2744,7 +3147,7 @@ const ACT = {
   /* Vadlīnijas */
   pickGuide() { $('#file-guide').click(); },
   guideUse(el) { const g = byId(S.guidelines, el.dataset.id); g.use = el.checked; save(); refresh(); },
-  async delGuide(el) { const g = byId(S.guidelines, el.dataset.id); if (!confirm(`Dzēst dokumentu “${g.name}”? Prasību saraksta punkti paliks.`)) return; await idb.del('docs', g.id); await idb.del('files', g.id); DOCS.delete(g.id); S.guidelines = S.guidelines.filter(x => x.id !== g.id); save(); refresh(); },
+  async delGuide(el) { const g = byId(S.guidelines, el.dataset.id); if (!confirm(`Dzēst dokumentu “${g.name}”? Prasību saraksta punkti paliks.`)) return; if (g.cloud) cloudGuideDelete(g.id); await idb.del('docs', g.id); await idb.del('files', g.id); DOCS.delete(g.id); S.guidelines = S.guidelines.filter(x => x.id !== g.id); save(); refresh(); },
   gq(el) { guideQuery = el.dataset.q; $('#g-q').value = guideQuery; guideSearch(); },
   openDoc(el) { openDoc(el.dataset.id, +el.dataset.page || 1, el.dataset.q || ''); },
   vTab(el) { viewer.tab = el.dataset.k; drawViewer(); },
@@ -2829,8 +3232,8 @@ async function init() {
   try { await idb.open(); await loadDocs(); await loadWork(); const h = await idb.get('files', 'fsHandle'); if (h?.handle) { fsHandle = h.handle; fsNeedsPerm = (await fsHandle.queryPermission({ mode: 'readwrite' })) !== 'granted'; } }
   catch (e) { console.warn('IndexedDB nav pieejams', e); }
   // Sinhronizē dokumentu sarakstu ar IndexedDB
-  S.guidelines = S.guidelines.filter(g => DOCS.has(g.id) && g.id !== '__work');
-  render(); updateSavePill(); checkAch();
+  S.guidelines = S.guidelines.filter(g => (DOCS.has(g.id) || g.cloud) && g.id !== '__work');
+  render(); updateSavePill(); checkAch(); initCloud();
   try { navigator.storage?.persist?.(); } catch (e) { }
   setInterval(() => { if (S.settings.showQuotes && current === 'parskats') ACT.nextQuote(); }, 20000);
   setInterval(() => { const k = dKey(); if (!S.daily[k]) { today(); if (current === 'parskats') refresh(); } }, 60000);

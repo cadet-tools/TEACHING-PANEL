@@ -1,16 +1,17 @@
 // Terminālis — bezsaistes kešatmiņa. Dati glabājas pārlūkā, ne šeit.
-const CACHE = 'terminalis-v5.4.0';
-const CORE = ['./', './index.html', './logo.svg', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'terminalis-v6.0.0';
+const CORE = ['./', './index.html', './config.js', './privacy.html', './logo.svg', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // API pieprasījumi (Crossref, Open Library) — vienmēr tīklā
-  if (/crossref\.org|openlibrary\.org/.test(url.hostname)) return;
+  if (/crossref\.org|openlibrary\.org|googleapis\.com|google\.com|googletagmanager\.com|google-analytics\.com|googleusercontent\.com/.test(url.hostname)) return;
   // Lapa: vispirms tīkls (lai saņemtu jauno versiju), bezsaistē — kešs
-  if (req.mode === 'navigate' || url.pathname.endsWith('index.html')) {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
+  if (req.mode === 'navigate' || /(index|privacy)\.html$|config\.js$/.test(url.pathname)) {
+    const key = url.pathname.endsWith('config.js') ? './config.js' : url.pathname.endsWith('privacy.html') ? './privacy.html' : './index.html';
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); return r; }).catch(() => caches.match(key)));
     return;
   }
   // Pārējais (ikonas, PDF/DOCX bibliotēkas no cdnjs): kešs, tad tīkls

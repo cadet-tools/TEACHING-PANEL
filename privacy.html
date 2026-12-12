@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privātuma politika — Terminālis</title>
+<meta name="description" content="Terminālis — akadēmiskā darba paneļa privātuma politika.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f5f4ef;--surface:#fff;--text:#1b1d22;--muted:#686c75;--border:#e2dfd6;--accent:#0f766e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1015;--surface:#151920;--text:#e6e8ec;--muted:#98a0ac;--border:#262c36;--accent:#2dd4bf}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:32px 20px 60px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}header img{width:44px;height:44px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;margin:0}header p{margin:0;color:var(--muted)}
+main{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px}
+h2{font-size:18px;margin:26px 0 8px}a{color:var(--accent)}ul{padding-left:20px}li{margin:4px 0}
+.pp-sum{background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:10px;padding:14px 16px}
+.pp-date{color:var(--muted);margin-top:24px}footer{text-align:center;color:var(--muted);font-size:14px;margin-top:24px}
+</style>
+</head>
+<body><div class="wrap">
+<header><img src="logo.svg" alt=""><div><h1>Privātuma politika</h1><p>Terminālis — akadēmiskā darba panelis</p></div></header>
+<main><div class="pp-sum"><b>Īsumā.</b> Terminālis ir rīks akadēmiska darba izstrādei. Lai to lietotu, tu piesakies ar savu Google kontu. Tavi dati (progress, piezīmes, avoti, uzdevumi un, ja izvēlies, darba fails) glabājas <b>tavā paša Google Drive</b> slēptā lietotnes mapē un tavā ierīcē. Izstrādātājam tavi dati nav pieejami. Lietošanas statistika (Google Analytics) tiek vākta <b>tikai ar tavu piekrišanu</b>.</div>
+
+<h2>1. Pārzinis un saziņa</h2>
+<p>Rīka izstrādātājs un pārzinis attiecībā uz lietošanas statistiku: <b>Jānis Eglis</b>. Jautājumus par privātumu un datu dzēšanu var uzdot GitHub repozitorijā <a href="https://github.com/cadet-tools/TEACHING-PANEL" target="_blank" rel="noopener">cadet-tools/TEACHING-PANEL</a> (sadaļa “Issues”).</p>
+
+<h2>2. Pieslēgšanās ar Google</h2>
+<p>Pieslēdzoties ar Google, rīks no Google saņem tavu <b>vārdu, e-pasta adresi, profila attēlu</b> un konta identifikatoru. Šie dati tiek glabāti <b>tikai tavā ierīcē</b>, lai parādītu, kurš konts ir pieslēgts, un lai pēc nejaušības neapvienotu dažādu kontu datus. Tie netiek nosūtīti izstrādātājam.</p>
+<p>Rīks pieprasa šādas Google atļaujas:</p>
+<ul>
+<li><b>openid, email, profile</b> — lai tevi identificētu un parādītu konta nosaukumu;</li>
+<li><b>drive.appdata</b> — lai saglabātu rīka datus tava Google Drive <b>slēptā lietotnes mapē</b>. Rīks <b>neredz un nevar mainīt</b> citus tavus Drive failus;</li>
+<li><b>drive.file</b> — tikai failiem, ko rīks pats izveido.</li>
+</ul>
+<p>Rīka izmantošana un datu nodošana, kas saņemti no Google API, atbilst <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, tostarp “Limited Use” prasībām. Google lietotāju dati netiek pārdoti, netiek izmantoti reklāmai un netiek nodoti trešajām personām.</p>
+<p>Atļauju jebkurā brīdī vari atsaukt Google konta iestatījumos: <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p>
+
+<h2>3. Kādi dati tiek glabāti un kur</h2>
+<ul>
+<li><b>Tavā Google Drive (slēptā lietotnes mapē):</b> iestatījumi, profils, uzdevumi, avoti, prasību saraksts, piezīmes, vadītāja piezīmes, versiju vēsture un statistika. Ja izvēlies pogu ☁, tur tiek saglabāts arī darba fails un vadlīniju dokumenti. Datus redzi tikai tu, un tie aizņem vietu tavā Google kvotā.</li>
+<li><b>Tavā ierīcē (pārlūka localStorage un IndexedDB):</b> tie paši dati, lai rīks darbotos ātri un bezsaistē, kā arī ieliktais darba fails un tā nolasītais teksts.</li>
+<li><b>Kešatmiņā (service worker):</b> tikai paša rīka faili darbam bezsaistē. Tavi dati tajā netiek glabāti.</li>
+</ul>
+<p>Izstrādātājam <b>nav servera</b>, kurā glabātos lietotāju dati.</p>
+
+<h2>4. Lietošanas statistika (Google Analytics 4)</h2>
+<p>Ja <b>piekrīti</b> (piekrišanas logā vai iestatījumos), rīks izmanto Google Analytics 4, lai izstrādātājs redzētu, cik cilvēku rīku lieto un kuras funkcijas ir noderīgas. Bez piekrišanas Google Analytics netiek ielādēts un sīkdatnes netiek izmantotas.</p>
+<ul>
+<li><b>Kas tiek vākts:</b> apmeklētās sadaļas, galvenās darbības (piem., “darbs ielikts”, “avots pievienots”, “CHEAKER pārbaude”), ierīces un pārlūka veids, aptuvena atrašanās vieta (valsts/pilsēta) un pseidonīms lietotāja identifikators, kas iegūts ar vienvirziena šifrēšanu (SHA-256) no Google konta ID. Tas ļauj saskaitīt lietotājus, neredzot, kas viņi ir.</li>
+<li><b>Kas netiek vākts:</b> tavs vārds, e-pasts, darba saturs, avoti, piezīmes un faili.</li>
+<li><b>Sīkdatnes:</b> <code>_ga</code> un <code>_ga_*</code> (Google Analytics). Tās tiek iestatītas tikai pēc piekrišanas.</li>
+<li><b>Glabāšanas laiks:</b> saskaņā ar Google Analytics iestatījumiem (līdz 14 mēnešiem).</li>
+<li><b>Apstrādātājs:</b> Google Ireland Limited. Dati var tikt nosūtīti ārpus ES saskaņā ar Google līguma standartklauzulām un ES–ASV datu privātuma regulējumu. Sk. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privātuma politiku</a>.</li>
+<li><b>Tiesiskais pamats:</b> tava piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu vari atsaukt jebkurā brīdī: <i>Iestatījumi → Konts un sinhronizācija</i>.</li>
+</ul>
+
+<h2>5. Citi ārējie pakalpojumi</h2>
+<ul>
+<li><b>GitHub Pages:</b> rīka mitināšana. GitHub var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privātuma paziņojumu</a>).</li>
+<li><b>cdnjs.cloudflare.com:</b> PDF, Word un QR bibliotēku ielāde. Tavi faili netiek sūtīti.</li>
+<li><b>Crossref un Open Library:</b> tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li>
+<li><b>CHEAKER</b> (cadet-tools.github.io/cheaker): spiežot “Pārbaudīt CHEAKER”, darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> (bez servera), un atpakaļ tiek saņemts tikai rezultāta kopsavilkums.</li>
+<li>Saites, ko atver pats (datu bāzes, mūzika u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgo vietņu noteikumi.</li>
+</ul>
+
+<h2>6. Tavas tiesības un iespējas</h2>
+<ul>
+<li><b>Piekļūt un eksportēt:</b> <i>Iestatījumi → Lejupielādēt pilnu kopiju</i> (viss vienā failā).</li>
+<li><b>Dzēst no Google Drive:</b> <i>Iestatījumi → Dzēst manus datus no Google Drive</i>, vai atsauc rīka piekļuvi Google konta iestatījumos.</li>
+<li><b>Dzēst no ierīces:</b> <i>Izrakstīties un notīrīt šo ierīci</i> vai <i>Dzēst visus datus</i>.</li>
+<li><b>Atsaukt statistikas piekrišanu:</b> <i>Iestatījumi → Konts un sinhronizācija</i>.</li>
+<li>Tev ir tiesības iesniegt sūdzību Datu valsts inspekcijā (<a href="https://www.dvi.gov.lv" target="_blank" rel="noopener">dvi.gov.lv</a>).</li>
+</ul>
+
+<h2>7. Citu personu dati</h2>
+<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām izmantot anonimizētus datus.</p>
+
+<h2>8. Bērni</h2>
+<p>Rīks ir paredzēts studentiem un pieaugušajiem. Google konta lietošanai piemēro Google vecuma prasības.</p>
+
+<h2>9. Izmaiņas</h2>
+<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā ar jaunu spēkā stāšanās datumu.</p>
+<p class="pp-date">Spēkā no 2026. gada 12. decembra.</p>
+</main>
+<footer><a href="./">← Atpakaļ uz Termināli</a> · Izstrādātājs Jānis Eglis</footer>
+</div></body></html>

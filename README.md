@@ -42,6 +42,29 @@ Internets vajadzīgs tikai DOI/ISBN ielādei un pirmajai PDF/DOCX apstrādei (bi
 
 **CHEAKER savienojums** darbojas, kad panelis atvērts no GitHub Pages (vai `localhost`). Darba fails tiek nodots CHEAKER cilnei pārlūkā ar `postMessage`, nevis augšupielādēts. CHEAKER adresi var mainīt sadaļā *Iestatījumi*.
 
+## Google pieslēgšanās un sinhronizācija
+
+Lietotājs piesakās ar savu Google kontu. Dati sinhronizējas starp viņa ierīcēm caur **viņa paša Google Drive** (slēptā lietotnes mapē, `drive.appdata`). Izstrādātājam serveris nav vajadzīgs, un viņam nav piekļuves datiem. Telefonu var pieslēgt ar QR kodu (*Iestatījumi → Atvērt telefonā*). Darba failu un vadlīniju dokumentus sinhronizē ar pogu ☁.
+
+Kamēr `config.js` ir tukšs, panelis strādā bez pieslēgšanās, un dati glabājas tikai pārlūkā.
+
+### Google iestatīšana (vienreiz, ~10 min)
+
+1. Atver **https://console.cloud.google.com** → augšā projekta izvēlne → **New project** → nosaukums `Terminalis` → **Create**.
+2. **APIs & Services → Library** → meklē **Google Drive API** → **Enable**.
+3. **Google Auth Platform** (agrāk “OAuth consent screen”) → **Get started**:
+   - *App name*: `Terminālis`, *User support email*: tavs e-pasts;
+   - *Audience*: **External**;
+   - *Contact information*: tavs e-pasts → **Create**.
+4. **Branding**: *Application home page* `https://cadet-tools.github.io/teaching-panel/`, *Privacy policy* `https://cadet-tools.github.io/teaching-panel/privacy.html`. Logo neliec (citādi Google prasīs zīmola pārbaudi).
+5. **Data access → Add or remove scopes** → atzīmē `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`, `.../auth/drive.appdata`, `.../auth/drive.file` → **Update → Save**. Visas šīs atļaujas pēc Google klasifikācijas ir *nesensitīvas*, tāpēc ilga pārbaude nav vajadzīga.
+6. **Audience → Publish app** (statuss **In production**). Testēšanas režīmā var pieslēgties tikai pievienotie testētāji, un pieslēgšanās beidzas pēc 7 dienām.
+7. **Clients → Create client** → *Application type* **Web application** → *Authorized JavaScript origins*: `https://cadet-tools.github.io` (testiem arī `http://localhost:8000`) → **Create** → nokopē **Client ID**.
+8. *(Analītika)* **https://analytics.google.com** → **Admin → Create → Property** `Terminālis` → **Web** stream ar adresi `cadet-tools.github.io/teaching-panel` → nokopē **Measurement ID** (`G-…`). Ieteicams: *Data retention* → 14 mēneši, *Google signals* izslēgts.
+9. GitHub repozitorijā atver **config.js** → zīmulītis (Edit) → ielīmē abus ID → **Commit changes**. Pēc 1–2 minūtēm pieslēgšanās darbojas.
+
+> GA4 tiek ielādēts **tikai pēc lietotāja piekrišanas** (ES prasība). Lietotāju skaitam tiek izmantots pseidonīms ID (SHA-256 no Google konta ID), nevis e-pasts.
+
 ## Uzlikšana uz GitHub Pages
 
 1. Repozitorijā atver **Settings → Pages**.
@@ -55,6 +78,8 @@ Lokāli var vienkārši atvērt `index.html` pārlūkā. Tad nedarbosies tikai b
 
 ```
 index.html             viss panelis vienā failā (HTML + CSS + JS, ieskaitot academic.js no CHEAKER)
+config.js              Google Client ID un GA4 Measurement ID (aizpilda administrators)
+privacy.html           privātuma politika (publiska saite Google pieslēgšanās ekrānam)
 logo.svg               logo
 manifest.webmanifest   lietotnes (PWA) apraksts
 sw.js                  bezsaistes kešatmiņa
