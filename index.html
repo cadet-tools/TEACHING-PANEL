@@ -603,6 +603,11 @@ body.reloading .brand-mark,body.reloading .top-logo img{animation:spin .8s linea
 html,body{overflow-x:clip;max-width:100%}
 .main{min-width:0;overflow-x:clip}
 
+.notes-ta{width:100%;min-height:200px;background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 30%,transparent);font-size:15px;line-height:1.55}
+.notes-hd summary{cursor:pointer}.note-prev{white-space:pre-wrap}
+.notes-hist .item{align-items:flex-start}
+@media (max-width:760px){.notes-hist .item{flex-direction:column}.notes-hist .acts{width:100%;justify-content:flex-start}}
+
 </style>
 </head>
 <body>
@@ -1240,7 +1245,7 @@ const defaultState = () => ({
     colors: { light: {}, dark: {} }, radius: 14, colorCSS: '',
     profile: '', workTypeId: 'bakalaura', ai: { provider: '', model: '', models: [] },
   },
-  chapters: [], activeChapter: null, scratch: '', phrases: [],
+  chapters: [], activeChapter: null, scratch: '', scratchHist: [], phrases: [],
   work: { versions: [], status: {}, feedback: [] },
   tasks: [], taskFilter: 'active',
   sources: [], srcSort: 'alpha', srcFilter: '', srcQuery: '',
@@ -1474,7 +1479,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.7.8';
+const APP_VERSION = '6.8';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -1499,7 +1504,7 @@ PAGES.parskats = {
     return `
     <div class="page-head"><div><h1>${greet()}${p.name ? ', ' + esc(p.name.split(' ')[0]) : ''}!</h1>
       <p>${p.title ? esc(p.workType) + ': <b>' + esc(p.title) + '</b>' : 'Ieraksti darba nosaukumu un termiņu sadaļā <a href="#iestatijumi" data-go="iestatijumi">Iestatījumi</a>.'}</p></div>
-      <div class="head-actions"><button class="btn primary" data-go="darbs">${ico('upload')} Ielikt darbu</button><button class="btn" data-go="fokuss">${ico('timer')} Sākt fokusu</button></div></div>
+      <div class="head-actions"><button class="btn primary" data-go="darbs">${ico('upload')} Ielikt darbu</button><button class="btn" data-go="fokuss">${ico('timer')} Sākt fokusu</button><button class="btn" data-act="openNotes">💡 Piezīmes${S.scratch ? '' : ''}</button></div></div>
     ${backupOld ? warnBox(`Tu sen neesi veidojis datu kopiju. Dati glabājas tikai šajā pārlūkā — ja notīrīsi pārlūka datus, tie pazudīs. <button class="btn sm" data-act="exportAll" style="margin-left:6px">${ico('download')} Lejupielādēt kopiju</button>`) : ''}
     <div class="grid dash">
       <section class="card hero span-8">
@@ -2896,7 +2901,7 @@ PAGES.darbs = {
         <details><summary class="small" style="cursor:pointer;font-weight:600">Manas frāzes (${S.phrases.length})</summary><div class="row" style="margin:8px 0">${S.phrases.map((p, i) => `<span class="row nowrap" style="gap:2px"><button class="btn sm" data-act="copyPlain" data-text="${esc(p)}">${esc(p)}</button><button class="btn sm ghost icon" data-act="delPhrase" data-i="${i}" title="Dzēst">${ico('x')}</button></span>`).join('')}</div>
           <div class="row nowrap"><input id="new-phrase" placeholder="Sava frāze, piem., Jāatzīmē, ka "><button class="btn sm" data-act="addPhrase">${ico('plus')}</button></div></details>
       </section>
-      <section class="card"><div class="card-head"><h2>💡 Ideju piezīmes</h2></div>
+      <section class="card"><div class="card-head"><h2>💡 Ideju piezīmes</h2><button class="btn sm ghost" data-act="openNotes">${ico('refresh')} Vēsture (${(S.scratchHist || []).length})</button></div>
         <textarea id="scratch" rows="8" placeholder="Domas, “jāpārbauda”, jautājumi vadītājam…" style="background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 30%,transparent)">${esc(S.scratch)}</textarea>
         ${legacy.length ? `<p class="help" style="margin-top:10px">Iepriekšējā paneļa versijā rakstītais melnraksts saglabāts: <button class="btn sm" data-act="legacyDl">${ico('download')} Lejupielādēt (.txt)</button></p>` : ''}
       </section>
@@ -2905,7 +2910,7 @@ PAGES.darbs = {
   mount() {
     const d = $('#work-drop');
     if (d) { ['dragenter', 'dragover'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); })); ['dragleave', 'drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('over'); })); d.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) addWorkFile(f); }); }
-    const sc = $('#scratch'); if (sc) sc.addEventListener('input', () => { S.scratch = sc.value; save(); });
+    const sc = $('#scratch'); if (sc) { noteBase = S.scratch || ''; noteBaseAt = Date.now(); sc.addEventListener('input', () => noteChanged(sc.value)); sc.addEventListener('blur', noteFlush); }
   },
 };
 function readiness() { const ch = workChapters(); if (!ch.length) return 0; return Math.round(ch.reduce((a, t) => a + ST[S.work.status[norm(t)] || 'todo'][2], 0) / ch.length); }
@@ -3675,7 +3680,7 @@ const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appda
 const DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const STATE_FILE = 'terminalis-state.json';
 const LOCAL_ONLY = ['localMode', 'account', 'ui', 'pomo', 'fsName', 'chapters', 'activeChapter', 'srcQuery', 'srcFilter', 'srcSort', 'taskFilter', 'chkFilter', 'chkLevel', 'toolQuery', 'toolCat', 'structView'];
-const SYNC_ARR = { tasks: 'id', sources: 'id', checklist: 'id', databases: 'id', radios: 'id', guidelines: 'id', 'work.versions': 'id', 'work.feedback': 'id', terms: 'id', toolsCustom: 'id' };
+const SYNC_ARR = { scratchHist: 'id', tasks: 'id', sources: 'id', checklist: 'id', databases: 'id', radios: 'id', guidelines: 'id', 'work.versions': 'id', 'work.feedback': 'id', terms: 'id', toolsCustom: 'id' };
 const hintParam = new URLSearchParams(location.search).get('hint') || '';
 const isLocalDev = () => location.protocol === 'file:';
 let gTok = null, gExp = 0, tokenClient = null, syncState = 'off', syncMsg = '', lastSync = 0, syncing = false, syncAgain = false, syncApplying = false, prevIds = null, pendingRemote = false;
@@ -3801,6 +3806,8 @@ function mergeState(L, R) {
   const out = clone(L);
   const tomb = { ...(L.meta?.tomb || {}) }; for (const [k, v] of Object.entries(R.meta?.tomb || {})) tomb[k] = Math.max(tomb[k] || 0, v);
   const cut = Date.now() - 120 * 864e5; for (const k in tomb) if (tomb[k] < cut) delete tomb[k];
+  // piezīmes: ja abās ierīcēs teksts atšķiras, zaudētāja versija nonāk vēsturē (nekas nepazūd)
+  if (L.scratch && R.scratch && L.scratch !== R.scratch) { const lose = N === R ? L.scratch : R.scratch; const h = (N.scratchHist || []).concat(O.scratchHist || []); if (!h.some(x => x.text === lose)) { (N.scratchHist = N.scratchHist || []).unshift({ id: 'm' + uid(), at: Date.now(), text: lose, why: 'no citas ierīces', dev: '' }); } }
   for (const k of ['profile', 'scratch', 'phrases', 'school', 'toolsHidden', 'cleanOpts']) if (N[k] !== undefined) out[k] = clone(N[k]);
   out.lastBackup = Math.max(L.lastBackup || 0, R.lastBackup || 0) || null;
   out.settings = { ...clone(O.settings || {}), ...clone(N.settings || {}) };
@@ -3821,6 +3828,7 @@ function mergeState(L, R) {
   out.work.versions = uniqBy(out.work.versions || [], v => v.id).sort((x, y) => y.at - x.at).slice(0, 100);
   out.work.status = { ...((O.work || {}).status || {}), ...((N.work || {}).status || {}) };
   const ws = [L.work?.synced, R.work?.synced].filter(Boolean).sort((x, y) => y.at - x.at)[0]; out.work.synced = ws || null;
+  out.scratchHist = uniqBy(out.scratchHist || [], x => x.id).sort((a, b) => b.at - a.at).slice(0, 60);
   out.searchLog = uniqBy([...(N.searchLog || []), ...(O.searchLog || [])], x => x.t + '|' + x.q).sort((a, b) => b.t - a.t).slice(0, 200);
   out.daily = {}; for (const k of new Set([...Object.keys(L.daily || {}), ...Object.keys(R.daily || {})])) {
     const x = (L.daily || {})[k] || {}, y = (R.daily || {})[k] || {};
@@ -4293,6 +4301,61 @@ Object.assign(ACT_EXTRA, {
 });
 
 /* =========================================================
+   PIEZĪMES: ātri pieejamas no Pārskata, sinhronizējas ar Google,
+   katra būtiska versija tiek saglabāta vēsturē (nekas nepazūd,
+   ja teksts tiek pārrakstīts — arī citā ierīcē).
+   ========================================================= */
+const NOTE_HIST_MAX = 60;
+function noteSnapshot(text, why) {
+  text = String(text || ''); if (!text.trim()) return;
+  S.scratchHist = S.scratchHist || [];
+  const last = S.scratchHist[0];
+  if (last && last.text === text) return;
+  S.scratchHist.unshift({ id: uid(), at: Date.now(), text, why: why || '', dev: typeof deviceName === 'function' ? deviceName() : '' });
+  S.scratchHist = S.scratchHist.slice(0, NOTE_HIST_MAX);
+}
+// automātisks momentuzņēmums: kad teksts manāmi mainījies un pagājušas 3 min, vai pirms aizvēršanas
+let noteBase = null, noteBaseAt = 0;
+function noteChanged(v) {
+  if (noteBase === null) { noteBase = S.scratch || ''; noteBaseAt = Date.now(); }
+  const big = Math.abs(v.length - noteBase.length) > 40 || (noteBase.length > 0 && !v.startsWith(noteBase.slice(0, Math.min(60, noteBase.length))));
+  if (noteBase.trim() && v !== noteBase && (big || Date.now() - noteBaseAt > 3 * 60e3)) { noteSnapshot(noteBase, 'automātiski'); noteBase = v; noteBaseAt = Date.now(); }
+  S.scratch = v; save();
+}
+function noteFlush() { if (noteBase !== null && noteBase !== (S.scratch || '') && noteBase.trim()) noteSnapshot(noteBase, 'automātiski'); noteBase = null; }
+window.addEventListener('pagehide', noteFlush);
+
+function notesHistHTML() {
+  const h = S.scratchHist || [];
+  if (!h.length) return `<p class="muted small">Vēsture vēl ir tukša. Kad piezīmes tiks būtiski mainītas, iepriekšējā versija saglabāsies šeit — arī tad, ja tās pārraksti citā ierīcē.</p>`;
+  return `<div class="list notes-hist">${h.map(x => `<div class="item"><div class="body"><div class="title" style="font-weight:600">${fmtDT(x.at)}${x.dev ? ` · <span class="muted">${esc(x.dev)}</span>` : ''}${x.why ? ` <span class="chip">${esc(x.why)}</span>` : ''}</div><div class="meta note-prev">${esc(x.text.slice(0, 180))}${x.text.length > 180 ? '…' : ''}</div></div>
+    <div class="acts"><button class="btn sm" data-act="noteRestore" data-id="${x.id}" title="Atjaunot šo versiju">${ico('refresh')} Atjaunot</button><button class="btn sm ghost icon" data-act="noteCopy" data-id="${x.id}" title="Kopēt">${ico('copy')}</button><button class="btn sm ghost icon danger" data-act="noteDel" data-id="${x.id}" title="Dzēst">${ico('trash')}</button></div></div>`).join('')}</div>`;
+}
+function openNotes() {
+  noteBase = S.scratch || ''; noteBaseAt = Date.now();
+  openModal({ title: `💡 Piezīmes`, body: `<textarea id="notes-ta" rows="10" class="notes-ta" placeholder="Domas, “jāpārbauda”, jautājumi vadītājam…">${esc(S.scratch || '')}</textarea>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted small" id="notes-st">${S.account ? 'Saglabājas automātiski un sinhronizējas ar tavu Google Drive' : 'Saglabājas automātiski šajā ierīcē'}</span><button class="btn sm" data-act="noteSnap">${ico('save')} Saglabāt versiju</button></div>
+    <details class="notes-hd" style="margin-top:14px"><summary><b>Vēsture</b> <span class="muted small">(${(S.scratchHist || []).length})</span></summary><div id="notes-hist" style="margin-top:8px">${notesHistHTML()}</div></details>`,
+    foot: `<button class="btn primary" data-act="closeNotes">Gatavs</button>` });
+  const ta = $('#notes-ta'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  ta.addEventListener('input', () => { noteChanged(ta.value); const st = $('#notes-st'); if (st) st.textContent = 'Saglabāts ' + new Date().toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }); });
+  track('notes_open');
+}
+function redrawNoteHist() { const h = $('#notes-hist'); if (h) h.innerHTML = notesHistHTML(); const d = $('.notes-hd summary span'); if (d) d.textContent = `(${(S.scratchHist || []).length})`; }
+Object.assign(ACT_EXTRA, {
+  openNotes() { openNotes(); },
+  closeNotes() { noteFlush(); closeModal(); if (['darbs', 'parskats'].includes(current)) refresh(); },
+  noteSnap() { noteSnapshot(S.scratch, 'saglabāta'); noteBase = S.scratch || ''; noteBaseAt = Date.now(); save(); redrawNoteHist(); toast('Versija saglabāta vēsturē', 'ok'); },
+  noteRestore(el) {
+    const x = (S.scratchHist || []).find(h => h.id === el.dataset.id); if (!x) return;
+    noteSnapshot(S.scratch, 'pirms atjaunošanas'); S.scratch = x.text; noteBase = x.text; noteBaseAt = Date.now(); save();
+    const ta = $('#notes-ta') || $('#scratch'); if (ta) ta.value = x.text; redrawNoteHist(); toast('Versija atjaunota — iepriekšējais teksts saglabāts vēsturē', 'ok');
+  },
+  async noteCopy(el) { const x = (S.scratchHist || []).find(h => h.id === el.dataset.id); if (!x) return; try { await navigator.clipboard.writeText(x.text); toast('Nokopēts', 'ok'); } catch (e) { toast('Neizdevās nokopēt', 'err'); } },
+  noteDel(el) { if (!confirm('Dzēst šo versiju no vēstures?')) return; S.scratchHist = (S.scratchHist || []).filter(h => h.id !== el.dataset.id); save(); redrawNoteHist(); },
+});
+
+/* =========================================================
    INSTALĒŠANA (PWA) + SAVIENOJUMA JOSLA (kā E-VAM)
    ========================================================= */
 let deferredInstall = null;
@@ -4515,6 +4578,7 @@ const PAGE_WORDS = {
 
 /* Rīka funkcijas — lai meklētājs atrod arī iestatījumus un pogas */
 const FEATURES = [
+  ['Piezīmes', 'Ātras piezīmes ar vēsturi (sinhronizējas ar Google)', 'parskats', 'piezīmes notes idejas vēsture melnraksts', 'openNotes'],
   ['Atļaujas', 'Paziņojumi, skaņa, krātuve, jaunas cilnes, Google, statistika — viss vienuviet', 'iestatijumi', 'atļaujas atļaut piekļuve permissions paziņojumi skaņa krātuve uznirstošie logi cilnes popup google statistika'],
   ['Paziņojumi', 'Atļaut un pārbaudīt paziņojumus (fokusa taimera beigas)', 'fokuss', 'paziņojumi paziņojums notifikācijas atgādinājums brīdinājums push zvans', 'notifPerm'],
   ['Skaņas signāls', 'Ieslēgt un pārbaudīt skaņu taimera beigās', 'fokuss', 'skaņa skaņas signāls zvans pīkstiens beep audio pārbaudīt skaņu', 'soundTest'],
@@ -4555,7 +4619,7 @@ function searchAll(q) {
   S.sources.forEach(s => { const blob = [s.authors, s.title, s.container, s.year, s.notes, s.tags].join(' '); if (hit(blob)) out.push({ g: 'Avoti', ic: 'book', t: (parseNames(s.authors)[0] ? fam(parseNames(s.authors)[0]) + ', ' : '') + (s.year || '') + ' — ' + (s.title || ''), s: s.notes && hit(s.notes) ? snip(s.notes) : TYPES[s.type]?.label, go: 'avoti', act: 'srcEdit', id: s.id }); });
   S.checklist.forEach(c => { if (hit(c.text)) out.push({ g: 'Prasības', ic: 'list', t: c.text, s: c.docName ? `${c.docName} · ${unitLabel(c.kind, c.page)}` : c.cat, go: 'prasibas' }); });
   (S.terms || []).forEach(t => { if (hit(t.term + ' ' + (t.variants || []).join(' '))) out.push({ g: 'Termini', ic: 'book', t: t.term, s: (t.variants || []).length ? 'Nevēlami: ' + t.variants.join(', ') : 'Mans termins', go: 'darbs' }); });
-  if (S.scratch && hit(S.scratch)) out.push({ g: 'Piezīmes', ic: 'pen', t: 'Ideju piezīmes', s: snip(S.scratch), go: 'darbs' });
+  if (S.scratch && hit(S.scratch)) out.push({ g: 'Piezīmes', ic: 'pen', t: 'Ideju piezīmes', s: snip(S.scratch), act: 'openNotes' });
   let gc = 0; S.guidelines.forEach(g => { const d = DOCS.get(g.id); if (!d) return; d.pages.forEach((pg, i) => { if (gc < 12 && hit(pg)) { gc++; out.push({ g: 'Vadlīnijas', ic: 'file', t: snip(pg), s: `${d.name} · ${unitLabel(d.kind, i + 1)}`, act: 'openDoc', id: d.id, page: i + 1, q }); } }); });
   if (WORK?.units) { let wc = 0; WORK.units.forEach(u => (u.text || '').split('\n').forEach(line => { if (wc < 12 && line.length > 20 && hit(line)) { wc++; out.push({ g: 'Mans darbs', ic: 'pen', t: snip(line), s: u.label, go: 'darbs' }); } })); }
   TOOLS.concat(S.toolsCustom || []).forEach(t => { if (hit(t.name + ' ' + t.desc + ' ' + (t.feats || []).join(' ') + ' ' + t.cat)) out.push({ g: 'Rīki', ic: 'sparkle', t: t.name, s: t.desc, go: 'riki', url: t.url }); });
@@ -4592,9 +4656,10 @@ function pickSearch(i) {
   const r = searchList[i]; if (!r) return; closeModal();
   if (r.view) S.structView = r.view;
   if (r.act === 'openDoc') return openDoc(r.id, r.page, r.q);
+  if (r.act === 'openNotes' && !r.go) return setTimeout(openNotes, 120);
   if (r.go) go(r.go);
   if (r.act === 'srcEdit') setTimeout(() => ACT.srcEdit({ dataset: { id: r.id } }), 120);
-  if (['setDeadline', 'cloudQR', 'doiImport', 'projNew', 'pickWork'].includes(r.act) && ACT[r.act]) setTimeout(() => ACT[r.act]({ dataset: {} }), 150);
+  if (['setDeadline', 'cloudQR', 'doiImport', 'projNew', 'pickWork', 'openNotes'].includes(r.act) && ACT[r.act]) setTimeout(() => ACT[r.act]({ dataset: {} }), 150);
   if (['notifPerm', 'soundTest'].includes(r.act)) setTimeout(() => { const b = document.querySelector(`[data-act=${r.act}]`); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 2200); } }, 200);
 }
 Object.assign(ACT_EXTRA, {
