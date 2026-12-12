@@ -10,5 +10,5 @@ window.TERMINALIS_CONFIG = {
 
   // Google Analytics → Admin → Data streams → Measurement ID
   // piem.: 'G-ABC123XYZ9'
-  gaMeasurementId: '',
+  gaMeasurementId: 'G-LXX3PPVESV',
 };
