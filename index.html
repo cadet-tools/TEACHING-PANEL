@@ -1822,7 +1822,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.28';
+const APP_VERSION = '6.29';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5526,7 +5526,7 @@ Object.assign(ACT_EXTRA, {
     try {
       toast('Pārbauda dokumentu…'); const ps = await wordFmtScan();
       const chars = ps.reduce((s, p) => s + p.t.trim().length, 0);
-      if (chars < 300) { const parts = skelParts(c); return openModal({ title: `${ico('file')} Jauns dokuments`, body: `<p class="small">Dokuments ir tukšs. WriteVibe sagatavos darba sagatavi${c.fromGuide ? ' pēc metodiskajiem norādījumiem' : ''}: ${esc(c.font)} ${c.size} pt, rindstarpa ${c.spacing}, atkāpe ${c.indent} cm, virsrakstu stili, ${c.breaks ? 'katra daļa jaunā lapā, ' : ''}saturs un lappušu numuri.</p><ol class="small wz-ol" style="margin-top:8px">${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small muted">Nodaļu nosaukumus [iekavās] pēc tam pārraksti.</p>`, foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="wordSkelGo">${ico('check')} Sagatavot</button>` }); }
+      if (chars < 300) { const parts = skelParts(c); return openModal({ title: `${ico('file')} Jauns dokuments`, body: `<p class="small">Dokuments ir tukšs. WriteVibe sagatavos darba sagatavi${c.fromGuide ? ' pēc metodiskajiem norādījumiem' : ''}: ${esc(c.font)} ${c.size} pt, rindstarpa ${c.spacing}, atkāpe ${c.indent} cm, virsrakstu stili, ${c.breaks ? 'katra daļa jaunā lapā, ' : ''}saturs un lappušu numuri.</p><label class="f" style="margin-top:8px">Darba struktūra — katra daļa savā rindā (1., 1.1., 1.1.1. — virsrakstu līmeņi)<textarea id="skel-parts" rows="14" style="font-size:13px">${esc(parts.join('\n'))}</textarea></label><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="skelDef">Tipiskā struktūra</button></div><p class="small muted" style="margin-top:6px">Nodaļu nosaukumus [iekavās] pēc tam pārraksti.</p>`, foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="wordSkelGo">${ico('check')} Sagatavot</button>` }); }
       const heads = ps.filter(p => p.lvl);
       fmtPlan = { c, heads };
       const body = ps.filter(p => !p.lvl && p.t.trim()).length;
@@ -5749,8 +5749,9 @@ function normParts(list) {
     if (/^secinājum/i.test(s)) { out.push('Secinājumi'); inMain = false; continue; }
     if (/^(priekšlikum|rekomendācij)/i.test(s)) { out.push('Priekšlikumi'); continue; }
     if (/^pielikum/i.test(s)) { out.push('Pielikumi'); continue; }
-    if (nod) { ch = +nod[1]; out.push(`${ch}. ${nod[2].trim()}`); continue; }
-    if (inMain) { ch++; out.push(`${ch}. ${s}`); continue; }
+    const theory = t => /^(literatūras apskats|teorētisk\p{L}* (apskats|pamatojums|daļa)|literatūras analīze)$/iu.test(t.trim()) ? '[Teorētiskās nodaļas nosaukums pēc darba tēmas]' : t.trim();
+    if (nod) { ch = +nod[1]; out.push(`${ch}. ${theory(nod[2])}`); continue; }
+    if (inMain) { ch++; out.push(`${ch}. ${theory(s)}`); continue; }
     out.push(s.charAt(0).toUpperCase() + s.slice(1));
   }
   return out;
@@ -5828,12 +5829,14 @@ Object.assign(ACT_EXTRA, {
 });
 
 /* --- Jauns dokuments: darba sagatave pēc metodiskajiem norādījumiem --- */
-const SKEL_DEF = ['Titullapa', 'Anotācija', 'Annotation', 'Saturs', 'Ievads', '1. [Teorētiskās daļas nosaukums]', '1.1. [Apakšnodaļa]', '1.2. [Apakšnodaļa]', '2. [Pētījuma organizācija un metodes]', '2.1. [Apakšnodaļa]', '3. [Pētījuma rezultāti un analīze]', 'Secinājumi', 'Izmantotās literatūras saraksts', 'Pielikumi'];
+const SKEL_DEF = ['Titullapa', 'Saturs', 'Ievads', '1. [Teorētiskās nodaļas nosaukums pēc darba tēmas]', '1.1. [Apakšnodaļa]', '1.2. [Apakšnodaļa]', '2. Darba uzdevumi, pētīšanas metodes un pētījuma organizēšana', '2.1. Darba uzdevumi', '2.2. Pētīšanas metodes', '2.3. Pētījuma organizēšana', '3. [Rezultātu nodaļas nosaukums pēc darba tēmas]', '3.1. [Apakšnodaļa]', '3.2. [Apakšnodaļa]', 'Secinājumi', 'Literatūras saraksts', 'Pielikumi', 'Kopsavilkums', 'Summary', 'Apliecinājums'];
 function skelParts(c) {
   const p = Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF;
   // ja norādījumos nodaļas nav uzskaitītas, ieliek paraugnodaļas pēc Ievada
   if (!p.some(x => /^\d/.test(x))) { const k = p.findIndex(x => /ievads/i.test(x)); if (k >= 0) return [...p.slice(0, k + 1), ...SKEL_DEF.filter(x => /^\d/.test(x)), ...p.slice(k + 1)]; }
-  return p;
+  // nodaļai bez apakšnodaļām pieliek divas (nodaļu veido vismaz divas apakšnodaļas)
+  const out = []; p.forEach((x, i) => { out.push(x); const m = /^(\d+)\.\s/.exec(x); if (m && !/^\d+\.\d/.test(p[i + 1] || '')) out.push(`${m[1]}.1. [Apakšnodaļa]`, `${m[1]}.2. [Apakšnodaļa]`); });
+  return out;
 }
 async function wordSkeleton(c) {
   const parts = skelParts(c), pt = cm => cm * 28.3465, ls = c.spacing * c.size * 1.15, yr = new Date().getFullYear();
@@ -5850,7 +5853,7 @@ async function wordSkeleton(c) {
       p.alignment = o.al || 'Justified'; if (o.caps) p.font.allCaps = true; if (o.brk) p.insertBreak('Page', 'Before');
       return p;
     };
-    let tocAt = null;
+    let tocAt = null, afterToc = false;
     for (const part of parts) {
       const t = part.replace(/\.$/, ''), sub = /^\d+\.\d/.test(t), num = /^\d+\./.test(t);
       if (/^titullapa$/i.test(t)) {
@@ -5859,8 +5862,8 @@ async function wordSkeleton(c) {
         add(S.profile.workType || '[Darba veids]', { al: 'Centered', sa: 120 }); add('Darba vadītājs: [grāds, vārds, uzvārds]', { al: 'Right' }); add(`Rīga ${yr}`, { al: 'Centered', sb: 120 });
         continue;
       }
-      if (/^saturs$/i.test(t)) { add('SATURS', { al: c.h1Caps ? 'Centered' : 'Left', b: true, size: c.h1, sa: 24, brk: c.breaks }); tocAt = add('', {}); continue; }
-      if (/^(anotācija|annotation|abstract|kopsavilkums|summary)$/i.test(t)) { add(t.toUpperCase(), { al: 'Centered', b: true, size: c.h1, sa: 24, brk: c.breaks }); add('[Teksts]', { ind: true }); continue; }
+      if (/^saturs$/i.test(t)) { afterToc = true; add('SATURS', { al: c.h1Caps ? 'Centered' : 'Left', b: true, size: c.h1, sa: 24, brk: c.breaks }); tocAt = add('', {}); continue; }
+      if (/^(anotācija|annotation|abstract|kopsavilkums|summary)$/i.test(t) && !afterToc) { add(t.toUpperCase(), { al: 'Centered', b: true, size: c.h1, sa: 24, brk: c.breaks }); add('[Teksts]', { ind: true }); continue; }
       if (sub) { const l3 = /^\d+\.\d+\.\d/.test(t); const p = add(t, { h: l3 ? 3 : 2, b: true, size: l3 ? (c.h3 || c.h2) : c.h2, al: 'Left', sb: 12, sa: 12 }); if (l3 ? c.h3Italic : c.h2Italic) p.font.italic = true; add('[Teksts]', { ind: true }); continue; }
       add(c.h1Caps ? t.toUpperCase() : t, { h: 1, b: true, size: c.h1, al: c.h1Caps ? 'Centered' : 'Left', sa: 24, brk: c.breaks, sb: c.introTop && /^ievads$/i.test(t) ? c.introTop * 28.3465 : 0 });
       add('[Teksts]', { ind: true });
@@ -5874,7 +5877,9 @@ async function wordSkeleton(c) {
   return { n: parts.length, ok };
 }
 Object.assign(ACT_EXTRA, {
+  skelDef() { const t = $('#skel-parts'); if (t) t.value = SKEL_DEF.join('\n'); },
   async wordSkelGo() {
+    const ta = $('#skel-parts'); if (ta) { const l = ta.value.split('\n').map(s => s.trim()).filter(Boolean); if (l.length >= 3) { S.settings.fmt = { ...(S.settings.fmt || {}), parts: l, partsOwn: true }; save(); } }
     const c = fmtCfg(); closeModal();
     try { toast('Sagatavo darba sagatavi…'); const { n, ok } = await wordSkeleton(c); toast(`Sagatave gatava: ${n} daļas`, 'ok'); track('word_skeleton', { n }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1200);
       const m = [c.mTop, c.mBottom, c.mLeft, c.mRight]; let copied = false;
