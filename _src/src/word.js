@@ -239,7 +239,7 @@ function wordFmtForm() {
       <label class="f">3. līmeņa virsraksts, pt<input data-fmtv="h3" type="number" step="1" value="${c.h3 || c.h2}"></label>
       <label class="f">Ievads: atkāpe no augšas, cm<input data-fmtv="introTop" type="number" step="0.5" value="${c.introTop || 0}"></label>
     </div>
-    <div style="display:grid;gap:4px;margin-top:8px">${ck('body', 'Pamatteksts: fonts, izmērs, rindstarpa, atkāpe, abpusēja līdzināšana')}${ck('heads', 'Virsraksti: atpazīt (IEVADS, 1., 1.1. …) un piešķirt Word virsrakstu stilus')}${ck('h1Caps', '1. līmeņa virsraksti ar lielajiem burtiem un centrēti')}${ck('h2Italic', '2. līmeņa virsraksti slīprakstā')}${ck('h3Italic', '3. līmeņa virsraksti slīprakstā')}${ck('breaks', 'Katra galvenā daļa (Anotācija, Saturs, Ievads, nodaļas, Secinājumi, Literatūra, Pielikumi) sākas jaunā lapā')}${ck('pages', 'Lappušu numuri apakšā centrā')}${ck('toc', 'Satura rādītājs aiz virsraksta SATURS (ja tā nav — pirms Ievada)')}</div>
+    <div style="display:grid;gap:4px;margin-top:8px">${ck('body', 'Pamatteksts: fonts, izmērs, rindstarpa, atkāpe, abpusēja līdzināšana')}${ck('heads', 'Virsraksti: atpazīt (IEVADS, 1., 1.1. …) un piešķirt Word virsrakstu stilus')}${ck('h1Caps', '1. līmeņa virsraksti ar lielajiem burtiem un centrēti')}${ck('hCenter', 'Visi virsraksti centrēti')}${ck('h2Italic', '2. līmeņa virsraksti slīprakstā')}${ck('h3Italic', '3. līmeņa virsraksti slīprakstā')}${ck('breaks', 'Katra galvenā daļa (Anotācija, Saturs, Ievads, nodaļas, Secinājumi, Literatūra, Pielikumi) sākas jaunā lapā')}${ck('pages', 'Lappušu numuri apakšā centrā')}${ck('toc', 'Satura rādītājs aiz virsraksta SATURS (ja tā nav — pirms Ievada)')}</div>
     <p class="help" style="margin-top:8px">Pirms izmaiņām saglabājas versija. Word izmaiņas var atsaukt ar Ctrl+Z. Lapas malas: Layout → Margins (Izkārtojums → Piemales).</p>`;
 }
 function wordFmtHTML() {
@@ -247,6 +247,9 @@ function wordFmtHTML() {
   return `<section class="card span-12" id="word-fmt"><div class="card-head"><h2>${ico('pen')} Formatējums</h2></div>
     <p class="small">${esc(c.font)} ${c.size} pt · rindstarpa ${c.spacing} · atkāpe ${c.indent} cm · virsraksti ${c.h1}/${c.h2} pt${c.pages ? ' · lappušu numuri' : ''}</p>
     <button class="btn primary" data-act="wordFmtOpen" style="width:100%;margin-top:10px">${ico('pen')} Sakārtot dokumenta formatējumu</button>
+    <p class="small" style="margin-top:12px"><b>Virsraksti</b> — ieliec kursoru rindā (vai iezīmē vairākas) un izvēlies:</p>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="wordHead" data-l="1">Virsraksts 1</button><button class="btn sm" data-act="wordHead" data-l="2">Virsraksts 2</button><button class="btn sm" data-act="wordHead" data-l="3">Virsraksts 3</button><button class="btn sm" data-act="wordHead" data-l="0">Pamatteksts</button></div>
+    <button class="btn sm" data-act="wordFmtCopy" style="width:100%;margin-top:10px">${ico('file')} Atvērt kopiju ar Word stiliem un lapas malām</button>
   </section>`;
 }
 function fmtRead() {
@@ -318,11 +321,85 @@ async function setPageNumbers(ctx, c, hideUpTo) {
   }
 }
 const HSTYLE = { 1: ['Heading1', 'heading1'], 2: ['Heading2', 'heading2'], 3: ['Heading3', 'heading3'] };
+// Virsraksta izskats pēc prasībām (viena vieta — formatēšanai, pogām un Word stiliem)
+const hSpec = (c, lvl) => { const top = lvl === 1 || lvl === 'T';
+  return { size: top ? c.h1 : lvl === 2 ? c.h2 : (c.h3 || c.h2), italic: lvl === 2 ? !!c.h2Italic : lvl === 3 ? !!c.h3Italic : false, caps: top && !!c.h1Caps,
+    center: (top && (c.h1Caps || c.h1Center)) || !!c.hCenter, before: c.hBefore ?? (top ? 0 : 12), after: c.hAfter ?? (top ? 24 : 12) }; };
+function fmtHeadPara(p, lvl, c) {
+  const s = hSpec(c, lvl), f = p.font;
+  f.name = c.font; f.size = s.size; f.bold = true; f.italic = s.italic; f.color = '#000000'; if (s.caps) f.allCaps = true;
+  p.firstLineIndent = 0; p.leftIndent = 0; p.lineSpacing = c.spacing * c.size * 1.15; p.spaceBefore = s.before; p.spaceAfter = s.after;
+  p.alignment = s.center ? 'Centered' : 'Left';
+}
+/* --- Word stili (Normal, Heading 1–3, TOC) pēc prasībām --- */
+async function wordStylesInPlace(ctx, c) {
+  const set = (st, fn) => { if (!st.isNullObject) fn(st); };
+  const N = ctx.document.getStyles().getByNameOrNullObject('Normal'), Hs = [1, 2, 3].map(l => ctx.document.getStyles().getByNameOrNullObject('Heading ' + l));
+  N.load('isNullObject'); Hs.forEach(h => h.load('isNullObject')); await ctx.sync();
+  set(N, st => { st.font.name = c.font; st.font.size = c.size; const pf = st.paragraphFormat; pf.alignment = 'Justified'; pf.firstLineIndent = c.indent * 28.3465; pf.lineSpacing = c.spacing * c.size * 1.15; pf.spaceAfter = 0; pf.spaceBefore = 0; });
+  Hs.forEach((h, k) => set(h, st => { const s = hSpec(c, k + 1); st.font.name = c.font; st.font.size = s.size; st.font.bold = true; st.font.italic = s.italic; st.font.color = '#000000'; st.font.allCaps = s.caps;
+    const pf = st.paragraphFormat; pf.alignment = s.center ? 'Centered' : 'Left'; pf.firstLineIndent = 0; pf.leftIndent = 0; pf.spaceBefore = s.before; pf.spaceAfter = s.after; pf.keepWithNext = true; }));
+  await ctx.sync();
+}
+// styles.xml un document.xml pārveidošana (pilnīgi noformētai kopijai)
+function restyleXml(styles, doc, c) {
+  const f = esc(c.font), tw = x => Math.round(x * 20), fonts = `<w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}" w:eastAsia="${f}"/>`;
+  const put = (id, name, xml) => {
+    const re = new RegExp(`<w:style\\b[^>]*w:styleId="${id}"[^>]*>[\\s\\S]*?</w:style>`), re2 = new RegExp(`<w:style\\b[^>]*>(?:(?!</w:style>)[\\s\\S])*?<w:name w:val="${name}"/>[\\s\\S]*?</w:style>`, 'i');
+    const m = styles.match(re) || styles.match(re2); const realId = m ? (/w:styleId="([^"]+)"/.exec(m[0]) || [, id])[1] : id;
+    const nx = xml.replace(`w:styleId="${id}"`, `w:styleId="${realId}"`);
+    styles = m ? styles.replace(m[0], nx) : styles.replace('</w:styles>', nx + '</w:styles>');
+  };
+  const sp = Math.round(c.spacing * 240);
+  put('Normal', 'Normal', `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="0" w:after="0" w:line="${sp}" w:lineRule="auto"/><w:ind w:firstLine="${Math.round(c.indent * 567)}"/><w:jc w:val="both"/></w:pPr><w:rPr>${fonts}<w:sz w:val="${c.size * 2}"/><w:szCs w:val="${c.size * 2}"/></w:rPr></w:style>`);
+  [1, 2, 3].forEach(l => { const s = hSpec(c, l);
+    put('Heading' + l, 'heading ' + l, `<w:style w:type="paragraph" w:styleId="Heading${l}"><w:name w:val="heading ${l}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="${tw(s.before)}" w:after="${tw(s.after)}" w:line="${sp}" w:lineRule="auto"/><w:ind w:left="0" w:firstLine="0"/><w:jc w:val="${s.center ? 'center' : 'left'}"/><w:outlineLvl w:val="${l - 1}"/></w:pPr><w:rPr>${fonts}<w:b/><w:bCs/>${s.italic ? '<w:i/><w:iCs/>' : ''}${s.caps ? '<w:caps/>' : ''}<w:color w:val="000000"/><w:sz w:val="${s.size * 2}"/><w:szCs w:val="${s.size * 2}"/></w:rPr></w:style>`); });
+  (TOC_STYLES(c).match(/<w:style\b[\s\S]*?<\/w:style>/g) || []).forEach((x, k) => put('TOC' + (k + 1), 'toc ' + (k + 1), x));
+  // tēmas virsrakstu fonts un krāsa saistītajos rakstzīmju stilos (Heading1Char…)
+  styles = styles.replace(/(<w:style w:type="character"[^>]*w:styleId="Heading[1-3]Char"[^>]*>[\s\S]*?<w:rPr>)([\s\S]*?)(<\/w:rPr>)/g, (m, a, r, z) => a + r.replace(/<w:rFonts[^>]*\/>/, fonts).replace(/<w:color[^>]*\/>/, '<w:color w:val="000000"/>') + z);
+  const m = [c.mTop, c.mBottom, c.mLeft, c.mRight];
+  if (m.some(x => x)) doc = doc.replace(/<w:pgMar\b[^>]*\/>/g, g => { ['top', 'bottom', 'left', 'right'].forEach((k, i) => { if (m[i]) g = g.replace(new RegExp(`w:${k}="-?\\d+"`), `w:${k}="${Math.round(m[i] * 567)}"`); }); return g; });
+  return { styles, doc };
+}
+/* ZIP: visi faili ārā / atpakaļ (bez bibliotēkām) */
+async function zipReadAll(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('nav derīgs .docx');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true), out = [];
+  for (let k = 0; k < n; k++) {
+    const method = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)), st = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true); let data = u8.slice(st, st + cs);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    if (!name.endsWith('/')) out.push({ name, data }); p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC_T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipWriteAll(files) {
+  const enc = new TextEncoder(), loc = [], cen = []; let off = 0;
+  files.forEach(f => { const nm = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [14, crc, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, nm.length, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [16, crc, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    loc.push(new Uint8Array(h.buffer), nm, f.data); cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + f.data.length; });
+  const cs = cen.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...loc, ...cen, new Uint8Array(e.buffer)]);
+}
+// Pilnīgi noformēta kopija: Word stili + lapas malas; atveras jaunā Word logā (Word 2021 neļauj papildinājumam mainīt stilus atvērtā dokumentā)
+async function wordStyledCopy(c) {
+  const files = await zipReadAll(await (await wordFile()).arrayBuffer()), get = n => files.find(f => f.name === n), td = new TextDecoder(), te = new TextEncoder();
+  const S = get('word/styles.xml'), D = get('word/document.xml'); if (!S || !D) throw new Error('dokumentā nav stilu');
+  const r = restyleXml(td.decode(S.data), td.decode(D.data), c); S.data = te.encode(r.styles); D.data = te.encode(r.doc);
+  const u = new Uint8Array(await zipWriteAll(files).arrayBuffer()); let b = ''; for (let i = 0; i < u.length; i += 32768) b += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+  await Word.run(async ctx => { ctx.application.createDocument(btoa(b)).open(); await ctx.sync(); });
+}
 // heads: [{i, lvl}] — lvl 1–3 = Word virsraksts (iekļauts saturā), 'T' = virsraksts bez numura (Anotācija, Saturs — saturā neiekļauj)
 async function wordFmtApply(c, heads) {
   const pt = cm => cm * 28.3465, ls = c.spacing * c.size * 1.15, done = [], fail = [];
   const step = async (name, fn) => { try { await fn(); done.push(name); } catch (e) { console.warn(name, e); fail.push(name + ' (' + (e.code || e.message) + ')'); } };
-  let tocRange = null, tocEnts = [], firstMain = 0;
+  let tocRange = null, tocEnts = [], firstMain = 0, stylesOk = false;
   await Word.run(async ctx => {
     const ps = ctx.document.body.paragraphs; ps.load('items/text,items/tableNestingLevel,items/isListItem,items/styleBuiltIn'); await ctx.sync();
     const P = ps.items, hm = new Map(heads.map(h => [h.i, h.lvl]));
@@ -342,16 +419,9 @@ async function wordFmtApply(c, heads) {
         await ctx.sync();
       });
       await step('virsrakstu noformējums', async () => {
-        H.forEach(h => {
-          const top = h.lvl === 1 || h.lvl === 'T', f = h.p.font;
-          f.name = c.font; f.size = top ? c.h1 : h.lvl === 2 ? c.h2 : (c.h3 || c.h2); f.bold = true; f.italic = h.lvl === 2 ? !!c.h2Italic : h.lvl === 3 ? !!c.h3Italic : false; f.color = '#000000';
-          h.p.firstLineIndent = 0; h.p.leftIndent = 0; h.p.lineSpacing = ls; h.p.spaceBefore = top ? 0 : 12; h.p.spaceAfter = top ? 24 : 12;
-          if (c.introTop && /^ievads$/i.test(h.p.text.trim())) h.p.spaceBefore = c.introTop * 28.3465;
-          h.p.alignment = top && c.h1Caps ? 'Centered' : 'Left';
-        });
+        H.forEach(h => { fmtHeadPara(h.p, h.lvl, c); if (c.introTop && /^ievads$/i.test(h.p.text.trim())) h.p.spaceBefore = c.introTop * 28.3465; });
         await ctx.sync();
       });
-      if (c.h1Caps) await step('lielie burti', async () => { H.filter(h => h.lvl === 1 || h.lvl === 'T').forEach(h => { h.p.font.allCaps = true; }); await ctx.sync(); }).then(() => { });
     }
     if (c.toc) await step('satura rādītājs', async () => {
       const sat = H.find(h => h.lvl === 'T' && /^saturs$/i.test(h.p.text.trim()));
@@ -390,13 +460,15 @@ async function wordFmtApply(c, heads) {
       tocRange.insertOoxml(TOC_OOXML(c, tocEnts.map((x, i) => ({ ...x, page: nums[i] }))), 'Replace'); await ctx.sync();
       if (c.tocNoNum && nums[0]) firstMain = nums[0];
     });
+    stylesOk = false;
+    if (Office.context.requirements.isSetSupported('WordApi', '1.5')) await step('Word stili (Normal, Heading 1–3)', async () => { await wordStylesInPlace(ctx, c); stylesOk = true; });
     if (c.pages) await step('lappušu numuri', async () => { await setPageNumbers(ctx, c, c.tocNoNum && firstMain ? firstMain - 1 : c.titleNoNum ? 1 : 0); });
     if (c.toc && Office.context.requirements.isSetSupported('WordApi', '1.5')) await step('satura atjaunināšana', async () => {
       const fl = ctx.document.body.fields; fl.load('items/code'); await ctx.sync();
       fl.items.filter(f => /TOC/.test(f.code)).forEach(f => f.updateResult()); await ctx.sync();
     });
   });
-  return { done, fail };
+  return { done, fail, stylesOk };
 }
 Object.assign(ACT_EXTRA, {
   async wordFmtOpen(el) {
@@ -421,6 +493,26 @@ Object.assign(ACT_EXTRA, {
         foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="wordFmtGo">${ico('check')} Sakārtot</button>` });
     } catch (e) { toast('Word: ' + e.message, 'err'); }
   },
+  async wordFmtCopy(el) {
+    if (!wordReady) return; if (el) el.disabled = true;
+    try { toast('Gatavo kopiju…'); await wordStyledCopy(fmtCfg()); closeModal(); toast('Kopija atvērta jaunā Word logā — saglabā to (File → Save As)'); track('word_styled_copy'); }
+    catch (e) { if (el) el.disabled = false; toast('Word: ' + e.message, 'err'); }
+  },
+  async wordHead(el) {
+    if (!wordReady) return toast('Darbojas Word sānu panelī', 'err');
+    const l = el.dataset.l, c = fmtCfg();
+    try {
+      const n = await Word.run(async ctx => {
+        const ps = ctx.document.getSelection().paragraphs; ps.load('items/text'); await ctx.sync();
+        ps.items.forEach(p => {
+          if (l === '0') { p.styleBuiltIn = 'Normal'; p.font.name = c.font; p.font.size = c.size; p.font.bold = false; p.font.italic = false; p.font.allCaps = false; p.alignment = 'Justified'; p.firstLineIndent = c.indent * 28.3465; p.lineSpacing = c.spacing * c.size * 1.15; p.spaceBefore = 0; p.spaceAfter = 0; return; }
+          p.styleBuiltIn = HSTYLE[l][0]; fmtHeadPara(p, +l, c);
+        });
+        await ctx.sync(); return ps.items.length;
+      });
+      toast(l === '0' ? 'Pamatteksts' : `Virsraksts ${l}` + (n > 1 ? ` (${n} rindkopas)` : '')); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1200);
+    } catch (e) { toast('Word: ' + e.message, 'err'); }
+  },
   async wordFmtGo() {
     if (!fmtPlan) return;
     const heads = fmtPlan.heads.map((h, k) => ({ i: h.i, lvl: $(`[data-fh="${k}"]`)?.checked ? (v => v === 'T' ? 'T' : +v)($(`[data-fl="${k}"]`)?.value || h.lvl) : 0 })).filter(h => h.lvl);
@@ -431,8 +523,9 @@ Object.assign(ACT_EXTRA, {
       const m = [fmtPlan.c.mTop, fmtPlan.c.mBottom, fmtPlan.c.mLeft, fmtPlan.c.mRight];
       openModal({ title: `${ico('check')} Formatējums`, narrow: true, body: `${res.done.length ? `<p class="small"><b>Izdarīts:</b> ${res.done.map(esc).join(', ')}.</p>` : ''}${res.fail.length ? `<p class="small err-text" style="margin-top:6px"><b>Neizdevās:</b> ${res.fail.map(esc).join(', ')}</p>` : ''}
         ${fmtPlan.c.toc ? `<p class="small" style="margin-top:8px"><b>Saturs</b> ir Word satura rādītājs. Ja vēlāk maini tekstu: <b>References → Update Table</b>.</p>` : ''}
-        ${m.some(x => x) ? `<p class="small" style="margin-top:8px"><b>Lapas malas</b> (Word API tās nevar mainīt): <b>Layout → Margins → Custom Margins</b> — augšā ${m[0] || '–'}, apakšā ${m[1] || '–'}, kreisā ${m[2] || '–'}, labā ${m[3] || '–'} cm.</p>` : ''}
-        <p class="small muted" style="margin-top:8px">Atsaukt: Ctrl+Z (vairākas reizes).</p>`, foot: `<button class="btn primary" data-act="closeModal">Labi</button>` });
+        ${!res.stylesOk || m.some(x => x) ? `<div class="card" style="margin-top:10px;padding:10px;border-color:var(--accent)"><p class="small"><b>Word stili${m.some(x => x) ? ' un lapas malas' : ''}.</b> Teksts jau izskatās pēc prasībām, bet šī Word versija neļauj panelim mainīt ${!res.stylesOk ? 'pašus stilus (Home → Styles → Heading 1…)' : ''}${!res.stylesOk && m.some(x => x) ? ' un ' : ''}${m.some(x => x) ? `lapas malas (${m.map(x => x || '–').join(' / ')} cm)` : ''}. Poga atvērs šī dokumenta kopiju jaunā logā, kur tas viss ir iestatīts — saglabā to un turpini darbu tajā.</p>
+          <button class="btn primary" data-act="wordFmtCopy" style="width:100%;margin-top:8px">${ico('file')} Atvērt pilnībā noformētu kopiju</button></div>` : ''}
+        <p class="small muted" style="margin-top:8px">Atsaukt: Ctrl+Z (vairākas reizes).</p>`, foot: `<button class="btn" data-act="closeModal">Labi</button>` });
       track('word_format', { heads: heads.length }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1500);
     } catch (e) { toast('Word: ' + e.message, 'err'); }
   },
@@ -592,6 +685,9 @@ function fmtFromText(T) {
     if (lv === '1' && found.h1Caps === undefined && /lielie|all caps/iu.test(seg)) { found.h1Caps = true; q.h1Caps = seg.slice(0, 160); }
     if (lv !== '1' && /italic|slīp/iu.test(seg.slice(0, 200)) && !/bold/iu.test(seg.slice(0, 120))) found[key + 'Italic'] = true; });
   takeU('h1Center', /(?:^|[.;)]\s*|\d\)\s*)virsrak\s?st(?:i|us)\s+(?:ir\s+)?(?:jā)?novieto\p{L}*[^.]{0,30}?(?:centrā|vidū)|nodaļu virsrakst\p{L}*[^.]{0,60}?(?:centrā|centrē)/iu, () => true);
+  takeU('hCenter', /(?:^|[.;)]\s*|\d\)\s*)virsrak\s?st(?:i)\s+(?:ir\s+)?(?:jā)?novieto\p{L}*[^.]{0,30}?(?:centrā|vidū)/iu, () => true);
+  takeU('hBefore', /Before\s*(\d{1,2})\s*pt/i, m => +m[1]);
+  takeU('hAfter', /After\s*(\d{1,2})\s*pt/i, m => +m[1]);
   takeU('pageNum', /(?:lap\p{L}*|lappus\p{L}*)\s*numur\p{L}*[^.]{0,60}?(apakš\p{L}*|augš\p{L}*)[^.]{0,40}?(vidū|centr\p{L}*|lab\p{L}*)/iu, m => (/augš/i.test(m[1]) ? 'top' : 'bottom') + '-' + (/lab/i.test(m[2]) ? 'right' : 'center'));
   return { found, q };
 }
@@ -647,7 +743,7 @@ async function guideFmtAI() {
   ['font', 'size', 'spacing', 'indent', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'h1', 'h2', 'h1Caps', 'h1Center', 'breaks', 'pageNum', 'toc', 'parts'].forEach(k => { if (j[k] !== null && j[k] !== undefined && j[k] !== '') found[k] = j[k]; });
   return { found, q, docs: docs.map(d => d.name), ai: true };
 }
-const GF_LABEL = { font: 'Fonts', size: 'Burtu izmērs, pt', spacing: 'Rindstarpa', indent: 'Atkāpe, cm', align: 'Līdzināšana', mLeft: 'Kreisā mala, cm', mRight: 'Labā mala, cm', mTop: 'Augšējā mala, cm', mBottom: 'Apakšējā mala, cm', h1: 'Nodaļu virsraksti, pt', h2: 'Apakšnodaļu virsraksti, pt', h1Caps: 'Nodaļas ar lielajiem burtiem', h3: 'Paragrāfu virsraksti, pt', h3Italic: 'Paragrāfu virsraksti slīprakstā', h2Italic: 'Apakšnodaļas slīprakstā', introTop: 'Ievads: atkāpe no augšas, cm', titleNoNum: 'Titullapā bez lpp. numura', h1Center: 'Nodaļas centrētas', breaks: 'Katra nodaļa jaunā lapā', pageNum: 'Lappušu numuri', toc: 'Saturs', parts: 'Daļas' };
+const GF_LABEL = { font: 'Fonts', size: 'Burtu izmērs, pt', spacing: 'Rindstarpa', indent: 'Atkāpe, cm', align: 'Līdzināšana', mLeft: 'Kreisā mala, cm', mRight: 'Labā mala, cm', mTop: 'Augšējā mala, cm', mBottom: 'Apakšējā mala, cm', h1: 'Nodaļu virsraksti, pt', h2: 'Apakšnodaļu virsraksti, pt', h1Caps: 'Nodaļas ar lielajiem burtiem', h3: 'Paragrāfu virsraksti, pt', h3Italic: 'Paragrāfu virsraksti slīprakstā', h2Italic: 'Apakšnodaļas slīprakstā', introTop: 'Ievads: atkāpe no augšas, cm', titleNoNum: 'Titullapā bez lpp. numura', h1Center: 'Nodaļas centrētas', hCenter: 'Visi virsraksti centrēti', hBefore: 'Atstarpe pirms virsraksta, pt', hAfter: 'Atstarpe pēc virsraksta, pt', tocNoNum: 'Saturā bez lpp. numura', breaks: 'Katra nodaļa jaunā lapā', pageNum: 'Lappušu numuri', toc: 'Saturs', parts: 'Daļas' };
 const gfVal = (k, v) => v === true ? 'jā' : v === false ? 'nē' : Array.isArray(v) ? v.join(' · ') : k === 'align' ? (v === 'Justified' ? 'abpusēji' : 'pa kreisi') : k === 'pageNum' ? ({ 'bottom-center': 'apakšā centrā', 'bottom-right': 'apakšā labajā pusē', 'top-right': 'augšā labajā pusē' }[v] || v) : String(v);
 let gfLast = null;
 function wordGuideStepHTML(g) {
@@ -666,7 +762,7 @@ function wordGuideStepHTML(g) {
 }
 function wfApplyFound(f) {
   const c = { ...(S.settings.fmt || {}) };
-  ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h3', 'h2Italic', 'h3Italic', 'introTop', 'titleNoNum', 'tocNoNum', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
+  ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h3', 'h2Italic', 'h3Italic', 'introTop', 'titleNoNum', 'tocNoNum', 'hCenter', 'hBefore', 'hAfter', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
   if (f.h1Center !== undefined) c.h1Caps = c.h1Caps && f.h1Center; if (f.pageNum) c.pages = true; if (f.parts) c.parts = f.parts;
   c.fromGuide = true; S.settings.fmt = c; save();
 }
