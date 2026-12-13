@@ -1822,7 +1822,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.26';
+const APP_VERSION = '6.27';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5543,9 +5543,12 @@ Object.assign(ACT_EXTRA, {
       await wordRefresh('force');
       toast('Sakārto formatējumu…'); const res = await wordFmtApply(fmtPlan.c, heads);
       const m = [fmtPlan.c.mTop, fmtPlan.c.mBottom, fmtPlan.c.mLeft, fmtPlan.c.mRight];
+      // Word 2021: stilus un malas atvērtā dokumentā mainīt nevar — noformētā kopija atveras uzreiz
+      let copied = false; if (!res.stylesOk || m.some(x => x)) { try { toast('Atver noformēto dokumentu…'); await wordStyledCopy(fmtPlan.c); copied = true; track('word_styled_copy', { auto: 1 }); } catch (e) { console.warn('kopija', e); res.fail.push('noformētā kopija (' + e.message + ')'); } }
       openModal({ title: `${ico('check')} Formatējums`, narrow: true, body: `${res.done.length ? `<p class="small"><b>Izdarīts:</b> ${res.done.map(esc).join(', ')}.</p>` : ''}${res.fail.length ? `<p class="small err-text" style="margin-top:6px"><b>Neizdevās:</b> ${res.fail.map(esc).join(', ')}</p>` : ''}
         ${fmtPlan.c.toc ? `<p class="small" style="margin-top:8px"><b>Saturs</b> ir Word satura rādītājs. Ja vēlāk maini tekstu: <b>References → Update Table</b>.</p>` : ''}
-        ${!res.stylesOk || m.some(x => x) ? `<div class="card" style="margin-top:10px;padding:10px;border-color:var(--accent)"><p class="small"><b>Word stili${m.some(x => x) ? ' un lapas malas' : ''}.</b> Teksts jau izskatās pēc prasībām, bet šī Word versija neļauj panelim mainīt ${!res.stylesOk ? 'pašus stilus (Home → Styles → Heading 1…)' : ''}${!res.stylesOk && m.some(x => x) ? ' un ' : ''}${m.some(x => x) ? `lapas malas (${m.map(x => x || '–').join(' / ')} cm)` : ''}. Poga atvērs šī dokumenta kopiju jaunā logā, kur tas viss ir iestatīts — saglabā to un turpini darbu tajā.</p>
+        ${copied ? `<div class="card" style="margin-top:10px;padding:10px;border-color:var(--accent)"><p class="small"><b>Pilnībā noformētais dokuments ir atvērts jaunā Word logā</b> (Document…). Tajā ir pārtaisīti Word stili — Heading 1–3 un Normal (${esc(fmtPlan.c.font)}, melns, treknraksts)${m.some(x => x) ? ' — un lapas malas' : ''}. Saglabā to (File → Save As) un turpini darbu tajā.</p><p class="small muted" style="margin-top:6px">Šajā logā teksts izskatās pareizi, bet Heading stili paliek vecie — Word 2021 neļauj tos mainīt atvērtā dokumentā.</p></div>` : ''}
+        ${!copied && (!res.stylesOk || m.some(x => x)) ? `<div class="card" style="margin-top:10px;padding:10px;border-color:var(--accent)"><p class="small"><b>Word stili${m.some(x => x) ? ' un lapas malas' : ''}.</b> Teksts jau izskatās pēc prasībām, bet šī Word versija neļauj panelim mainīt ${!res.stylesOk ? 'pašus stilus (Home → Styles → Heading 1…)' : ''}${!res.stylesOk && m.some(x => x) ? ' un ' : ''}${m.some(x => x) ? `lapas malas (${m.map(x => x || '–').join(' / ')} cm)` : ''}. Poga atvērs šī dokumenta kopiju jaunā logā, kur tas viss ir iestatīts — saglabā to un turpini darbu tajā.</p>
           <button class="btn primary" data-act="wordFmtCopy" style="width:100%;margin-top:8px">${ico('file')} Atvērt pilnībā noformētu kopiju</button></div>` : ''}
         <p class="small muted" style="margin-top:8px">Atsaukt: Ctrl+Z (vairākas reizes).</p>`, foot: `<button class="btn" data-act="closeModal">Labi</button>` });
       track('word_format', { heads: heads.length }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1500);
