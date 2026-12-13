@@ -1822,7 +1822,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.36';
+const APP_VERSION = '6.37';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5445,6 +5445,11 @@ async function wordFmtApply(c, heads) {
   const step = async (name, fn) => { try { await fn(); done.push(name); } catch (e) { console.warn(name, e); fail.push(name + ' (' + (e.code || e.message) + ')'); } };
   let tocRange = null, tocEnts = [], firstMain = 0, stylesOk = false;
   await Word.run(async ctx => {
+    // Word 2021: stilu definīcijas var ienest tikai, ja Heading stili dokumentā vēl nav lietoti. Dara pirms rindkopu nolasīšanas, lai saraksts paliek derīgs.
+    if (c.heads && !Office.context.requirements.isSetSupported('WordApi', '1.5')) try {
+      const p0 = ctx.document.body.paragraphs; p0.load('items/styleBuiltIn'); await ctx.sync();
+      if (!p0.items.some(p => /^Heading/.test(p.styleBuiltIn || ''))) { await wordStylesImport(ctx, c); done.push('Word stilu ienešana'); }
+    } catch (e) { console.warn('stilu ienešana', e); }
     const ps = ctx.document.body.paragraphs; ps.load('items/text,items/tableNestingLevel,items/isListItem,items/styleBuiltIn'); await ctx.sync();
     const P = ps.items, hm = new Map(heads.map(h => [h.i, h.lvl]));
     const H = heads.map(h => ({ ...h, p: P[h.i] })).filter(h => h.p);
@@ -5458,7 +5463,6 @@ async function wordFmtApply(c, heads) {
       await ctx.sync();
     });
     if (c.heads) {
-      if (!Office.context.requirements.isSetSupported('WordApi', '1.5')) await step('Word stilu ienešana', async () => { await wordStylesImport(ctx, c); });
       await step('virsrakstu stili (Heading 1/2/3)', async () => {
         H.forEach(h => { if (h.lvl === 'T') { h.p.styleBuiltIn = 'Normal'; return; } h.p.styleBuiltIn = HSTYLE[h.lvl][0]; });
         await ctx.sync();
@@ -5858,7 +5862,7 @@ function skelDocx(c) {
       const pr = S.profile || {};
       out.push(P(pr.university || '[Augstskola]', { jc: 'center', noInd: true }), P('[Fakultāte / studiju programma]', { jc: 'center', noInd: true, sa: 120 }),
         P(pr.name || '[Vārds Uzvārds]', { jc: 'center', noInd: true, sb: 60 }), P((pr.title || '[DARBA NOSAUKUMS]').toUpperCase(), { jc: 'center', noInd: true, b: true, sz: c.h1, sb: 24, sa: 12 }),
-        P(pr.workType || '[Darba veids]', { jc: 'center', noInd: true, sa: 120 }), P('Darba vadītājs: [grāds, vārds, uzvārds]', { jc: 'right', noInd: true }), P(`Rīga ${yr}`, { jc: 'center', noInd: true, sb: 120 }));
+        P(pr.workType || '[Darba veids]', { jc: 'center', noInd: true, sa: 120 }), P(`Darba vadītājs: ${pr.supervisor || '[grāds, vārds, uzvārds]'}`, { jc: 'right', noInd: true }), P(`Rīga ${yr}`, { jc: 'center', noInd: true, sb: 120 }));
       continue;
     }
     if (/^saturs$/i.test(t)) { if (out.length) page++; tocPage = page; afterToc = true; out.push(P('SATURS', { jc: hc, noInd: true, b: true, sz: c.h1, sa: 24, pb: out.length > 0 })); tocIdx = out.length; out.push(''); continue; }
@@ -5912,7 +5916,7 @@ async function wordSkeleton(c) {
       if (/^titullapa$/i.test(t)) {
         add(S.profile.university || '[Augstskola]', { al: 'Centered' }); add('[Fakultāte / studiju programma]', { al: 'Centered', sa: 120 });
         add(S.profile.name || '[Vārds Uzvārds]', { al: 'Centered', sb: 60 }); add((S.profile.title || '[DARBA NOSAUKUMS]').toUpperCase(), { al: 'Centered', b: true, size: c.h1, sb: 24, sa: 12 });
-        add(S.profile.workType || '[Darba veids]', { al: 'Centered', sa: 120 }); add('Darba vadītājs: [grāds, vārds, uzvārds]', { al: 'Right' }); add(`Rīga ${yr}`, { al: 'Centered', sb: 120 });
+        add(S.profile.workType || '[Darba veids]', { al: 'Centered', sa: 120 }); add(`Darba vadītājs: ${S.profile.supervisor || '[grāds, vārds, uzvārds]'}`, { al: 'Right' }); add(`Rīga ${yr}`, { al: 'Centered', sb: 120 });
         continue;
       }
       if (/^saturs$/i.test(t)) { afterToc = true; add('SATURS', { al: c.h1Caps ? 'Centered' : 'Left', b: true, size: c.h1, sa: 24, brk: c.breaks }); tocAt = add('', {}); continue; }
