@@ -1824,7 +1824,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.31';
+const APP_VERSION = '6.32';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5753,7 +5753,7 @@ function normParts(list) {
     if (/^secinājum/i.test(s)) { out.push('Secinājumi'); inMain = false; continue; }
     if (/^(priekšlikum|rekomendācij)/i.test(s)) { out.push('Priekšlikumi'); continue; }
     if (/^pielikum/i.test(s)) { out.push('Pielikumi'); continue; }
-    const theory = t => /^(literatūras apskats|teorētisk\p{L}* (apskats|pamatojums|daļa)|literatūras analīze)$/iu.test(t.trim()) ? '[Teorētiskās nodaļas nosaukums pēc darba tēmas]' : t.trim();
+    const theory = t => /^(literatūras apskats|teorētisk\p{L}* (apskats|pamatojums|daļa)|literatūras analīze)$/iu.test(t.trim()) ? '[Nodaļas nosaukums]' : t.trim();
     if (nod) { ch = +nod[1]; out.push(`${ch}. ${theory(nod[2])}`); continue; }
     if (inMain) { ch++; out.push(`${ch}. ${theory(s)}`); continue; }
     out.push(s.charAt(0).toUpperCase() + s.slice(1));
@@ -5833,9 +5833,9 @@ Object.assign(ACT_EXTRA, {
 });
 
 /* --- Jauns dokuments: darba sagatave pēc metodiskajiem norādījumiem --- */
-const SKEL_DEF = ['Titullapa', 'Saturs', 'Ievads', '1. [Teorētiskās nodaļas nosaukums pēc darba tēmas]', '1.1. [Apakšnodaļa]', '1.2. [Apakšnodaļa]', '2. Darba uzdevumi, pētīšanas metodes un pētījuma organizēšana', '2.1. Darba uzdevumi', '2.2. Pētīšanas metodes', '2.3. Pētījuma organizēšana', '3. [Rezultātu nodaļas nosaukums pēc darba tēmas]', '3.1. [Apakšnodaļa]', '3.2. [Apakšnodaļa]', 'Secinājumi', 'Literatūras saraksts', 'Pielikumi', 'Kopsavilkums', 'Summary', 'Apliecinājums'];
+const SKEL_DEF = ['Titullapa', 'Saturs', 'Ievads', '1. [Nodaļas nosaukums]', '1.1. [Apakšnodaļa]', '1.2. [Apakšnodaļa]', '2. Darba uzdevumi, pētīšanas metodes un pētījuma organizēšana', '2.1. Darba uzdevumi', '2.2. Pētīšanas metodes', '2.3. Pētījuma organizēšana', '3. [Nodaļas nosaukums]', '3.1. [Apakšnodaļa]', '3.2. [Apakšnodaļa]', 'Secinājumi', 'Literatūras saraksts', 'Pielikumi', 'Kopsavilkums', 'Summary', 'Apliecinājums'];
 function skelParts(c) {
-  const th = x => x.replace(/^(\d+\.\s*)(literatūras apskats|teorētisk\p{L}* (?:apskats|pamatojums|daļa)|literatūras analīze)\s*$/iu, '$1[Teorētiskās nodaļas nosaukums pēc darba tēmas]');
+  const th = x => x.replace(/^(\d+\.\s*)(literatūras apskats|teorētisk\p{L}* (?:apskats|pamatojums|daļa)|literatūras analīze)\s*$/iu, '$1[Nodaļas nosaukums]');
   const p = (Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF).map(th);
   // ja norādījumos nodaļas nav uzskaitītas, ieliek paraugnodaļas pēc Ievada
   if (!p.some(x => /^\d/.test(x))) { const k = p.findIndex(x => /ievads/i.test(x)); if (k >= 0) return [...p.slice(0, k + 1), ...SKEL_DEF.filter(x => /^\d/.test(x)), ...p.slice(k + 1)]; }
