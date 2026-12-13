@@ -1824,7 +1824,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.32';
+const APP_VERSION = '6.33';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5334,7 +5334,7 @@ const PAGE_OOXML = (c, hideUpTo = 0) => {
   const r = x => `<w:r>${rpr}${x}</w:r>`, fb = r('<w:fldChar w:fldCharType="begin"/>'), fs = r('<w:fldChar w:fldCharType="separate"/>'), fe = r('<w:fldChar w:fldCharType="end"/>'), it = t => r(`<w:instrText xml:space="preserve">${t}</w:instrText>`);
   const page = fb + it(' PAGE ') + fs + r('<w:t>2</w:t>') + fe;
   const inner = hideUpTo > 0 ? fb + it(' IF ') + page + it(` > ${hideUpTo} "`) + page + it('" "" ') + fs + r('<w:t></w:t>') + fe : page;
-  return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:jc w:val="center"/><w:ind w:firstLine="0" w:left="0"/></w:pPr>${inner}</w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
+  return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:ind w:left="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${inner}</w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
 };
 /* Kājene: visas kājenes (arī “pirmā lappuse”/“pāra lappuses”, ja dokumentā tādas ieslēgtas) ar numuru centrā */
 async function setPageNumbers(ctx, c, hideUpTo) {
@@ -5843,6 +5843,47 @@ function skelParts(c) {
   const out = []; p.forEach((x, i) => { out.push(x); const m = /^(\d+)\.\s/.exec(x); if (m && !/^\d+\.\d/.test(p[i + 1] || '')) out.push(`${m[1]}.1. [Apakšnodaļa]`, `${m[1]}.2. [Apakšnodaļa]`); });
   return out;
 }
+/* Sagatave kā pilns .docx (stili, malas, saturs ar lappusēm, kājene) — atveras jaunā Word logā. Word 2021 tā iegūst pareizus stilus. */
+function skelDocx(c) {
+  const parts = skelParts(c), yr = new Date().getFullYear(), W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const P = (t, o = {}) => `<w:p><w:pPr>${o.st ? `<w:pStyle w:val="${o.st}"/>` : ''}${o.pb ? '<w:pageBreakBefore/>' : ''}${o.sb !== undefined || o.sa !== undefined ? `<w:spacing w:before="${Math.round((o.sb || 0) * 20)}" w:after="${Math.round((o.sa || 0) * 20)}"/>` : ''}${o.noInd ? '<w:ind w:firstLine="0"/>' : ''}${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}</w:pPr>${t ? `<w:r><w:rPr>${o.b ? '<w:b/><w:bCs/>' : ''}${o.caps ? '<w:caps/>' : ''}${o.sz ? `<w:sz w:val="${o.sz * 2}"/><w:szCs w:val="${o.sz * 2}"/>` : ''}</w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>` : ''}</w:p>`;
+  const hc = c.h1Caps || c.h1Center || c.hCenter ? 'center' : 'left', out = [], ents = []; let page = 1, afterToc = false, tocIdx = -1, tocPage = 0;
+  for (const part of parts) {
+    const t = part.replace(/\.$/, ''), sub = /^\d+\.\d/.test(t), l3 = /^\d+\.\d+\.\d/.test(t);
+    if (/^titullapa$/i.test(t)) {
+      const pr = S.profile || {};
+      out.push(P(pr.university || '[Augstskola]', { jc: 'center', noInd: true }), P('[Fakultāte / studiju programma]', { jc: 'center', noInd: true, sa: 120 }),
+        P(pr.name || '[Vārds Uzvārds]', { jc: 'center', noInd: true, sb: 60 }), P((pr.title || '[DARBA NOSAUKUMS]').toUpperCase(), { jc: 'center', noInd: true, b: true, sz: c.h1, sb: 24, sa: 12 }),
+        P(pr.workType || '[Darba veids]', { jc: 'center', noInd: true, sa: 120 }), P('Darba vadītājs: [grāds, vārds, uzvārds]', { jc: 'right', noInd: true }), P(`Rīga ${yr}`, { jc: 'center', noInd: true, sb: 120 }));
+      continue;
+    }
+    if (/^saturs$/i.test(t)) { if (out.length) page++; tocPage = page; afterToc = true; out.push(P('SATURS', { jc: hc, noInd: true, b: true, sz: c.h1, sa: 24, pb: out.length > 0 })); tocIdx = out.length; out.push(''); continue; }
+    if (/^(anotācija|annotation|abstract|kopsavilkums|summary)$/i.test(t) && !afterToc) { if (out.length) page++; out.push(P(t.toUpperCase(), { jc: 'center', noInd: true, b: true, sz: c.h1, sa: 24, pb: out.length > 0 }), P('[Teksts]')); continue; }
+    if (sub) { out.push(P(t, { st: l3 ? 'Heading3' : 'Heading2' }), P('[Teksts]')); ents.push({ text: t, lvl: l3 ? 3 : 2, page }); continue; }
+    const brk = c.breaks !== false && out.length > 0; if (brk) page++;
+    const intro = c.introTop && /^ievads$/i.test(t);
+    out.push(P(t, { st: 'Heading1', pb: brk, ...(intro ? { sb: c.introTop * 28.3465, sa: hSpec(c, 1).after } : {}) }), P('[Teksts]'));
+    ents.push({ text: c.h1Caps ? t.toUpperCase() : t, lvl: 1, page });
+  }
+  if (tocIdx >= 0) out[tocIdx] = c.toc === false ? '' : (/<w:sdt>[\s\S]*<\/w:sdt>/.exec(TOC_OOXML(c, ents.map(e => ({ ...e, page: c.breaks !== false ? e.page : '' })))) || [''])[0];
+  const hide = c.tocNoNum && tocPage ? tocPage : c.titleNoNum ? 1 : 0;
+  const footer = /<w:body>([\s\S]*)<\/w:body>/.exec(PAGE_OOXML(c, hide))[1];
+  const m = [c.mTop || 2, c.mBottom || 2, c.mLeft || 3, c.mRight || 1.5].map(x => Math.round(x * 567));
+  let styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${esc(c.font)}" w:hAnsi="${esc(c.font)}" w:cs="${esc(c.font)}" w:eastAsia="${esc(c.font)}"/><w:sz w:val="${c.size * 2}"/><w:szCs w:val="${c.size * 2}"/><w:lang w:val="lv-LV"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults></w:styles>`;
+  let doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${out.join('')}<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${m[0]}" w:right="${m[3]}" w:bottom="${m[1]}" w:left="${m[2]}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const r = restyleXml(styles, doc, c); styles = r.styles.replace('<w:style w:type="paragraph" w:styleId="Heading1">', '<w:style w:type="paragraph" w:styleId="Heading1">');
+  const te = new TextEncoder(), f = (name, s) => ({ name, data: te.encode(s) });
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const drels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdT" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`;
+  const settings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${W}>${c.breaks === false ? '<w:updateFields w:val="true"/>' : ''}<w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
+  const ftr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${W}>${footer}</w:ftr>`;
+  return { blob: zipWriteAll([f('[Content_Types].xml', ct), f('_rels/.rels', rels), f('word/document.xml', r.doc), f('word/_rels/document.xml.rels', drels), f('word/styles.xml', styles), f('word/settings.xml', settings), f('word/footer1.xml', ftr)]), n: parts.length };
+}
+async function wordOpenDocx(blob) {
+  const u = new Uint8Array(await blob.arrayBuffer()); let b = ''; for (let i = 0; i < u.length; i += 32768) b += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+  await Word.run(async ctx => { ctx.application.createDocument(btoa(b)).open(); await ctx.sync(); });
+}
 async function wordSkeleton(c) {
   const parts = skelParts(c), pt = cm => cm * 28.3465, ls = c.spacing * c.size * 1.15, yr = new Date().getFullYear();
   let ok = true;
@@ -5889,6 +5930,9 @@ Object.assign(ACT_EXTRA, {
   async wordSkelGo() {
     const ta = $('#skel-parts'); if (ta) { const l = ta.value.split('\n').map(s => s.trim()).filter(Boolean); if (l.length >= 3) { S.settings.fmt = { ...(S.settings.fmt || {}), parts: l, partsOwn: true }; save(); } }
     const c = fmtCfg(); closeModal();
+    try { toast('Sagatavo darba sagatavi…'); const sk = skelDocx(c); await wordOpenDocx(sk.blob); track('word_skeleton', { n: sk.n, docx: 1 });
+      return openModal({ title: `${ico('check')} Sagatave gatava`, narrow: true, body: `<p class="small"><b>Darba sagatave ir atvērta jaunā Word logā</b> (Document…): Word stili pēc prasībām (${esc(c.font)} ${c.size} pt, virsraksti ${c.h1}/${c.h2} pt), lapas malas, saturs ar lappušu numuriem, lappušu numerācija${c.tocNoNum ? ' (titullapa un saturs bez numura)' : c.titleNoNum ? ' (titullapa bez numura)' : ''}.</p><p class="small" style="margin-top:8px">Saglabā to (File → Save As) un atver tajā WriteVibe paneli. Šo tukšo logu vari aizvērt.</p><p class="small muted" style="margin-top:8px">Ja maini virsrakstus — saturu atjauno ar References → Update Table.</p>`, foot: `<button class="btn primary" data-act="closeModal">Labi</button>` });
+    } catch (e) { console.warn('sagatave kā fails', e); }
     try { toast('Sagatavo darba sagatavi…'); const { n, ok } = await wordSkeleton(c); toast(`Sagatave gatava: ${n} daļas`, 'ok'); track('word_skeleton', { n }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1200);
       const m = [c.mTop, c.mBottom, c.mLeft, c.mRight]; let copied = false;
       if (!ok || m.some(x => x)) { try { toast('Atver noformēto dokumentu…'); await wordStyledCopy(c); copied = true; } catch (e) { console.warn('kopija', e); } }
