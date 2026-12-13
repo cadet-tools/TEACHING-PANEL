@@ -42,7 +42,8 @@ async function addGuideFiles(files) {
       const id = uid(), doc = { id, name: file.name, kind, pages, added: Date.now() };
       await idb.put('docs', doc); await idb.put('files', { id, name: file.name, blob: file });
       DOCS.set(id, doc); S.guidelines.push({ id, name: file.name, kind, pages: pages.length, added: doc.added, use: true });
-      save(); track('guide_upload', { format: kind }); toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
+      save(); track('guide_upload', { format: kind });
+      if (typeof GOOGLE_ON !== 'undefined' && GOOGLE_ON && S.account && typeof cloudGuideUp === 'function' && tokenValid()) cloudGuideUp(id).catch?.(() => { }); // pieejami arī Word panelī un citās ierīcēs toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
     } catch (e) { console.error(e); toast(`Neizdevās nolasīt ${file.name}: ${e.message}`, 'err'); }
   }
   if (current === 'vadlinijas') refresh();

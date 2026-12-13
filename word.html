@@ -1800,7 +1800,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.21';
+const APP_VERSION = '6.22';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2598,7 +2598,8 @@ async function addGuideFiles(files) {
       const id = uid(), doc = { id, name: file.name, kind, pages, added: Date.now() };
       await idb.put('docs', doc); await idb.put('files', { id, name: file.name, blob: file });
       DOCS.set(id, doc); S.guidelines.push({ id, name: file.name, kind, pages: pages.length, added: doc.added, use: true });
-      save(); track('guide_upload', { format: kind }); toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
+      save(); track('guide_upload', { format: kind });
+      if (typeof GOOGLE_ON !== 'undefined' && GOOGLE_ON && S.account && typeof cloudGuideUp === 'function' && tokenValid()) cloudGuideUp(id).catch?.(() => { }); // pieejami arī Word panelī un citās ierīcēs toast(`Pievienots: ${file.name} (${pages.length} ${kind === 'pdf' ? 'lpp.' : 'daļas'})`);
     } catch (e) { console.error(e); toast(`Neizdevās nolasīt ${file.name}: ${e.message}`, 'err'); }
   }
   if (current === 'vadlinijas') refresh();
@@ -5261,7 +5262,16 @@ async function wordFmtScan() {
     return ps.items.map((p, i) => ({ i, t: p.text, st: p.styleBuiltIn, tbl: p.tableNestingLevel > 0, list: p.isListItem, lvl: (p.tableNestingLevel > 0 || p.isListItem) ? 0 : /^(saturs|anotācija|annotation|abstract|galvojums)\.?$/i.test(p.text.trim()) ? 'T' : (/^Heading([1-3])$/.exec(p.styleBuiltIn || '') ? +RegExp.$1 : headLevel(p.text)), had: /^Heading/.test(p.styleBuiltIn || '') }));
   });
 }
-const TOC_OOXML = (c) => `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:rFonts w:ascii="${esc(c.font)}" w:hAnsi="${esc(c.font)}"/></w:rPr><w:t>Labais klikšķis šeit → Update Field (Atjaunināt lauku) → Update entire table.</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
+// Satura rādītājs: TOC lauks, kura redzamais saturs jau ir aizpildīts ar virsrakstiem (Word 2021 lauku pats atjaunināt nevar — tad numuri parādās pēc F9)
+const TOC_OOXML = (c, ents = []) => {
+  const f = esc(c.font), rpr = `<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/><w:sz w:val="${(c.size || 12) * 2}"/></w:rPr>`;
+  const ppr = l => `<w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs><w:spacing w:after="60" w:line="${Math.round((c.spacing || 1.5) * 240)}" w:lineRule="auto"/><w:ind w:left="${(l - 1) * 284}" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+  const begin = `<w:r>${rpr}<w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r>${rpr}<w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r>${rpr}<w:fldChar w:fldCharType="separate"/></w:r>`, end = `<w:r>${rpr}<w:fldChar w:fldCharType="end"/></w:r>`;
+  const body = ents.length
+    ? ents.map((x, i) => `<w:p>${ppr(x.lvl)}${i === 0 ? begin : ''}<w:r>${rpr}<w:t xml:space="preserve">${esc(x.text)}</w:t></w:r><w:r>${rpr}<w:tab/></w:r>${i === ents.length - 1 ? end : ''}</w:p>`).join('')
+    : `<w:p>${ppr(1)}${begin}<w:r>${rpr}<w:t>Labais klikšķis šeit → Update Field (Atjaunināt lauku) → Update entire table.</w:t></w:r>${end}</w:p>`;
+  return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
+};
 const PAGE_OOXML = (c) => `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:rFonts w:ascii="${esc(c.font)}" w:hAnsi="${esc(c.font)}"/><w:sz w:val="${c.size * 2}"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
 const HSTYLE = { 1: ['Heading1', 'heading1'], 2: ['Heading2', 'heading2'], 3: ['Heading3', 'heading3'] };
 // heads: [{i, lvl}] — lvl 1–3 = Word virsraksts (iekļauts saturā), 'T' = virsraksts bez numura (Anotācija, Saturs — saturā neiekļauj)
@@ -5315,7 +5325,8 @@ async function wordFmtApply(c, heads) {
       }
       at.styleBuiltIn = 'Normal'; at.firstLineIndent = 0; at.alignment = 'Left';
       await ctx.sync();
-      at.insertOoxml(TOC_OOXML(c), 'Replace'); await ctx.sync();
+      const NOT = /^(saturs|anotācija|annotation|abstract|kopsavilkums|summary)$/i;
+      at.insertOoxml(TOC_OOXML(c, H.filter(h => (h.lvl === 1 || h.lvl === 2 || h.lvl === 3 || h.lvl === 'T') && !NOT.test(h.p.text.trim())).map(h => ({ text: h.p.text.trim(), lvl: h.lvl === 'T' ? 1 : h.lvl }))), 'Replace'); await ctx.sync();
     });
     if (c.breaks && c.heads) await step('jaunas lapas', async () => {
       const tops = H.filter(h => (h.lvl === 1 || h.lvl === 'T') && P.indexOf(h.p) > 0);
@@ -5337,10 +5348,10 @@ async function wordFmtApply(c, heads) {
   return { done, fail };
 }
 Object.assign(ACT_EXTRA, {
-  wordFmtOpen(el) {
+  async wordFmtOpen(el) {
     if (!wordReady) return toast('Formatēšana darbojas Word sānu panelī', 'err');
     // 1. solis — metodiskie norādījumi (vai izlaist)
-    if (!el?.dataset?.form) { gfLast = guideFmt(); return openModal({ title: `${ico('book')} 1. Metodiskie norādījumi`, body: wordGuideStepHTML(gfLast), foot: S.guidelines.length ? '' : `<button class="btn" data-act="closeModal">Atcelt</button>` }); }
+    if (!el?.dataset?.form) { const missing = await ensureGuideTexts(); gfLast = guideFmt(); if (gfLast) gfLast.missing = missing; else if (missing.length) gfLast = { found: {}, q: {}, docs: [], missing }; return openModal({ title: `${ico('book')} 1. Metodiskie norādījumi`, body: wordGuideStepHTML(gfLast), foot: S.guidelines.length ? '' : `<button class="btn" data-act="closeModal">Atcelt</button>` }); }
     openModal({ title: `${ico('pen')} Formatējums`, body: wordFmtForm(), foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="wordFmtCheck">${ico('search')} Tālāk: pārbaudīt</button>` });
   },
   async wordFmtCheck() {
@@ -5368,7 +5379,7 @@ Object.assign(ACT_EXTRA, {
       toast('Sakārto formatējumu…'); const res = await wordFmtApply(fmtPlan.c, heads);
       const m = [fmtPlan.c.mTop, fmtPlan.c.mBottom, fmtPlan.c.mLeft, fmtPlan.c.mRight];
       openModal({ title: `${ico('check')} Formatējums`, narrow: true, body: `${res.done.length ? `<p class="small"><b>Izdarīts:</b> ${res.done.map(esc).join(', ')}.</p>` : ''}${res.fail.length ? `<p class="small err-text" style="margin-top:6px"><b>Neizdevās:</b> ${res.fail.map(esc).join(', ')}</p>` : ''}
-        ${fmtPlan.c.toc ? `<p class="small" style="margin-top:8px"><b>Saturs:</b> uz satura teksta labais klikšķis → <b>Update Field</b> → <b>Update entire table</b>.</p>` : ''}
+        ${fmtPlan.c.toc ? `<p class="small" style="margin-top:8px"><b>Saturs</b> ir ielikts ar visiem virsrakstiem. <b>Lappušu numurus</b> Word ieliek pats: labais klikšķis uz satura → <b>Update Field</b> → <b>Update entire table</b>.</p>` : ''}
         ${m.some(x => x) ? `<p class="small" style="margin-top:8px"><b>Lapas malas</b> (Word API tās nevar mainīt): <b>Layout → Margins → Custom Margins</b> — augšā ${m[0] || '–'}, apakšā ${m[1] || '–'}, kreisā ${m[2] || '–'}, labā ${m[3] || '–'} cm.</p>` : ''}
         <p class="small muted" style="margin-top:8px">Atsaukt: Ctrl+Z (vairākas reizes).</p>`, foot: `<button class="btn primary" data-act="closeModal">Labi</button>` });
       track('word_format', { heads: heads.length }); wordLastSig = ''; setTimeout(() => wordRefresh(false), 1500);
@@ -5508,6 +5519,27 @@ function fmtFromText(T) {
     for (const l of lines.slice(0, 24)) { if (l.length > 110) break; const s = l.replace(/^[-•–]\s*/, ''); if (/^(ja |atļauj|apliecinājums par|recenzij|ētikas)/i.test(s)) continue; if (!/[;.:]$/.test(l) && parts.length > 3 && !/^\d/.test(l)) break; if (parts.some(x => /^(\d+\.\s*)?pielikum/i.test(x)) && !/kopsavilk|anotāc|summary|abstract/i.test(s)) break; parts.push(s); }
     const norm = normParts(parts); if (norm.length >= 4) { found.parts = norm; q.parts = parts.slice(0, 6).join(' ') + '…'; }
   }
+  // Brīvs teksts “sarakstā” (piem. LBTU MVZF): PDF bieži sarauj vārdus (“a tstarpe”), tāpēc meklē salīmētā kopijā
+  const U = T.replace(/([ \n(])(\p{L}) (\p{Ll}{2,})/gu, '$1$2$3').replace(/\s+/g, ' ');
+  const takeU = (k, re, f) => { if (found[k] !== undefined) return; const m = U.match(re); if (!m) return; const v = f(m); if (v === undefined || v === null || Number.isNaN(v)) return; found[k] = v; q[k] = U.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30).trim(); };
+  takeU('spacing', /\b(1[.,]5|1[.,]15|1|2)\s*(?:atstarp\p{L}*|rindstarp\p{L}*|intervāl\p{L}*)\s*(?:starp rind\p{L}*)?/iu, m => num(m[1]));
+  takeU('align', /(?:izlīdzin\p{L}* abās malās|\bJustify\b|taisnot\p{L}*)/iu, () => 'Justified');
+  takeU('indent', /\b(\d[.,]\d{1,2})\s*(?:cm|pt)?\s*atkāp\p{L}*/iu, m => { const v = num(m[1]); return v > 0 && v <= 3 ? v : undefined; });
+  // malas milimetros: “25 mm atkāpēm no lapas augšas, apakšas un labās malas, bet 35 mm no kreisās malas”
+  if (found.mLeft === undefined && /\d{1,2}\s*mm[^.]{0,80}(augš|apakš|kreis|lab)/iu.test(U)) {
+    const seg = U.match(/\d{1,2}\s*mm[^.]*?(?:malas|malām)[^.]*/iu);
+    if (seg) for (const m of seg[0].matchAll(/(\d{1,2})\s*mm([^0-9]*)/giu)) { const cm = +m[1] / 10, t = m[2];
+      [['mTop', /augš/i], ['mBottom', /apakš/i], ['mRight', /lab\p{L}*/iu], ['mLeft', /kreis/i]].forEach(([k, re]) => { if (re.test(t) && found[k] === undefined) { found[k] = cm; q[k] = seg[0].slice(0, 140); } }); }
+  }
+  // virsrakstu līmeņi “Heading 1/2/3 … 14 pt, lielie, izceltie burti”
+  const hd = [...U.matchAll(/Heading\s*([123])\b/giu)];
+  hd.forEach((m, i) => { const lv = m[1], key = 'h' + lv; if (found[key] !== undefined) return; const seg = U.slice(m.index, (hd[i + 1] || { index: m.index + 400 }).index);
+    const sz = seg.match(/burtu lielums ir (\d{1,2})\s*pt|(\d{1,2})\s*pt/iu); if (!sz) return; const v = +(sz[1] || sz[2]); if (v < 10 || v > 20) return;
+    found[key] = v; q[key] = seg.slice(0, 160);
+    if (lv === '1' && found.h1Caps === undefined && /lielie|all caps/iu.test(seg)) { found.h1Caps = true; q.h1Caps = seg.slice(0, 160); }
+    if (lv !== '1' && /italic|slīp/iu.test(seg.slice(0, 200)) && !/bold/iu.test(seg.slice(0, 120))) found[key + 'Italic'] = true; });
+  takeU('h1Center', /(?:^|[.;)]\s*|\d\)\s*)virsrak\s?st(?:i|us)\s+(?:ir\s+)?(?:jā)?novieto\p{L}*[^.]{0,30}?(?:centrā|vidū)|nodaļu virsrakst\p{L}*[^.]{0,60}?(?:centrā|centrē)/iu, () => true);
+  takeU('pageNum', /(?:lap\p{L}*|lappus\p{L}*)\s*numur\p{L}*[^.]{0,60}?(apakš\p{L}*|augš\p{L}*)[^.]{0,40}?(vidū|centr\p{L}*|lab\p{L}*)/iu, m => (/augš/i.test(m[1]) ? 'top' : 'bottom') + '-' + (/lab/i.test(m[2]) ? 'right' : 'center'));
   return { found, q };
 }
 function normParts(list) {
@@ -5527,6 +5559,18 @@ function normParts(list) {
     out.push(s.charAt(0).toUpperCase() + s.slice(1));
   }
   return out;
+}
+/* Word panelim ir sava pārlūka atmiņa: ja norādījumi ielikti citur, to tekstu paņem no Google Drive */
+async function ensureGuideTexts() {
+  const miss = S.guidelines.filter(g => g.use !== false && !DOCS.get(g.id));
+  if (!miss.length) return [];
+  if (typeof GOOGLE_ON !== 'undefined' && GOOGLE_ON && S.account && typeof dFind === 'function') {
+    try { if (!tokenValid()) await requestToken(); } catch (e) { }
+    for (const g of miss) {
+      try { const fj = await dFind(`terminalis-guide-${g.id}.json`); if (!fj) continue; const d = await dRead(fj.id); if (d && d.pages) { await idb.put('docs', d); DOCS.set(g.id, d); } } catch (e) { }
+    }
+  }
+  return S.guidelines.filter(g => g.use !== false && !DOCS.get(g.id)).map(g => g.name);
 }
 function guideFmt() {
   const docs = guideTexts(); if (!docs.length) return null;
@@ -5557,7 +5601,11 @@ function wordGuideStepHTML(g) {
   if (!S.guidelines.length) return `<p class="small">Formatējumam jāatbilst <b>tavas augstskolas metodiskajiem norādījumiem</b>. Ieliec tos WriteVibe (PDF vai Word) — rīks no tiem nolasīs fontu, izmērus, rindstarpu, atkāpes, malas un daļu secību.</p>
     <div class="wz-opts" style="margin-top:10px"><button class="btn primary" data-act="wfGuideAdd">${ico('upload')} Ielikt metodiskos norādījumus</button><button class="btn" data-act="wfSkip">Izlaist — lietot tipiskās prasības</button></div>`;
   const keys = Object.keys(g?.found || {});
+  if (g?.missing?.length && !(g.docs || []).length) return `<p class="small"><b>${esc(g.missing.join(', '))}</b> ir pievienoti citā pārlūkā vai ierīcē, bet Word panelim ir sava atmiņa, tāpēc šeit to teksta nav.</p>
+    <p class="small muted" style="margin-top:6px">Ieliec metodiskos norādījumus vēlreiz šeit — rīks tos nolasīs un turpmāk saglabās arī tavā Google Drive, lai tie būtu pieejami visur.</p>
+    <div class="wz-opts" style="margin-top:10px"><button class="btn primary" data-act="wfGuideAdd">${ico('upload')} Ielikt metodiskos norādījumus</button><button class="btn" data-act="wfSkip">Izlaist — lietot tipiskās prasības</button></div>`;
   return `<p class="small">No <b>${esc((g?.docs || []).join(', '))}</b>${g?.ai ? ' (nolasīja AI)' : ''} atrastās prasības:</p>
+    ${g?.missing?.length ? `<p class="small warn-text" style="margin:6px 0">Nav nolasīti (pievienoti citā ierīcē): ${esc(g.missing.join(', '))}.</p>` : ''}
     ${g?.weak?.length ? `<p class="small warn-text" style="margin:6px 0">Vecais .doc formāts (${esc(g.weak.join(', '))}) nolasās nepilnīgi — tabulas var pazust. Precīzākai nolasīšanai saglabā to kā .docx un ieliec vēlreiz.</p>` : ''}
     ${keys.length ? `<div class="gf-list">${keys.map(k => { const cf = g.conflicts?.[k]; return `<div class="gf ${cf ? 'conf' : ''}"><span>${GF_LABEL[k] || k}</span>${cf ? `<select data-gfk="${k}">${cf.map((c, n) => `<option value="${n}">${esc(gfVal(k, c.v))} — ${esc(c.doc)}</option>`).join('')}</select><i class="small muted">Dokumenti atšķiras — izvēlies, kuru prasību lietot.</i>` : `<b>${esc(gfVal(k, g.found[k]))}</b>${g.q[k] ? `<i class="small muted">“${esc(String(g.q[k]).slice(0, 160))}”</i>` : ''}`}</div>`; }).join('')}</div>` : '<p class="small muted">Konkrētas noformējuma prasības tekstā neatradu.</p>'}
     <p class="small muted" style="margin-top:8px">Kas nav atrasts — paliek tipiskā vērtība. Nākamajā solī visu vari pārbaudīt un labot.</p>
@@ -5620,7 +5668,7 @@ async function wordSkeleton(c) {
       add('[Teksts]', { ind: true });
     }
     await ctx.sync();
-    if (tocAt && c.toc !== false) { tocAt.insertOoxml(TOC_OOXML(c), 'Replace'); await ctx.sync(); }
+    if (tocAt && c.toc !== false) { const ents = parts.map(p => p.replace(/\.$/, '')).filter(t => !/^(titullapa|saturs|anotācija|annotation|abstract|kopsavilkums|summary)$/i.test(t)).map(t => ({ text: /^\d+\.\d/.test(t) ? t : (c.h1Caps ? t.toUpperCase() : t), lvl: /^\d+\.\d+\.\d/.test(t) ? 3 : /^\d+\.\d/.test(t) ? 2 : 1 })); tocAt.insertOoxml(TOC_OOXML(c, ents), 'Replace'); await ctx.sync(); }
     if (c.pages) { const f = ctx.document.sections.getFirst().getFooter('Primary'); f.clear(); f.insertOoxml(PAGE_OOXML(c), 'Replace'); await ctx.sync(); }
   });
   return parts.length;
