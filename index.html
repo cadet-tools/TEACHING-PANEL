@@ -1798,7 +1798,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.20';
+const APP_VERSION = '6.21';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2857,15 +2857,17 @@ PAGES.palidziba = {
         <li><a href="#vadlinijas" data-go="vadlinijas">Vadlīniju izvilkumā</a> pievieno savas augstskolas metodiskos norādījumus (PDF) un pārnes svarīgāko uz <b>Prasību sarakstu</b>.</li>
         <li>Raksti darbu Word kā parasti. Sadaļā <a href="#darbs" data-go="darbs">Mans darbs</a> ieliec failu ik pa laikam: redzēsi vārdu skaitu, nodaļas, atsauču pārbaudi un vari to nosūtīt uz <b>CHEAKER</b>.</li>
         <li>Katru izlasīto avotu uzreiz ieliec <a href="#avoti" data-go="avoti">Avotu bibliotēkā</a> ar piezīmēm un lappusēm.</li>
-        <li>Pirms vadītāja tikšanās un iesniegšanas atver <a href="#parbaude" data-go="parbaude">Avotu pārbaudi</a> un <a href="#prasibas" data-go="prasibas">Prasību sarakstu</a>.</li>
+        <li>Pirms vadītāja tikšanās un iesniegšanas atver <a href="#parbaude" data-go="parbaude">Avotu pārbaudi</a> (arī “Vai avoti eksistē”) un <a href="#prasibas" data-go="prasibas">Prasību sarakstu</a>.</li>
+        <li>Pirms aizstāvēšanas atver <a href="#aizstavesana" data-go="aizstavesana">Aizstāvēšanu</a>: atbildi uz jautājumiem un sagatavo slaidus pēc plāna.</li>
         <li>Reizi nedēļā <b>lejupielādē kopiju</b> (Iestatījumi → Dati).</li></ol></section>
       <section class="card"><div class="card-head"><h2>${ico('list')} Sadaļas</h2></div><div class="table-wrap"><table><tbody>
         <tr><td><b>Pārskats</b></td><td>Termiņa atskaite, dienas temps, progress, sērija, sasniegumi</td></tr>
         <tr><td><b>Mans darbs</b></td><td>Ieliec Word/PDF: apjoms pa nodaļām, struktūra, atsauces ↔ avotu saraksts, tabulas/attēli, noformējums, versiju vēsture, CHEAKER pārbaude, vadītāja piezīmes</td></tr>
         <tr><td><b>Uzdevumi</b></td><td>Darāmie darbi ar prioritāti un termiņu</td></tr>
         <tr><td><b>Fokuss</b></td><td>Pomodoro taimeris, statistika, fona mūzika</td></tr>
-        <tr><td><b>Avotu bibliotēka</b></td><td>APA 7 / ISO 690 ģenerators, DOI/ISBN ielāde, piezīmes</td></tr>
-        <tr><td><b>Avotu pārbaude</b></td><td>Kļūdas ierakstos, necitēti avoti, atsauces bez avota, statistika</td></tr>
+        <tr><td><b>Aizstāvēšana</b></td><td>Iespējamie jautājumi no tava darba ar vietu atbildēm, prezentācijas plāns pa slaidiem ar laiku, ar AI — slaidu saturs, komisijas jautājumi un runas teksts</td></tr>
+        <tr><td><b>Avotu bibliotēka</b></td><td>APA 7 / ISO 690 ģenerators, ielāde pēc DOI, ISBN vai nosaukuma (izvēlies īsto no atrastajiem), piezīmes</td></tr>
+        <tr><td><b>Avotu pārbaude</b></td><td>Kļūdas ierakstos, necitēti avoti, atsauces bez avota, statistika; <b>“Vai avoti eksistē”</b> — katru avotu meklē Crossref un OpenAlex datubāzēs un parāda, ja autors vai gads atšķiras vai DOI neeksistē</td></tr>
         <tr><td><b>Datu bāzes</b></td><td>Savs datu bāzu saraksts, ātrā meklēšana, meklēšanas žurnāls</td></tr>
         <tr><td><b>Rīki</b></td><td>Valodas, tulkošanas, terminoloģijas, avotu un AI rīki ar padomiem; saišu un formatējuma tīrītājs; gatavas AI uzvednes</td></tr>
         <tr><td><b>Struktūras paraugi</b></td><td>Darba uzbūve 9 nozarēs, apjoms, metodes, formulējumu paraugi, Word veidne ar pareiziem stiliem</td></tr>

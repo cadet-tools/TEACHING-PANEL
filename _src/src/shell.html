@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="lv" data-theme="light">
+<head>
+<script>/* vecā adrese → WriteVibe */(function(){var p=location.pathname.toLowerCase();if(p.indexOf('/teaching-panel')!==0)return;fetch('/WriteVibe/manifest.webmanifest',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('/WriteVibe/'+(p.split('/').pop()||'')+location.search+location.hash)}).catch(function(){})})();</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="WriteVibe — panelis bakalaura, maģistra un kursa darba izstrādei: darba pārbaude un progress, savienojums ar CHEAKER, avotu ģenerators un pārbaude, metodisko vadlīniju izvilkums, fokusa taimeris.">
+<meta name="theme-color" content="#0f766e">
+<title>WriteVibe — akadēmiskā darba panelis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WriteVibe">
+<meta name="application-name" content="WriteVibe">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<script>try{var s=JSON.parse(localStorage.getItem('terminalis_global')||localStorage.getItem('terminalis_v5')||'{}');var t=(s.settings&&s.settings.theme)||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=s.settings&&s.settings.colorCSS;if(c){var st=document.createElement('style');st.id='custom-theme';st.textContent=c;document.head.appendChild(st);}}catch(e){}</script>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Ielādē WriteVibe">
+  <div class="sp-inner">
+    <div class="sp-logo"><svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="wvs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#wvs)"/><path d="M112 178 L176 344 L256 218 L336 344 L380 230" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M366 190 l50 -42 l18 18 l-42 50 z" fill="#fff"/><circle cx="401" cy="183" r="7" fill="#0f766e"/>
+<rect class="cursor" x="300" y="384" width="84" height="20" rx="10" fill="#fbbf24"/></svg></div>
+    <div class="sp-name">WriteVibe</div>
+    <div class="sp-sub">akadēmiskā darba panelis</div>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-steps"><span>Ielādē melnrakstu…</span><span>Sakārto avotus…</span><span>Gatavo darba vidi…</span></div>
+  </div>
+  <div class="sp-foot">CADET.LV</div>
+</div>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Galvenā navigācija">
+    <div class="brand" data-act="appReload" role="button" tabindex="0" title="Pārlādēt WriteVibe">
+      <div class="brand-mark"><svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="wvb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#wvb)"/><path d="M112 178 L176 344 L256 218 L336 344 L380 230" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M366 190 l50 -42 l18 18 l-42 50 z" fill="#fff"/><circle cx="401" cy="183" r="7" fill="#0f766e"/>
+<rect class="cursor" x="300" y="384" width="84" height="20" rx="10" fill="#fbbf24"/></svg></div>
+      <div><b>WriteVibe</b><small>akadēmiskā darba panelis</small></div>
+    </div>
+    <button class="acct-chip" id="acct-chip" data-act="acctChip"></button>
+    <button class="proj-switch" id="proj-switch" data-act="projSwitch"></button>
+    <button class="search-btn" data-act="search" title="Meklēt (Ctrl+K)"><span class="sb-ico"></span><span class="sb-l">Meklēt…</span><kbd>Ctrl K</kbd></button>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot">
+      <button class="mini-timer" id="mini-timer" data-go="fokuss" title="Fokusa taimeris darbojas"></button>
+      <button class="nav-item" data-act="toggleTheme" title="Mainīt gaišo / tumšo režīmu"><span id="theme-ico"></span><span id="theme-label">Tumšais režīms</span></button>
+      <button class="nav-item" id="install-btn" data-act="installApp" title="Instalēt WriteVibe kā lietotni"><span id="install-ico"></span><span>Instalēt lietotni</span></button>
+      <div class="save-pill" id="save-pill" title="Saglabāšana un sinhronizācija" data-act="pillClick" style="cursor:pointer"><i class="dot" id="save-dot"></i><span id="save-text">Saglabāts pārlūkā</span></div>
+    </div>
+  </aside>
+  <div class="scrim" data-act="closeNav"></div>
+  <div style="min-width:0">
+    <div class="conn-head conn-desk" data-connection="pending"><button class="conn-text" data-act="connClick">Savienojas…</button></div>
+    <header class="topbar conn-head" data-connection="pending">
+      <button class="btn icon ghost" data-act="openNav" aria-label="Atvērt izvēlni" id="menu-btn"></button>
+      <button class="top-logo" data-act="appReload" title="Pārlādēt WriteVibe" aria-label="Pārlādēt WriteVibe"><img src="icons/icon-192.png" alt="" width="30" height="30"></button>
+      <b id="top-title">WriteVibe</b>
+      <button class="mini-timer" id="mini-timer-top" data-go="fokuss"></button>
+      <button class="conn-text conn-mob" data-act="connClick"></button>
+      <button class="btn icon ghost" data-act="search" aria-label="Meklēt" id="search-btn-top"></button>
+      <button class="btn icon ghost" data-act="toggleTheme" aria-label="Mainīt režīmu" id="theme-btn-top"></button>
+    </header>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottom-nav" aria-label="Ātrā navigācija"></nav>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-head"><h3 id="modal-title"></h3><button class="btn icon ghost" data-act="closeModal" aria-label="Aizvērt" id="modal-x"></button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="file-import" accept="application/json,.json" hidden>
+<input type="file" id="file-work" accept=".docx,.doc,.odt,.rtf,.pdf,.html,.htm,.txt,.md" hidden>
+<input type="file" id="file-guide" accept=".docx,.doc,.odt,.rtf,.pdf,.html,.htm,.txt,.md" multiple hidden>
+<script src="config.js"></script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
