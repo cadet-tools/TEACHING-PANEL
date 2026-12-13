@@ -1824,7 +1824,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.35';
+const APP_VERSION = '6.36';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5708,6 +5708,9 @@ function fmtFromText(T) {
   take('titleNoNum', /titullap\p{L}*[^.]{0,60}?nenumur\p{L}*/iu, () => true);
   take('tocNoNum', /satura rādītāj\p{L}*\s*lap\p{L}*[^.]{0,20}?nenumur\p{L}*|ne satura rādītāj\p{L}*[^.]{0,30}?nenumur\p{L}*/iu, () => true);
   take('align', /(abpus\p{L}* (?:izlīdzin|līdzin)\p{L}*|izlīdzin\p{L}* (?:pēc|pa) abām mal)/iu, () => 'Justified');
+  // daļu nosaukumi, ko norādījumi nosaka (piem. “Izmantotās literatūras saraksts”, galvojums darba beigās)
+  { const ln = T.match(/nodaļ\p{L}*\s+ar\s+nosaukumu\s+[“"„]([^”"]{5,60})[”"]/iu); if (ln && /literatūr|avot/i.test(ln[1])) found.litName = ln[1].trim(); }
+  if (/beigās\s+ir\s+jābūt\s+pievienotam\s+galvojum/iu.test(T.replace(/\s+/g, ' '))) found.declName = 'Galvojums';
   // darba daļas (struktūra)
   const sm = T.match(/(?:Darba struktūra|darbā ietvertas šādas daļas|darba struktūra ir šāda|sastāv no šādām daļām)[^:\n]*:\s*\n/iu);
   if (sm) {
@@ -5794,7 +5797,7 @@ async function guideFmtAI() {
   ['font', 'size', 'spacing', 'indent', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'h1', 'h2', 'h1Caps', 'h1Center', 'breaks', 'pageNum', 'toc', 'parts'].forEach(k => { if (j[k] !== null && j[k] !== undefined && j[k] !== '') found[k] = j[k]; });
   return { found, q, docs: docs.map(d => d.name), ai: true };
 }
-const GF_LABEL = { font: 'Fonts', size: 'Burtu izmērs, pt', spacing: 'Rindstarpa', indent: 'Atkāpe, cm', align: 'Līdzināšana', mLeft: 'Kreisā mala, cm', mRight: 'Labā mala, cm', mTop: 'Augšējā mala, cm', mBottom: 'Apakšējā mala, cm', h1: 'Nodaļu virsraksti, pt', h2: 'Apakšnodaļu virsraksti, pt', h1Caps: 'Nodaļas ar lielajiem burtiem', h3: 'Paragrāfu virsraksti, pt', h3Italic: 'Paragrāfu virsraksti slīprakstā', h2Italic: 'Apakšnodaļas slīprakstā', introTop: 'Ievads: atkāpe no augšas, cm', titleNoNum: 'Titullapā bez lpp. numura', h1Center: 'Nodaļas centrētas', hCenter: 'Visi virsraksti centrēti', hBefore: 'Atstarpe pirms virsraksta, pt', hAfter: 'Atstarpe pēc virsraksta, pt', tocNoNum: 'Saturā bez lpp. numura', breaks: 'Katra nodaļa jaunā lapā', pageNum: 'Lappušu numuri', toc: 'Saturs', parts: 'Daļas' };
+const GF_LABEL = { font: 'Fonts', size: 'Burtu izmērs, pt', spacing: 'Rindstarpa', indent: 'Atkāpe, cm', align: 'Līdzināšana', mLeft: 'Kreisā mala, cm', mRight: 'Labā mala, cm', mTop: 'Augšējā mala, cm', mBottom: 'Apakšējā mala, cm', h1: 'Nodaļu virsraksti, pt', h2: 'Apakšnodaļu virsraksti, pt', h1Caps: 'Nodaļas ar lielajiem burtiem', h3: 'Paragrāfu virsraksti, pt', h3Italic: 'Paragrāfu virsraksti slīprakstā', h2Italic: 'Apakšnodaļas slīprakstā', introTop: 'Ievads: atkāpe no augšas, cm', titleNoNum: 'Titullapā bez lpp. numura', h1Center: 'Nodaļas centrētas', hCenter: 'Visi virsraksti centrēti', hBefore: 'Atstarpe pirms virsraksta, pt', hAfter: 'Atstarpe pēc virsraksta, pt', tocNoNum: 'Saturā bez lpp. numura', litName: 'Literatūras saraksta nosaukums', declName: 'Darba beigās', breaks: 'Katra nodaļa jaunā lapā', pageNum: 'Lappušu numuri', toc: 'Saturs', parts: 'Daļas' };
 const gfVal = (k, v) => v === true ? 'jā' : v === false ? 'nē' : Array.isArray(v) ? v.join(' · ') : k === 'align' ? (v === 'Justified' ? 'abpusēji' : 'pa kreisi') : k === 'pageNum' ? ({ 'bottom-center': 'apakšā centrā', 'bottom-right': 'apakšā labajā pusē', 'top-right': 'augšā labajā pusē' }[v] || v) : String(v);
 let gfLast = null;
 function wordGuideStepHTML(g) {
@@ -5814,7 +5817,7 @@ function wordGuideStepHTML(g) {
 function wfApplyFound(f) {
   // tikai no norādījumiem: iepriekšējie iestatījumi (slīpraksts, vecā struktūra u. c.) netiek saglabāti; kas nav atrasts — tipiskā vērtība
   const c = {};
-  ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h3', 'h2Italic', 'h3Italic', 'introTop', 'titleNoNum', 'tocNoNum', 'hCenter', 'hBefore', 'hAfter', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
+  ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h3', 'h2Italic', 'h3Italic', 'introTop', 'titleNoNum', 'tocNoNum', 'hCenter', 'hBefore', 'hAfter', 'litName', 'declName', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
   if (f.h1Center === false) c.h1Caps = false; if (f.pageNum) c.pages = true; if (f.parts) c.parts = f.parts;
   c.fromGuide = true; S.settings.fmt = c; save();
 }
@@ -5840,6 +5843,8 @@ function skelParts(c) {
   const p = (Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF).map(th).map(x => x.replace(/\[(?:Teorētiskās|Rezultātu) nodaļas nosaukums pēc darba tēmas\]/i, '[Nodaļas nosaukums]'));
   // ja norādījumos nodaļas nav uzskaitītas, ieliek paraugnodaļas pēc Ievada
   if (!p.some(x => /^\d/.test(x))) { const k = p.findIndex(x => /ievads/i.test(x)); if (k >= 0) return [...p.slice(0, k + 1), ...SKEL_DEF.filter(x => /^\d/.test(x)), ...p.slice(k + 1)]; }
+  if (c.litName) p.forEach((x, i) => { if (/^(izmantot\p{L}*\s+)?(literatūras|avotu)\s+saraksts$|^izmantot\p{L}* (literatūra|avoti)$/iu.test(x)) p[i] = c.litName; });
+  if (c.declName) p.forEach((x, i) => { if (/^(apliecinājums|galvojums)$/i.test(x)) p[i] = c.declName; });
   // nodaļai bez apakšnodaļām pieliek divas (nodaļu veido vismaz divas apakšnodaļas)
   const out = []; p.forEach((x, i) => { out.push(x); const m = /^(\d+)\.\s/.exec(x); if (m && !/^\d+\.\d/.test(p[i + 1] || '')) out.push(`${m[1]}.1. [Apakšnodaļa]`, `${m[1]}.2. [Apakšnodaļa]`); });
   return out;
