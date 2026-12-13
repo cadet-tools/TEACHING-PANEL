@@ -812,7 +812,7 @@ Object.assign(ACT_EXTRA, {
 const SKEL_DEF = ['Titullapa', 'Saturs', 'Ievads', '1. [Nodaļas nosaukums]', '1.1. [Apakšnodaļa]', '1.2. [Apakšnodaļa]', '2. Darba uzdevumi, pētīšanas metodes un pētījuma organizēšana', '2.1. Darba uzdevumi', '2.2. Pētīšanas metodes', '2.3. Pētījuma organizēšana', '3. [Nodaļas nosaukums]', '3.1. [Apakšnodaļa]', '3.2. [Apakšnodaļa]', 'Secinājumi', 'Literatūras saraksts', 'Pielikumi', 'Kopsavilkums', 'Summary', 'Apliecinājums'];
 function skelParts(c) {
   const th = x => x.replace(/^(\d+\.\s*)(literatūras apskats|teorētisk\p{L}* (?:apskats|pamatojums|daļa)|literatūras analīze)\s*$/iu, '$1[Nodaļas nosaukums]');
-  const p = (Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF).map(th);
+  const p = (Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF).map(th).map(x => x.replace(/\[(?:Teorētiskās|Rezultātu) nodaļas nosaukums pēc darba tēmas\]/i, '[Nodaļas nosaukums]'));
   // ja norādījumos nodaļas nav uzskaitītas, ieliek paraugnodaļas pēc Ievada
   if (!p.some(x => /^\d/.test(x))) { const k = p.findIndex(x => /ievads/i.test(x)); if (k >= 0) return [...p.slice(0, k + 1), ...SKEL_DEF.filter(x => /^\d/.test(x)), ...p.slice(k + 1)]; }
   // nodaļai bez apakšnodaļām pieliek divas (nodaļu veido vismaz divas apakšnodaļas)
