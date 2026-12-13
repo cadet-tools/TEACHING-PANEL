@@ -809,7 +809,8 @@ Object.assign(ACT_EXTRA, {
 /* --- Jauns dokuments: darba sagatave pēc metodiskajiem norādījumiem --- */
 const SKEL_DEF = ['Titullapa', 'Saturs', 'Ievads', '1. [Teorētiskās nodaļas nosaukums pēc darba tēmas]', '1.1. [Apakšnodaļa]', '1.2. [Apakšnodaļa]', '2. Darba uzdevumi, pētīšanas metodes un pētījuma organizēšana', '2.1. Darba uzdevumi', '2.2. Pētīšanas metodes', '2.3. Pētījuma organizēšana', '3. [Rezultātu nodaļas nosaukums pēc darba tēmas]', '3.1. [Apakšnodaļa]', '3.2. [Apakšnodaļa]', 'Secinājumi', 'Literatūras saraksts', 'Pielikumi', 'Kopsavilkums', 'Summary', 'Apliecinājums'];
 function skelParts(c) {
-  const p = Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF;
+  const th = x => x.replace(/^(\d+\.\s*)(literatūras apskats|teorētisk\p{L}* (?:apskats|pamatojums|daļa)|literatūras analīze)\s*$/iu, '$1[Teorētiskās nodaļas nosaukums pēc darba tēmas]');
+  const p = (Array.isArray(c.parts) && c.parts.length >= 4 ? c.parts : SKEL_DEF).map(th);
   // ja norādījumos nodaļas nav uzskaitītas, ieliek paraugnodaļas pēc Ievada
   if (!p.some(x => /^\d/.test(x))) { const k = p.findIndex(x => /ievads/i.test(x)); if (k >= 0) return [...p.slice(0, k + 1), ...SKEL_DEF.filter(x => /^\d/.test(x)), ...p.slice(k + 1)]; }
   // nodaļai bez apakšnodaļām pieliek divas (nodaļu veido vismaz divas apakšnodaļas)
@@ -828,7 +829,10 @@ async function wordSkeleton(c) {
       p.styleBuiltIn = o.h ? HSTYLE[o.h][0] : 'Normal';
       p.font.name = c.font; p.font.size = o.size || c.size; p.font.bold = !!o.b; p.font.italic = false; p.font.color = '#000000';
       p.lineSpacing = ls; p.spaceBefore = o.sb || 0; p.spaceAfter = o.sa || 0; p.firstLineIndent = o.ind ? pt(c.indent) : 0; p.leftIndent = 0;
-      p.alignment = o.al || 'Justified'; if (o.caps) p.font.allCaps = true; if (o.brk) p.insertBreak('Page', 'Before');
+      p.alignment = o.al || 'Justified'; if (o.caps) p.font.allCaps = true;
+      if (o.h) { fmtHeadPara(p, o.h, c); if (o.sb) p.spaceBefore = o.sb; }
+      if (o.hc && (c.h1Caps || c.h1Center || c.hCenter)) p.alignment = 'Centered';
+      if (o.brk) p.insertBreak('Page', 'Before');
       return p;
     };
     let tocAt = null, afterToc = false;
