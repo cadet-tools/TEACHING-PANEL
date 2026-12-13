@@ -109,7 +109,7 @@ Object.assign(ACT_EXTRA, {
     const instr = sel === 'free' ? free : t[2]; if (!instr) return toast('Ieraksti, ko AI jāizdara', 'err');
     if (!txt && !useCtx) return toast('Ielīmē tekstu vai atzīmē “pievienot darba tekstu”', 'err');
     if (useCtx && !WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
-    if (!S.settings.ai.consent) { if (!confirm(`Teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`)) return; S.settings.ai.consent = Date.now(); save(); }
+    if (!S.settings.ai.consent) { if (!(await askOK(`Teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`))) return; S.settings.ai.consent = Date.now(); save(); }
     writeOut = { busy: true }; refresh();
     const sys = 'Tu esi akadēmiskā rakstīšanas palīgs latviešu valodā. Izpildi uzdevumu pilnībā un kvalitatīvi, akadēmiskā stilā, saglabājot autora domu un atsauces. Neizdomā avotus — ja vajag atsauci, liec [AVOTS]. Atbildi tikai ar rezultātu (un īsām piezīmēm, ja prasīts).';
     const ctx = useCtx && WORK?.mainText ? `\n\n=== DARBA KONTEKSTS ===\n${aiContext()}\n${WORK.mainText.slice(0, 150000)}${WORK.acad?.refList ? '\n\n=== AVOTU SARAKSTS ===\n' + WORK.acad.refList.map(r => r.t).join('\n').slice(0, 30000) : ''}` : `\n\n=== KONTEKSTS ===\n${aiContext()}`;

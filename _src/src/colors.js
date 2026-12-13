@@ -124,10 +124,10 @@ Object.assign(ACT_EXTRA, {
   colorPreset(el) { const [n, l, d] = COLOR_PRESETS[+el.dataset.i]; S.settings.colors = { light: { ...l }, dark: { ...d } }; applyColors(); save(); redrawColorCard(); track('theme_preset', { name: n }); toast(`Tēma “${n}” lietota abiem režīmiem`); },
   colorReset(el) { setColor(el.dataset.k, DEFAULT_COLORS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][el.dataset.k]); redrawColorCard(); },
   colorResetMode() { const m = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; S.settings.colors = { ...(S.settings.colors || {}), [m]: {} }; applyColors(); save(); redrawColorCard(); },
-  colorResetAll() { if (!confirm('Atjaunot visas krāsas un noapaļojumu uz noklusējumu?')) return; S.settings.colors = { light: {}, dark: {} }; S.settings.radius = 14; applyColors(); save(); redrawColorCard(); },
+  async colorResetAll() { if (!(await askOK('Atjaunot visas krāsas un noapaļojumu uz noklusējumu?'))) return; S.settings.colors = { light: {}, dark: {} }; S.settings.radius = 14; applyColors(); save(); redrawColorCard(); },
   colorExport() { copyText(JSON.stringify({ terminalisTheme: 1, colors: S.settings.colors || {}, radius: S.settings.radius ?? 14 })); },
-  colorImport() {
-    const v = prompt('Ielīmē tēmas kodu (no “Kopēt tēmu”):'); if (!v) return;
+  async colorImport() {
+    const v = await askText('Ielīmē tēmas kodu (no “Kopēt tēmu”):'); if (!v) return;
     try { const d = JSON.parse(v); if (!d.terminalisTheme) throw 0; const clean = m => Object.fromEntries(Object.entries((d.colors || {})[m] || {}).filter(([k, c]) => DEFAULT_COLORS.light[k] && hexOk(c)));
       S.settings.colors = { light: clean('light'), dark: clean('dark') }; S.settings.radius = Math.max(0, Math.min(24, +d.radius || 14)); applyColors(); save(); redrawColorCard(); toast('Tēma ielādēta'); }
     catch (e) { toast('Tas nav derīgs tēmas kods', 'err'); }

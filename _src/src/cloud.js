@@ -395,7 +395,7 @@ Object.assign(ACT_EXTRA, {
   },
   async logoutKeep() { await doLogout(false); }, async logoutWipe() { await doLogout(true); },
   async cloudWipe() {
-    if (!confirm('Dzēst VISUS WriteVibe datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.')) return;
+    if (!(await askOK('Dzēst VISUS WriteVibe datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.'))) return;
     if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
     try { for (const f of await dList()) await dDelete(f.id); S.meta.lastRemote = 0; S.work.synced = null; S.guidelines.forEach(g => delete g.cloud); persistRaw(); toast('Dati izdzēsti no Google Drive'); refresh(); }
     catch (e) { toast('Neizdevās: ' + e.message, 'err'); }

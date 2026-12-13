@@ -291,7 +291,7 @@ Object.assign(ACT_EXTRA, {
   },
   async defAI(el) {
     if (!(typeof aiReady === 'function' && aiReady())) return;
-    if (!S.settings.ai.consent) { if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`)) return; S.settings.ai.consent = Date.now(); save(); }
+    if (!S.settings.ai.consent) { if (!(await askOK(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`))) return; S.settings.ai.consent = Date.now(); save(); }
     if (!WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
     const k = el.dataset.k, T = {
       slides: ['Prezentācijas saturs', 'Izveido 10–12 slaidu aizstāvēšanas prezentāciju šim darbam (7–10 min). Katram slaidam: virsraksts (kā secinājums), 3–4 īsi punkti, ieteicamā diagramma vai attēls un 2–3 teikumi, ko teikt. Rezultātiem izmanto darba skaitļus.'],

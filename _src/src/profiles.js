@@ -178,10 +178,10 @@ Object.assign(CHANGE_EXTRA, {
   schoolSel(el) { const s = SCHOOLS.find(x => x.id === el.value); S.school = s ? { id: s.id, name: s.id === 'other' ? '' : s.name, links: s.links.map(l => [...l]), custom: s.id === 'other' } : null; if (s && s.id !== 'other' && !S.profile.university) S.profile.university = s.name.split(' (')[0]; save(); refresh(); },
 });
 Object.assign(ACT_EXTRA, {
-  profileApply(el) {
+  async profileApply(el) {
     const p = PROFILES.find(x => x.id === (el.dataset.id || S.settings.profile)); if (!p) return;
     const wt = WORK_TYPES[S.settings.workTypeId || 'bakalaura'];
-    if (!confirm(`Lietot profilu “${p.name}” (${wt.name})?\n\n• Vārdu mērķis: ${wt.words}\n• Min. avoti: ${wt.sources}\n• Stils: ${p.style === 'iso' ? 'ISO 690' : 'APA 7'}\n\nTos vēlāk vari mainīt pēc savām vadlīnijām.`)) return;
+    if (!(await askOK(`Lietot profilu “${p.name}” (${wt.name})?\n\n• Vārdu mērķis: ${wt.words}\n• Min. avoti: ${wt.sources}\n• Stils: ${p.style === 'iso' ? 'ISO 690' : 'APA 7'}\n\nTos vēlāk vari mainīt pēc savām vadlīnijām.`))) return;
     S.settings.profile = p.id; S.settings.wordGoal = wt.words; S.settings.minSources = wt.sources; S.settings.style = p.style; S.profile.workType = wt.name;
     save(); track('profile_apply', { profile: p.id, type: S.settings.workTypeId || 'bakalaura' }); toast('Profils lietots'); refresh();
   },

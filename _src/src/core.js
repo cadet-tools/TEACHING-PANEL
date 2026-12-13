@@ -14,6 +14,24 @@ const pad = n => String(n).padStart(2, '0');
 const dKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const nf = n => Number(n || 0).toLocaleString('lv-LV');
 const countWords = t => { t = (t || '').trim(); return t ? t.split(/\s+/).length : 0; };
+/* Apstiprinājuma un ievades logi. Word/PowerPoint panelī pārlūka confirm()/prompt() nedarbojas (Office tos bloķē), tāpēc savs logs. */
+function askDlg(msg, { input = null, ok = 'Labi', danger = false } = {}) {
+  return new Promise(res => {
+    const w = document.createElement('div'); w.className = 'ask-wrap';
+    w.innerHTML = `<div class="ask-box" role="dialog" aria-modal="true"><div class="ask-msg"></div>${input !== null ? '<input class="ask-in">' : ''}<div class="ask-acts"><button class="btn ask-no">Atcelt</button><button class="btn ${danger ? 'danger' : 'primary'} ask-yes"></button></div></div>`;
+    w.querySelector('.ask-msg').textContent = msg; w.querySelector('.ask-yes').textContent = ok;
+    const inp = w.querySelector('.ask-in'); if (inp) inp.value = input;
+    const done = v => { w.remove(); document.removeEventListener('keydown', key, true); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(inp ? null : false); } else if (e.key === 'Enter' && (inp ? document.activeElement === inp : true)) { e.preventDefault(); e.stopPropagation(); done(inp ? inp.value : true); } };
+    w.querySelector('.ask-no').onclick = () => done(inp ? null : false);
+    w.querySelector('.ask-yes').onclick = () => done(inp ? inp.value : true);
+    w.addEventListener('click', e => { if (e.target === w) done(inp ? null : false); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(w);
+    setTimeout(() => (inp || w.querySelector('.ask-yes')).focus(), 30);
+  });
+}
+const askOK = msg => askDlg(msg, { ok: /^(dzēst|noņemt|notīrīt|DZĒST)/i.test(msg) ? (/^noņemt/i.test(msg) ? 'Noņemt' : /^notīrīt/i.test(msg) ? 'Notīrīt' : 'Dzēst') : 'Turpināt', danger: /^(dzēst|noņemt|notīrīt)/i.test(msg) });
+const askText = (msg, def = '') => askDlg(msg, { input: def ?? '', ok: 'Saglabāt' });
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const fmtDate = v => v ? new Date(v).toLocaleDateString('lv-LV', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const fmtDT = v => v ? new Date(v).toLocaleString('lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -399,7 +417,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.22';
+const APP_VERSION = '6.23';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>

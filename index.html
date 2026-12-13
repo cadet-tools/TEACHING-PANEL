@@ -686,6 +686,12 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 .def-q{padding:8px 0;border-top:1px solid var(--border)}.def-q:first-child{border-top:0}.def-q textarea{margin-top:6px;width:100%}
 .def-plan{margin:0;padding-left:20px}.def-plan>li{margin:0 0 10px}.def-plan ul{margin:4px 0 2px;padding-left:18px}.def-plan ul li{font-size:14px}
 
+/* Apstiprinājuma logs */
+.ask-wrap{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.ask-box{background:var(--card,#fff);color:var(--text,inherit);border:1px solid var(--border);border-radius:14px;max-width:440px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ask-msg{white-space:pre-line;font-size:15px;line-height:1.45}.ask-in{width:100%;margin-top:12px;box-sizing:border-box}
+.ask-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+
 </style>
 </head>
 <body>
@@ -1413,6 +1419,24 @@ const pad = n => String(n).padStart(2, '0');
 const dKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const nf = n => Number(n || 0).toLocaleString('lv-LV');
 const countWords = t => { t = (t || '').trim(); return t ? t.split(/\s+/).length : 0; };
+/* Apstiprinājuma un ievades logi. Word/PowerPoint panelī pārlūka confirm()/prompt() nedarbojas (Office tos bloķē), tāpēc savs logs. */
+function askDlg(msg, { input = null, ok = 'Labi', danger = false } = {}) {
+  return new Promise(res => {
+    const w = document.createElement('div'); w.className = 'ask-wrap';
+    w.innerHTML = `<div class="ask-box" role="dialog" aria-modal="true"><div class="ask-msg"></div>${input !== null ? '<input class="ask-in">' : ''}<div class="ask-acts"><button class="btn ask-no">Atcelt</button><button class="btn ${danger ? 'danger' : 'primary'} ask-yes"></button></div></div>`;
+    w.querySelector('.ask-msg').textContent = msg; w.querySelector('.ask-yes').textContent = ok;
+    const inp = w.querySelector('.ask-in'); if (inp) inp.value = input;
+    const done = v => { w.remove(); document.removeEventListener('keydown', key, true); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(inp ? null : false); } else if (e.key === 'Enter' && (inp ? document.activeElement === inp : true)) { e.preventDefault(); e.stopPropagation(); done(inp ? inp.value : true); } };
+    w.querySelector('.ask-no').onclick = () => done(inp ? null : false);
+    w.querySelector('.ask-yes').onclick = () => done(inp ? inp.value : true);
+    w.addEventListener('click', e => { if (e.target === w) done(inp ? null : false); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(w);
+    setTimeout(() => (inp || w.querySelector('.ask-yes')).focus(), 30);
+  });
+}
+const askOK = msg => askDlg(msg, { ok: /^(dzēst|noņemt|notīrīt|DZĒST)/i.test(msg) ? (/^noņemt/i.test(msg) ? 'Noņemt' : /^notīrīt/i.test(msg) ? 'Notīrīt' : 'Dzēst') : 'Turpināt', danger: /^(dzēst|noņemt|notīrīt)/i.test(msg) });
+const askText = (msg, def = '') => askDlg(msg, { input: def ?? '', ok: 'Saglabāt' });
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const fmtDate = v => v ? new Date(v).toLocaleDateString('lv-LV', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const fmtDT = v => v ? new Date(v).toLocaleString('lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -1798,7 +1822,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.22';
+const APP_VERSION = '6.23';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2817,7 +2841,7 @@ async function importFile(file) {
   try {
     const data = JSON.parse(await file.text());
     if (data.app !== 'terminalis' || !data.state) throw new Error('Tā nav WriteVibe kopija');
-    if (!confirm(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Tiks aizstāti darba “${curProj().title}” dati (citi darbi netiek skarti).`)) return;
+    if (!(await askOK(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Tiks aizstāti darba “${curProj().title}” dati (citi darbi netiek skarti).`))) return;
     const acc = S.account, oldG = S.guidelines.map(g => g.id);
     S = applyGlobal(deepMerge(defaultState(), data.state)); S.account = acc; S.meta = { ...(S.meta || {}), updatedAt: Date.now(), lastRemote: 1 };
     const remap = id => String(id).startsWith('__workfile') ? workFileId() : String(id).startsWith('__work') ? workDocId() : id;
@@ -3395,7 +3419,7 @@ Object.assign(ACT_EXTRA, {
   },
   async defAI(el) {
     if (!(typeof aiReady === 'function' && aiReady())) return;
-    if (!S.settings.ai.consent) { if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`)) return; S.settings.ai.consent = Date.now(); save(); }
+    if (!S.settings.ai.consent) { if (!(await askOK(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`))) return; S.settings.ai.consent = Date.now(); save(); }
     if (!WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
     const k = el.dataset.k, T = {
       slides: ['Prezentācijas saturs', 'Izveido 10–12 slaidu aizstāvēšanas prezentāciju šim darbam (7–10 min). Katram slaidam: virsraksts (kā secinājums), 3–4 īsi punkti, ieteicamā diagramma vai attēls un 2–3 teikumi, ko teikt. Rezultātiem izmanto darba skaitļus.'],
@@ -3539,10 +3563,10 @@ Object.assign(ACT_EXTRA, {
   colorPreset(el) { const [n, l, d] = COLOR_PRESETS[+el.dataset.i]; S.settings.colors = { light: { ...l }, dark: { ...d } }; applyColors(); save(); redrawColorCard(); track('theme_preset', { name: n }); toast(`Tēma “${n}” lietota abiem režīmiem`); },
   colorReset(el) { setColor(el.dataset.k, DEFAULT_COLORS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][el.dataset.k]); redrawColorCard(); },
   colorResetMode() { const m = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; S.settings.colors = { ...(S.settings.colors || {}), [m]: {} }; applyColors(); save(); redrawColorCard(); },
-  colorResetAll() { if (!confirm('Atjaunot visas krāsas un noapaļojumu uz noklusējumu?')) return; S.settings.colors = { light: {}, dark: {} }; S.settings.radius = 14; applyColors(); save(); redrawColorCard(); },
+  async colorResetAll() { if (!(await askOK('Atjaunot visas krāsas un noapaļojumu uz noklusējumu?'))) return; S.settings.colors = { light: {}, dark: {} }; S.settings.radius = 14; applyColors(); save(); redrawColorCard(); },
   colorExport() { copyText(JSON.stringify({ terminalisTheme: 1, colors: S.settings.colors || {}, radius: S.settings.radius ?? 14 })); },
-  colorImport() {
-    const v = prompt('Ielīmē tēmas kodu (no “Kopēt tēmu”):'); if (!v) return;
+  async colorImport() {
+    const v = await askText('Ielīmē tēmas kodu (no “Kopēt tēmu”):'); if (!v) return;
     try { const d = JSON.parse(v); if (!d.terminalisTheme) throw 0; const clean = m => Object.fromEntries(Object.entries((d.colors || {})[m] || {}).filter(([k, c]) => DEFAULT_COLORS.light[k] && hexOk(c)));
       S.settings.colors = { light: clean('light'), dark: clean('dark') }; S.settings.radius = Math.max(0, Math.min(24, +d.radius || 14)); applyColors(); save(); redrawColorCard(); toast('Tēma ielādēta'); }
     catch (e) { toast('Tas nav derīgs tēmas kods', 'err'); }
@@ -3974,10 +3998,10 @@ Object.assign(CHANGE_EXTRA, {
   schoolSel(el) { const s = SCHOOLS.find(x => x.id === el.value); S.school = s ? { id: s.id, name: s.id === 'other' ? '' : s.name, links: s.links.map(l => [...l]), custom: s.id === 'other' } : null; if (s && s.id !== 'other' && !S.profile.university) S.profile.university = s.name.split(' (')[0]; save(); refresh(); },
 });
 Object.assign(ACT_EXTRA, {
-  profileApply(el) {
+  async profileApply(el) {
     const p = PROFILES.find(x => x.id === (el.dataset.id || S.settings.profile)); if (!p) return;
     const wt = WORK_TYPES[S.settings.workTypeId || 'bakalaura'];
-    if (!confirm(`Lietot profilu “${p.name}” (${wt.name})?\n\n• Vārdu mērķis: ${wt.words}\n• Min. avoti: ${wt.sources}\n• Stils: ${p.style === 'iso' ? 'ISO 690' : 'APA 7'}\n\nTos vēlāk vari mainīt pēc savām vadlīnijām.`)) return;
+    if (!(await askOK(`Lietot profilu “${p.name}” (${wt.name})?\n\n• Vārdu mērķis: ${wt.words}\n• Min. avoti: ${wt.sources}\n• Stils: ${p.style === 'iso' ? 'ISO 690' : 'APA 7'}\n\nTos vēlāk vari mainīt pēc savām vadlīnijām.`))) return;
     S.settings.profile = p.id; S.settings.wordGoal = wt.words; S.settings.minSources = wt.sources; S.settings.style = p.style; S.profile.workType = wt.name;
     save(); track('profile_apply', { profile: p.id, type: S.settings.workTypeId || 'bakalaura' }); toast('Profils lietots'); refresh();
   },
@@ -4056,7 +4080,7 @@ async function runAi(taskId) {
   if (!WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
   if (!WORK?.mainText) return toast('Vispirms ieliec darba failu', 'err');
   if (!S.settings.ai.consent) {
-    if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name} analīzei, izmantojot tavu atslēgu.\n\nPadoms: ja tekstā ir pētījuma dalībnieku vārdi vai citi personas dati, labāk tos aizstāt.\n\nTurpināt?`)) return;
+    if (!(await askOK(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name} analīzei, izmantojot tavu atslēgu.\n\nPadoms: ja tekstā ir pētījuma dalībnieku vārdi vai citi personas dati, labāk tos aizstāt.\n\nTurpināt?`))) return;
     S.settings.ai.consent = Date.now(); save();
   }
   const max = 180000, text = WORK.mainText.length > max ? WORK.mainText.slice(0, max) + '\n[… teksts saīsināts …]' : WORK.mainText;
@@ -4517,7 +4541,7 @@ Object.assign(ACT_EXTRA, {
   },
   async logoutKeep() { await doLogout(false); }, async logoutWipe() { await doLogout(true); },
   async cloudWipe() {
-    if (!confirm('Dzēst VISUS WriteVibe datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.')) return;
+    if (!(await askOK('Dzēst VISUS WriteVibe datus no tava Google Drive? Šajā ierīcē dati paliks, bet citas ierīces tos vairs nesaņems.'))) return;
     if (!tokenValid()) { try { await requestToken(); } catch (e) { return toast(e.message, 'err'); } }
     try { for (const f of await dList()) await dDelete(f.id); S.meta.lastRemote = 0; S.work.synced = null; S.guidelines.forEach(g => delete g.cloud); persistRaw(); toast('Dati izdzēsti no Google Drive'); refresh(); }
     catch (e) { toast('Neizdevās: ' + e.message, 'err'); }
@@ -4739,8 +4763,8 @@ Object.assign(ACT_EXTRA, {
     setTimeout(() => $('#pj-title')?.focus(), 50);
   },
   projCreate() { const title = $('#pj-title').value.trim(), typeId = $('#pj-type').value, copySchool = $('#pj-copy').checked; closeModal(); createProject({ title, typeId, copySchool }); },
-  projRename(el) {
-    const p = projById(el.dataset.id); const t = prompt('Darba nosaukums:', p.title); if (t === null || !t.trim()) return;
+  async projRename(el) {
+    const p = projById(el.dataset.id); const t = await askText('Darba nosaukums:', p.title); if (t === null || !t.trim()) return;
     p.title = t.trim().slice(0, 80); p.at = Date.now(); projSave(); renderProjSwitch(); refresh(); if (S.account && tokenValid()) syncProjects().catch(() => { });
   },
   projColor(el) { const p = projById(el.dataset.id); p.color = el.dataset.c; p.at = Date.now(); projSave(); renderProjSwitch(); refresh(); if (S.account && tokenValid()) syncProjects().catch(() => { }); },
@@ -4805,7 +4829,7 @@ Object.assign(ACT_EXTRA, {
     const ta = $('#notes-ta') || $('#scratch'); if (ta) ta.value = x.text; redrawNoteHist(); toast('Versija atjaunota — iepriekšējais teksts saglabāts vēsturē', 'ok');
   },
   async noteCopy(el) { const x = (S.scratchHist || []).find(h => h.id === el.dataset.id); if (!x) return; try { await navigator.clipboard.writeText(x.text); toast('Nokopēts', 'ok'); } catch (e) { toast('Neizdevās nokopēt', 'err'); } },
-  noteDel(el) { if (!confirm('Dzēst šo versiju no vēstures?')) return; S.scratchHist = (S.scratchHist || []).filter(h => h.id !== el.dataset.id); save(); redrawNoteHist(); },
+  async noteDel(el) { if (!(await askOK('Dzēst šo versiju no vēstures?'))) return; S.scratchHist = (S.scratchHist || []).filter(h => h.id !== el.dataset.id); save(); redrawNoteHist(); },
 });
 
 /* =========================================================
@@ -4919,7 +4943,7 @@ Object.assign(ACT_EXTRA, {
     const instr = sel === 'free' ? free : t[2]; if (!instr) return toast('Ieraksti, ko AI jāizdara', 'err');
     if (!txt && !useCtx) return toast('Ielīmē tekstu vai atzīmē “pievienot darba tekstu”', 'err');
     if (useCtx && !WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
-    if (!S.settings.ai.consent) { if (!confirm(`Teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`)) return; S.settings.ai.consent = Date.now(); save(); }
+    if (!S.settings.ai.consent) { if (!(await askOK(`Teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`))) return; S.settings.ai.consent = Date.now(); save(); }
     writeOut = { busy: true }; refresh();
     const sys = 'Tu esi akadēmiskā rakstīšanas palīgs latviešu valodā. Izpildi uzdevumu pilnībā un kvalitatīvi, akadēmiskā stilā, saglabājot autora domu un atsauces. Neizdomā avotus — ja vajag atsauci, liec [AVOTS]. Atbildi tikai ar rezultātu (un īsām piezīmēm, ja prasīts).';
     const ctx = useCtx && WORK?.mainText ? `\n\n=== DARBA KONTEKSTS ===\n${aiContext()}\n${WORK.mainText.slice(0, 150000)}${WORK.acad?.refList ? '\n\n=== AVOTU SARAKSTS ===\n' + WORK.acad.refList.map(r => r.t).join('\n').slice(0, 30000) : ''}` : `\n\n=== KONTEKSTS ===\n${aiContext()}`;
@@ -6132,7 +6156,7 @@ const ACT = {
   fbToggle(el) { const f = byId(S.work.feedback, el.dataset.id); f.done = !f.done; save(); refresh(); },
   fbDel(el) { S.work.feedback = S.work.feedback.filter(f => f.id !== el.dataset.id); save(); refresh(); },
   fbTask(el) { const f = byId(S.work.feedback, el.dataset.id); S.tasks.push({ id: uid(), text: f.text, prio: 'high', due: '', chap: '', done: false, added: Date.now() }); save(); renderNav(); toast('Pievienots uzdevumiem ar augstu prioritāti'); },
-  verDel(el) { if (!confirm('Dzēst šo versijas ierakstu no vēstures?')) return; S.work.versions = S.work.versions.filter(v => v.id !== el.dataset.id); trackWords(); save(); refresh(); },
+  async verDel(el) { if (!(await askOK('Dzēst šo versijas ierakstu no vēstures?'))) return; S.work.versions = S.work.versions.filter(v => v.id !== el.dataset.id); trackWords(); save(); refresh(); },
   legacyDl() { download(S.chapters.filter(c => c.text.trim()).map(c => `${c.title}\n\n${c.text}`).join('\n\n\n'), 'vecais-melnraksts.txt'); },
   expRefs() { computeSuffixes(); download(sortedSources().map(s => formatRef(s).plain).join('\n\n'), `avoti-${dKey()}.txt`); },
 
@@ -6143,13 +6167,13 @@ const ACT = {
     S.tasks.push({ id: uid(), text, prio, due: $('#t-due').value, chap: $('#t-chap').value, done: false, added: Date.now() }); save(); refresh(); $('#t-text')?.focus();
   },
   toggleTask(el) { const t = byId(S.tasks, el.dataset.id); t.done = !t.done; if (t.done) { S.stats.tasksDone = (S.stats.tasksDone || 0) + 1; toast('✓ Labi padarīts!'); } save(); checkAch(); refresh(); },
-  editTask(el) { const t = byId(S.tasks, el.dataset.id); const v = prompt('Labot uzdevumu:', t.text); if (v === null) return; t.text = v.trim() || t.text; const d = prompt('Termiņš (GGGG-MM-DD, tukšs — bez termiņa):', t.due || ''); if (d !== null) t.due = /^\d{4}-\d{2}-\d{2}$/.test(d.trim()) ? d.trim() : ''; save(); refresh(); },
+  async editTask(el) { const t = byId(S.tasks, el.dataset.id); const v = await askText('Labot uzdevumu:', t.text); if (v === null) return; t.text = v.trim() || t.text; const d = await askText('Termiņš (GGGG-MM-DD, tukšs — bez termiņa):', t.due || ''); if (d !== null) t.due = /^\d{4}-\d{2}-\d{2}$/.test(d.trim()) ? d.trim() : ''; save(); refresh(); },
   delTask(el) { S.tasks = S.tasks.filter(t => t.id !== el.dataset.id); save(); refresh(); },
-  clearDone() { if (!confirm('Dzēst visus paveiktos uzdevumus?')) return; S.tasks = S.tasks.filter(t => !t.done); save(); refresh(); },
+  async clearDone() { if (!(await askOK('Dzēst visus paveiktos uzdevumus?'))) return; S.tasks = S.tasks.filter(t => !t.done); save(); refresh(); },
   taskFilter(el) { S.taskFilter = el.dataset.k; save(); refresh(); },
 
   /* Fokuss */
-  pomoMode(el) { const p = S.pomo; if (p.endAt && !confirm('Taimeris darbojas. Pārslēgt?')) return; p.mode = el.dataset.k; p.dur = p.mode === 'focus' ? 25 : 5; p.endAt = null; p.left = null; save(); refresh(); },
+  async pomoMode(el) { const p = S.pomo; if (p.endAt && !(await askOK('Taimeris darbojas. Pārslēgt?'))) return; p.mode = el.dataset.k; p.dur = p.mode === 'focus' ? 25 : 5; p.endAt = null; p.left = null; save(); refresh(); },
   pomoStart() { const p = S.pomo; p.endAt = Date.now() + (p.left ?? p.dur * 60) * 1000; p.left = null; save(); refresh(); },
   pomoPause() { const p = S.pomo; p.left = pomoLeft(); p.endAt = null; save(); refresh(); },
   pomoReset() { const p = S.pomo; p.endAt = null; p.left = null; save(); refresh(); },
@@ -6176,7 +6200,7 @@ const ACT = {
     if (i >= 0) S.sources[i] = editing; else { S.sources.push(editing); track('source_add', { type: editing.type }); }
     save(); closeModal(); checkAch(); refresh(); toast(i >= 0 ? 'Avots atjaunināts' : 'Avots pievienots');
   },
-  srcDel(el) { const s = byId(S.sources, el.dataset.id); if (!confirm(`Dzēst avotu “${(s.title || '').slice(0, 60)}”?`)) return; S.sources = S.sources.filter(x => x.id !== s.id); save(); refresh(); },
+  async srcDel(el) { const s = byId(S.sources, el.dataset.id); if (!(await askOK(`Dzēst avotu “${(s.title || '').slice(0, 60)}”?`))) return; S.sources = S.sources.filter(x => x.id !== s.id); save(); refresh(); },
   copyRef(el) { computeSuffixes(); const f = formatRef(byId(S.sources, el.dataset.id)); copyText(f.plain, `<span style="font-family:'Times New Roman';font-size:12pt">${f.html}</span>`); },
   copyCite(el) { computeSuffixes(); copyText(inText(byId(S.sources, el.dataset.id))); },
   copyAllRefs() {
@@ -6229,20 +6253,20 @@ const ACT = {
     const ex = byId(S.databases, el.dataset.id); if (ex) Object.assign(ex, d); else S.databases.push({ id: uid(), ...d });
     save(); closeModal(); refresh(); toast('Datu bāze saglabāta');
   },
-  dbDel(el) { const d = byId(S.databases, el.dataset.id); if (!confirm(`Noņemt “${d.name}” no saraksta?`)) return; S.databases = S.databases.filter(x => x.id !== d.id); save(); refresh(); },
-  dbReset() { if (!confirm('Pievienot noklusējuma datu bāzes, kuru sarakstā trūkst? Tavas pievienotās paliks.')) return; const have = new Set(S.databases.map(d => norm(d.name))); defaultDatabases().forEach(d => { if (!have.has(norm(d.name))) S.databases.push(d); }); save(); refresh(); },
+  async dbDel(el) { const d = byId(S.databases, el.dataset.id); if (!(await askOK(`Noņemt “${d.name}” no saraksta?`))) return; S.databases = S.databases.filter(x => x.id !== d.id); save(); refresh(); },
+  async dbReset() { if (!(await askOK('Pievienot noklusējuma datu bāzes, kuru sarakstā trūkst? Tavas pievienotās paliks.'))) return; const have = new Set(S.databases.map(d => norm(d.name))); defaultDatabases().forEach(d => { if (!have.has(norm(d.name))) S.databases.push(d); }); save(); refresh(); },
   dbSearch() {
     const q = $('#db-q').value.trim(), d = byId(S.databases, $('#db-sel').value); if (!q) return $('#db-q').focus(); if (!d) return toast('Nav datu bāzes ar meklēšanas adresi', 'err');
     window.open(d.search.replace('{q}', encodeURIComponent(q)), '_blank', 'noopener');
     S.searchLog.unshift({ t: Date.now(), db: d.name, q }); S.searchLog = S.searchLog.slice(0, 200); save(); refresh();
   },
   copyLog() { copyText(S.searchLog.map(l => `${new Date(l.t).toLocaleDateString('lv-LV')}\t${l.db}\t${l.q}`).join('\n')); },
-  clearLog() { if (confirm('Notīrīt meklēšanas žurnālu?')) { S.searchLog = []; save(); refresh(); } },
+  async clearLog() { if (await askOK('Notīrīt meklēšanas žurnālu?')) { S.searchLog = []; save(); refresh(); } },
 
   /* Vadlīnijas */
   pickGuide() { $('#file-guide').click(); },
   guideUse(el) { const g = byId(S.guidelines, el.dataset.id); g.use = el.checked; save(); refresh(); },
-  async delGuide(el) { const g = byId(S.guidelines, el.dataset.id); if (!confirm(`Dzēst dokumentu “${g.name}”? Prasību saraksta punkti paliks.`)) return; if (g.cloud) cloudGuideDelete(g.id); await idb.del('docs', g.id); await idb.del('files', g.id); DOCS.delete(g.id); S.guidelines = S.guidelines.filter(x => x.id !== g.id); save(); refresh(); },
+  async delGuide(el) { const g = byId(S.guidelines, el.dataset.id); if (!(await askOK(`Dzēst dokumentu “${g.name}”? Prasību saraksta punkti paliks.`))) return; if (g.cloud) cloudGuideDelete(g.id); await idb.del('docs', g.id); await idb.del('files', g.id); DOCS.delete(g.id); S.guidelines = S.guidelines.filter(x => x.id !== g.id); save(); refresh(); },
   gq(el) { guideQuery = el.dataset.q; $('#g-q').value = guideQuery; guideSearch(); },
   openDoc(el) { openDoc(el.dataset.id, +el.dataset.page || 1, el.dataset.q || ''); },
   vTab(el) { viewer.tab = el.dataset.k; drawViewer(); },
@@ -6257,11 +6281,11 @@ const ACT = {
   /* Prasības */
   chkAdd() { const t = $('#c-text').value.trim(); if (!t) return; S.checklist.push({ id: uid(), text: t, cat: $('#c-cat').value.trim() || 'Manas prasības', done: false }); save(); refresh(); $('#c-text')?.focus(); },
   chkToggle(el) { const c = byId(S.checklist, el.dataset.id); c.done = !c.done; save(); checkAch(); refresh(); },
-  chkEdit(el) { const c = byId(S.checklist, el.dataset.id); const v = prompt('Prasības teksts:', c.text); if (v === null) return; c.text = v.trim() || c.text; const n = prompt('Piezīme (nav obligāti):', c.note || ''); if (n !== null) c.note = n.trim(); save(); refresh(); },
+  async chkEdit(el) { const c = byId(S.checklist, el.dataset.id); const v = await askText('Prasības teksts:', c.text); if (v === null) return; c.text = v.trim() || c.text; const n = await askText('Piezīme (nav obligāti):', c.note || ''); if (n !== null) c.note = n.trim(); save(); refresh(); },
   chkDel(el) { S.checklist = S.checklist.filter(c => c.id !== el.dataset.id); save(); refresh(); },
   chkFilter(el) { S.chkFilter = el.dataset.k; save(); refresh(); },
   chkGeneric() { const have = new Set(S.checklist.map(c => c.text)); const add = defaultChecklist().filter(c => !have.has(c.text)); S.checklist.push(...add); save(); refresh(); toast(add.length ? `Pievienoti ${add.length} punkti` : 'Visi vispārīgie punkti jau ir sarakstā'); },
-  chkClear() { if (confirm('Dzēst visu prasību sarakstu?')) { S.checklist = []; save(); refresh(); } },
+  async chkClear() { if (await askOK('Dzēst visu prasību sarakstu?')) { S.checklist = []; save(); refresh(); } },
   chkExport() { download(S.checklist.map(c => `[${c.done ? 'x' : ' '}] ${c.text}${c.docName ? ` — ${c.docName}, ${unitLabel(c.kind, c.page)}` : ''}${c.note ? ` (${c.note})` : ''}`).join('\n'), `prasibas-${dKey()}.txt`); },
 
   /* Iestatījumi */
@@ -6276,8 +6300,8 @@ const ACT = {
   async fsReconnect() { if (fsHandle && (await fsHandle.requestPermission({ mode: 'readwrite' })) === 'granted') { fsNeedsPerm = false; await writeFs(); toast('Savienojums ar failu atjaunots'); refresh(); } },
   async fsDisconnect() { fsHandle = null; fsNeedsPerm = false; S.fsName = ''; await idb.del('files', fsKeyId()); save(); refresh(); },
   async wipeAll() {
-    if (!confirm('DZĒST VISUS DATUS? Teksts, avoti, uzdevumi, dokumenti un kopijas tiks neatgriezeniski izdzēsti no šī pārlūka.')) return;
-    if (prompt('Lai apstiprinātu, ieraksti: DZĒST') !== 'DZĒST') return toast('Atcelts');
+    if (!(await askOK('DZĒST VISUS DATUS? Teksts, avoti, uzdevumi, dokumenti un kopijas tiks neatgriezeniski izdzēsti no šī pārlūka.'))) return;
+    if (await askText('Lai apstiprinātu, ieraksti: DZĒST') !== 'DZĒST') return toast('Atcelts');
     wipeAllProjectsLocal(); for (const s of ['docs', 'files', 'snapshots']) await idb.clear(s); location.reload();
   },
 };

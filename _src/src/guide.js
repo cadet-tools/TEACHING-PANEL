@@ -263,7 +263,7 @@ async function importFile(file) {
   try {
     const data = JSON.parse(await file.text());
     if (data.app !== 'terminalis' || !data.state) throw new Error('Tā nav WriteVibe kopija');
-    if (!confirm(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Tiks aizstāti darba “${curProj().title}” dati (citi darbi netiek skarti).`)) return;
+    if (!(await askOK(`Ielādēt kopiju no ${data.exported ? new Date(data.exported).toLocaleString('lv-LV') : 'faila'}? Tiks aizstāti darba “${curProj().title}” dati (citi darbi netiek skarti).`))) return;
     const acc = S.account, oldG = S.guidelines.map(g => g.id);
     S = applyGlobal(deepMerge(defaultState(), data.state)); S.account = acc; S.meta = { ...(S.meta || {}), updatedAt: Date.now(), lastRemote: 1 };
     const remap = id => String(id).startsWith('__workfile') ? workFileId() : String(id).startsWith('__work') ? workDocId() : id;

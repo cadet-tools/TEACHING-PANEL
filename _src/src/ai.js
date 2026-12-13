@@ -67,7 +67,7 @@ async function runAi(taskId) {
   if (!WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
   if (!WORK?.mainText) return toast('Vispirms ieliec darba failu', 'err');
   if (!S.settings.ai.consent) {
-    if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name} analīzei, izmantojot tavu atslēgu.\n\nPadoms: ja tekstā ir pētījuma dalībnieku vārdi vai citi personas dati, labāk tos aizstāt.\n\nTurpināt?`)) return;
+    if (!(await askOK(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name} analīzei, izmantojot tavu atslēgu.\n\nPadoms: ja tekstā ir pētījuma dalībnieku vārdi vai citi personas dati, labāk tos aizstāt.\n\nTurpināt?`))) return;
     S.settings.ai.consent = Date.now(); save();
   }
   const max = 180000, text = WORK.mainText.length > max ? WORK.mainText.slice(0, max) + '\n[… teksts saīsināts …]' : WORK.mainText;

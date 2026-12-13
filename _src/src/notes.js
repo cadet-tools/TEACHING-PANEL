@@ -50,5 +50,5 @@ Object.assign(ACT_EXTRA, {
     const ta = $('#notes-ta') || $('#scratch'); if (ta) ta.value = x.text; redrawNoteHist(); toast('Versija atjaunota — iepriekšējais teksts saglabāts vēsturē', 'ok');
   },
   async noteCopy(el) { const x = (S.scratchHist || []).find(h => h.id === el.dataset.id); if (!x) return; try { await navigator.clipboard.writeText(x.text); toast('Nokopēts', 'ok'); } catch (e) { toast('Neizdevās nokopēt', 'err'); } },
-  noteDel(el) { if (!confirm('Dzēst šo versiju no vēstures?')) return; S.scratchHist = (S.scratchHist || []).filter(h => h.id !== el.dataset.id); save(); redrawNoteHist(); },
+  async noteDel(el) { if (!(await askOK('Dzēst šo versiju no vēstures?'))) return; S.scratchHist = (S.scratchHist || []).filter(h => h.id !== el.dataset.id); save(); redrawNoteHist(); },
 });

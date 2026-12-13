@@ -191,8 +191,8 @@ Object.assign(ACT_EXTRA, {
     setTimeout(() => $('#pj-title')?.focus(), 50);
   },
   projCreate() { const title = $('#pj-title').value.trim(), typeId = $('#pj-type').value, copySchool = $('#pj-copy').checked; closeModal(); createProject({ title, typeId, copySchool }); },
-  projRename(el) {
-    const p = projById(el.dataset.id); const t = prompt('Darba nosaukums:', p.title); if (t === null || !t.trim()) return;
+  async projRename(el) {
+    const p = projById(el.dataset.id); const t = await askText('Darba nosaukums:', p.title); if (t === null || !t.trim()) return;
     p.title = t.trim().slice(0, 80); p.at = Date.now(); projSave(); renderProjSwitch(); refresh(); if (S.account && tokenValid()) syncProjects().catch(() => { });
   },
   projColor(el) { const p = projById(el.dataset.id); p.color = el.dataset.c; p.at = Date.now(); projSave(); renderProjSwitch(); refresh(); if (S.account && tokenValid()) syncProjects().catch(() => { }); },
