@@ -1557,7 +1557,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.17';
+const APP_VERSION = '6.18';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5529,7 +5529,7 @@ function wzSteps() {
   return [];
 }
 const wzCatalog = () => { const w = wz(); return (/^\\\\/.test(w.path) ? w.path : w.net || '').replace(/[\\/]+$/, ''); };
-const wzDone = () => ({ where: 'word', title: 'Gatavs', body: `<p>Cilnē ${wt('Home', 'Sākums')} lentes labajā malā parādās poga <b>WriteVibe</b> — uzspied to, un sānu panelis atveras. Pieslēdzies ar to pašu Google kontu, ar kuru strādā šeit.</p>` });
+const wzDone = () => ({ where: 'word', title: 'Gatavs', body: `<p>Cilnē ${wt('Home', 'Sākums')} lentes labajā malā parādās poga <b>WriteVibe</b> — uzspied to, un sānu panelis atveras. Pieslēdzies ar to pašu Google kontu, ar kuru strādā šeit.</p><p class="hint">Rāda veco versiju vai 404? <b>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</b> → atzīmē <b>Next time Office starts, clear all previously-started web add-ins cache</b> un restartē Word.</p>` });
 function wordGuideHTML() {
   const w = wz(), steps = wzSteps();
   const head = `<div class="card-head"><h2>${ico('file')} Word sānu panelis</h2>${w.plat ? `<button class="btn sm ghost" data-act="wzReset">Sākt no jauna</button>` : ''}</div>`;
