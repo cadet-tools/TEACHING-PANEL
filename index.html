@@ -682,6 +682,10 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 .gf-margins{margin-top:10px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface-2)}
 .gf.conf{border-color:var(--amber)}.gf select{grid-column:1/-1;width:100%}.warn-text{color:var(--amber)}
 
+/* Aizstāvēšana */
+.def-q{padding:8px 0;border-top:1px solid var(--border)}.def-q:first-child{border-top:0}.def-q textarea{margin-top:6px;width:100%}
+.def-plan{margin:0;padding-left:20px}.def-plan>li{margin:0 0 10px}.def-plan ul{margin:4px 0 2px;padding-left:18px}.def-plan ul li{font-size:14px}
+
 </style>
 </head>
 <body>
@@ -746,7 +750,7 @@ mark.hit-main{background:var(--amber);color:#111;padding:1px 2px;border-radius:3
 <input type="file" id="file-guide" accept=".docx,.doc,.odt,.rtf,.pdf,.html,.htm,.txt,.md" multiple hidden>
 <script src="config.js"></script>
 <script>
-const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> WriteVibe ir rīks akadēmiska darba izstrādei. Lai to lietotu, tu piesakies ar savu Google kontu. Tavi dati (progress, piezīmes, avoti, uzdevumi un, ja izvēlies, darba fails) glabājas <b>tavā paša Google Drive</b> slēptā lietotnes mapē un tavā ierīcē. Izstrādātājam tavi dati nav pieejami. Lietošanas statistika (Google Analytics) tiek vākta <b>tikai ar tavu piekrišanu</b>.</div>\n\n<h2>1. Pārzinis un saziņa</h2>\n<p>Rīka izstrādātājs un pārzinis attiecībā uz lietošanas statistiku: <b>CADET.LV (Jānis Eglis)</b>. Jautājumus par privātumu un datu dzēšanu var uzdot CADET.LV.</p>\n\n<h2>2. Pieslēgšanās ar Google</h2>\n<p>Pieslēdzoties ar Google, rīks no Google saņem tavu <b>vārdu, e-pasta adresi, profila attēlu</b> un konta identifikatoru. Šie dati tiek glabāti <b>tikai tavā ierīcē</b>, lai parādītu, kurš konts ir pieslēgts, un lai pēc nejaušības neapvienotu dažādu kontu datus. Tie netiek nosūtīti izstrādātājam.</p>\n<p>Rīks pieprasa šādas Google atļaujas:</p>\n<ul>\n<li><b>openid, email, profile</b> — lai tevi identificētu un parādītu konta nosaukumu;</li>\n<li><b>drive.appdata</b> — lai saglabātu rīka datus tava Google Drive <b>slēptā lietotnes mapē</b>. Rīks <b>neredz un nevar mainīt</b> citus tavus Drive failus;</li>\n<li><b>drive.file</b> — tikai failiem, ko rīks pats izveido.</li>\n</ul>\n<p>Rīka izmantošana un datu nodošana, kas saņemti no Google API, atbilst <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener\">Google API Services User Data Policy</a>, tostarp “Limited Use” prasībām. Google lietotāju dati netiek pārdoti, netiek izmantoti reklāmai un netiek nodoti trešajām personām.</p>\n<p>Atļauju jebkurā brīdī vari atsaukt Google konta iestatījumos: <a href=\"https://myaccount.google.com/permissions\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/permissions</a>.</p>\n\n<h2>3. Kādi dati tiek glabāti un kur</h2>\n<ul>\n<li><b>Tavā Google Drive (slēptā lietotnes mapē):</b> iestatījumi, profils, uzdevumi, avoti, prasību saraksts, piezīmes, vadītāja piezīmes, versiju vēsture un statistika. Ja izvēlies pogu ☁, tur tiek saglabāts arī darba fails un vadlīniju dokumenti. Datus redzi tikai tu, un tie aizņem vietu tavā Google kvotā.</li>\n<li><b>Tavā ierīcē (pārlūka localStorage un IndexedDB):</b> tie paši dati, lai rīks darbotos ātri un bezsaistē, kā arī ieliktais darba fails un tā nolasītais teksts.</li>\n<li><b>Kešatmiņā (service worker):</b> tikai paša rīka faili darbam bezsaistē. Tavi dati tajā netiek glabāti.</li>\n</ul>\n<p>Izstrādātājam <b>nav servera</b>, kurā glabātos lietotāju dati.</p>\n\n<h2>4. Lietošanas statistika (Google Analytics 4)</h2>\n<p>Ja <b>piekrīti</b> (piekrišanas logā vai iestatījumos), rīks izmanto Google Analytics 4, lai izstrādātājs redzētu, cik cilvēku rīku lieto un kuras funkcijas ir noderīgas. Bez piekrišanas Google Analytics netiek ielādēts un sīkdatnes netiek izmantotas.</p>\n<ul>\n<li><b>Kas tiek vākts:</b> apmeklētās sadaļas, galvenās darbības (piem., “darbs ielikts”, “avots pievienots”, “CHEAKER pārbaude”), ierīces un pārlūka veids, aptuvena atrašanās vieta (valsts/pilsēta) un pseidonīms lietotāja identifikators, kas iegūts ar vienvirziena šifrēšanu (SHA-256) no Google konta ID. Tas ļauj saskaitīt lietotājus, neredzot, kas viņi ir.</li>\n<li><b>Kas netiek vākts:</b> tavs vārds, e-pasts, darba saturs, avoti, piezīmes un faili.</li>\n<li><b>Sīkdatnes:</b> <code>_ga</code> un <code>_ga_*</code> (Google Analytics). Tās tiek iestatītas tikai pēc piekrišanas.</li>\n<li><b>Glabāšanas laiks:</b> saskaņā ar Google Analytics iestatījumiem (līdz 14 mēnešiem).</li>\n<li><b>Apstrādātājs:</b> Google Ireland Limited. Dati var tikt nosūtīti ārpus ES saskaņā ar Google līguma standartklauzulām un ES–ASV datu privātuma regulējumu. Sk. <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">Google privātuma politiku</a>.</li>\n<li><b>Tiesiskais pamats:</b> tava piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu vari atsaukt jebkurā brīdī: <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n</ul>\n\n<h2>5. Citi ārējie pakalpojumi</h2>\n<ul>\n<li><b>GitHub Pages:</b> rīka mitināšana. GitHub var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener\">GitHub privātuma paziņojumu</a>).</li>\n<li><b>cdnjs.cloudflare.com:</b> PDF, Word un QR bibliotēku ielāde. Tavi faili netiek sūtīti.</li>\n<li><b>Crossref un Open Library:</b> tikai tad, ja pats spied “Ielādēt pēc DOI / ISBN”. Tiek nosūtīts tikai ievadītais DOI vai ISBN.</li>\n<li><b>CHEAKER</b> (cadet-tools.github.io/cheaker): spiežot “Pārbaudīt CHEAKER”, darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> (bez servera), un atpakaļ tiek saņemts tikai rezultāta kopsavilkums.</li>\n<li>Saites, ko atver pats (datu bāzes, mūzika u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgo vietņu noteikumi.</li>\n</ul>\n\n<h2>6. Tavas tiesības un iespējas</h2>\n<ul>\n<li><b>Piekļūt un eksportēt:</b> <i>Iestatījumi → Lejupielādēt pilnu kopiju</i> (viss vienā failā).</li>\n<li><b>Dzēst no Google Drive:</b> <i>Iestatījumi → Dzēst manus datus no Google Drive</i>, vai atsauc rīka piekļuvi Google konta iestatījumos.</li>\n<li><b>Dzēst no ierīces:</b> <i>Izrakstīties un notīrīt šo ierīci</i> vai <i>Dzēst visus datus</i>.</li>\n<li><b>Atsaukt statistikas piekrišanu:</b> <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n<li>Tev ir tiesības iesniegt sūdzību Datu valsts inspekcijā (<a href=\"https://www.dvi.gov.lv\" target=\"_blank\" rel=\"noopener\">dvi.gov.lv</a>).</li>\n</ul>\n\n<h2>7. Citu personu dati</h2>\n<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām izmantot anonimizētus datus.</p>\n\n<h2>8. Bērni</h2>\n<p>Rīks ir paredzēts studentiem un pieaugušajiem. Google konta lietošanai piemēro Google vecuma prasības.</p>\n\n<h2>9. Izmaiņas</h2>\n<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā ar jaunu spēkā stāšanās datumu.</p>\n<p class=\"pp-date\">Spēkā no 2026. gada 12. decembra.</p>\n";
+const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> WriteVibe ir rīks akadēmiska darba izstrādei. Lai to lietotu, tu piesakies ar savu Google kontu. Tavi dati (progress, piezīmes, avoti, uzdevumi un, ja izvēlies, darba fails) glabājas <b>tavā paša Google Drive</b> slēptā lietotnes mapē un tavā ierīcē. Izstrādātājam tavi dati nav pieejami. Lietošanas statistika (Google Analytics) tiek vākta <b>tikai ar tavu piekrišanu</b>.</div>\n\n<h2>1. Pārzinis un saziņa</h2>\n<p>Rīka izstrādātājs un pārzinis attiecībā uz lietošanas statistiku: <b>CADET.LV (Jānis Eglis)</b>. Jautājumus par privātumu un datu dzēšanu var uzdot CADET.LV.</p>\n\n<h2>2. Pieslēgšanās ar Google</h2>\n<p>Pieslēdzoties ar Google, rīks no Google saņem tavu <b>vārdu, e-pasta adresi, profila attēlu</b> un konta identifikatoru. Šie dati tiek glabāti <b>tikai tavā ierīcē</b>, lai parādītu, kurš konts ir pieslēgts, un lai pēc nejaušības neapvienotu dažādu kontu datus. Tie netiek nosūtīti izstrādātājam.</p>\n<p>Rīks pieprasa šādas Google atļaujas:</p>\n<ul>\n<li><b>openid, email, profile</b> — lai tevi identificētu un parādītu konta nosaukumu;</li>\n<li><b>drive.appdata</b> — lai saglabātu rīka datus tava Google Drive <b>slēptā lietotnes mapē</b>. Rīks <b>neredz un nevar mainīt</b> citus tavus Drive failus;</li>\n<li><b>drive.file</b> — tikai failiem, ko rīks pats izveido.</li>\n</ul>\n<p>Rīka izmantošana un datu nodošana, kas saņemti no Google API, atbilst <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener\">Google API Services User Data Policy</a>, tostarp “Limited Use” prasībām. Google lietotāju dati netiek pārdoti, netiek izmantoti reklāmai un netiek nodoti trešajām personām.</p>\n<p>Atļauju jebkurā brīdī vari atsaukt Google konta iestatījumos: <a href=\"https://myaccount.google.com/permissions\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/permissions</a>.</p>\n\n<h2>3. Kādi dati tiek glabāti un kur</h2>\n<ul>\n<li><b>Tavā Google Drive (slēptā lietotnes mapē):</b> iestatījumi, profils, uzdevumi, avoti, prasību saraksts, piezīmes, vadītāja piezīmes, versiju vēsture un statistika. Ja izvēlies pogu ☁, tur tiek saglabāts arī darba fails un vadlīniju dokumenti. Datus redzi tikai tu, un tie aizņem vietu tavā Google kvotā.</li>\n<li><b>Tavā ierīcē (pārlūka localStorage un IndexedDB):</b> tie paši dati, lai rīks darbotos ātri un bezsaistē, kā arī ieliktais darba fails un tā nolasītais teksts.</li>\n<li><b>Kešatmiņā (service worker):</b> tikai paša rīka faili darbam bezsaistē. Tavi dati tajā netiek glabāti.</li>\n</ul>\n<p>Izstrādātājam <b>nav servera</b>, kurā glabātos lietotāju dati.</p>\n\n<h2>4. Lietošanas statistika (Google Analytics 4)</h2>\n<p>Ja <b>piekrīti</b> (piekrišanas logā vai iestatījumos), rīks izmanto Google Analytics 4, lai izstrādātājs redzētu, cik cilvēku rīku lieto un kuras funkcijas ir noderīgas. Bez piekrišanas Google Analytics netiek ielādēts un sīkdatnes netiek izmantotas.</p>\n<ul>\n<li><b>Kas tiek vākts:</b> apmeklētās sadaļas, galvenās darbības (piem., “darbs ielikts”, “avots pievienots”, “CHEAKER pārbaude”), ierīces un pārlūka veids, aptuvena atrašanās vieta (valsts/pilsēta) un pseidonīms lietotāja identifikators, kas iegūts ar vienvirziena šifrēšanu (SHA-256) no Google konta ID. Tas ļauj saskaitīt lietotājus, neredzot, kas viņi ir.</li>\n<li><b>Kas netiek vākts:</b> tavs vārds, e-pasts, darba saturs, avoti, piezīmes un faili.</li>\n<li><b>Sīkdatnes:</b> <code>_ga</code> un <code>_ga_*</code> (Google Analytics). Tās tiek iestatītas tikai pēc piekrišanas.</li>\n<li><b>Glabāšanas laiks:</b> saskaņā ar Google Analytics iestatījumiem (līdz 14 mēnešiem).</li>\n<li><b>Apstrādātājs:</b> Google Ireland Limited. Dati var tikt nosūtīti ārpus ES saskaņā ar Google līguma standartklauzulām un ES–ASV datu privātuma regulējumu. Sk. <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">Google privātuma politiku</a>.</li>\n<li><b>Tiesiskais pamats:</b> tava piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu vari atsaukt jebkurā brīdī: <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n</ul>\n\n<h2>5. Citi ārējie pakalpojumi</h2>\n<ul>\n<li><b>GitHub Pages:</b> rīka mitināšana. GitHub var reģistrēt tehniskos datus, piem., IP adresi (sk. <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener\">GitHub privātuma paziņojumu</a>).</li>\n<li><b>cdnjs.cloudflare.com:</b> PDF, Word un QR bibliotēku ielāde. Tavi faili netiek sūtīti.</li>\n<li><b>Crossref, OpenAlex un Open Library:</b> tikai tad, ja pats spied “Ielādēt pēc DOI, ISBN vai nosaukuma” vai “Pārbaudīt, vai avoti eksistē”. Tiek nosūtīts tikai ievadītais DOI, ISBN, nosaukums vai avotu saraksta ieraksti — ne darba teksts.</li>\n<li><b>CHEAKER</b> (cadet-tools.github.io/cheaker): spiežot “Pārbaudīt CHEAKER”, darba fails tiek nodots CHEAKER cilnei <b>tavā pārlūkā</b> (bez servera), un atpakaļ tiek saņemts tikai rezultāta kopsavilkums.</li>\n<li>Saites, ko atver pats (datu bāzes, mūzika u. c.), atveras jaunā cilnē, un uz tām attiecas attiecīgo vietņu noteikumi.</li>\n</ul>\n\n<h2>6. Tavas tiesības un iespējas</h2>\n<ul>\n<li><b>Piekļūt un eksportēt:</b> <i>Iestatījumi → Lejupielādēt pilnu kopiju</i> (viss vienā failā).</li>\n<li><b>Dzēst no Google Drive:</b> <i>Iestatījumi → Dzēst manus datus no Google Drive</i>, vai atsauc rīka piekļuvi Google konta iestatījumos.</li>\n<li><b>Dzēst no ierīces:</b> <i>Izrakstīties un notīrīt šo ierīci</i> vai <i>Dzēst visus datus</i>.</li>\n<li><b>Atsaukt statistikas piekrišanu:</b> <i>Iestatījumi → Konts un sinhronizācija</i>.</li>\n<li>Tev ir tiesības iesniegt sūdzību Datu valsts inspekcijā (<a href=\"https://www.dvi.gov.lv\" target=\"_blank\" rel=\"noopener\">dvi.gov.lv</a>).</li>\n</ul>\n\n<h2>7. Citu personu dati</h2>\n<p>Ja darbā vai piezīmēs ir pētījuma dalībnieku vai citu personu dati, par to apstrādi atbild darba autors saskaņā ar augstskolas ētikas prasībām un VDAR. Iesakām izmantot anonimizētus datus.</p>\n\n<h2>8. Bērni</h2>\n<p>Rīks ir paredzēts studentiem un pieaugušajiem. Google konta lietošanai piemēro Google vecuma prasības.</p>\n\n<h2>9. Izmaiņas</h2>\n<p>Ja politika mainīsies, jaunā versija būs pieejama šajā lapā ar jaunu spēkā stāšanās datumu.</p>\n<p class=\"pp-date\">Spēkā no 2026. gada 12. decembra.</p>\n";
 /* =========================================================
    ACAD — akadēmiska darba pārbaude (kopīgs modulis)
    Izmanto CHEAKER (cadet-tools/cheaker) un WriteVibe (cadet-tools/WriteVibe).
@@ -1156,6 +1160,243 @@ const PRIVACY_HTML = "<div class=\"pp-sum\"><b>Īsumā.</b> WriteVibe ir rīks a
   global.ACAD = { VERSION, analyze, html, isAcademic, citations, css: CSS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* Avotu esamības pārbaude (kopīga CHEAKER un WriteVibe).
+   Katru literatūras saraksta ierakstu meklē atvērtajās bibliogrāfiskajās datubāzēs Crossref un OpenAlex
+   (bez atslēgām, ar CORS). Uz tām nosūta tikai avota ieraksta tekstu, nevis darba saturu.
+   Rezultāts: atrasts / daļēji (atrasts, bet autors vai gads cits) / nav atrasts / DOI neeksistē.
+   “Nav atrasts” nav pierādījums — grāmatas, likumi, latviešu izdevumi un tīmekļa lapas datubāzēs bieži nav. */
+(function (global) {
+  const VERSION = '1.0.0';
+  const CACHE_KEY = 'refcheck-cache-v1';
+  const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const STOP = new Set('the and for with from that this into of in on a an to by as at is are der die das und des von im la le les de et en del y los las un una il di da ar un par no uz ir kas ka un vai pie'.split(' '));
+  const toks = s => nrm(s).split(' ').filter(w => w.length > 2 && !STOP.has(w));
+  function sim(a, b) { const A = new Set(toks(a)), B = new Set(toks(b)); if (!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / Math.min(A.size, B.size); }
+
+  // Ieraksta parsēšana: DOI, gads, pirmā autora uzvārds, nosaukuma minējums, saite
+  function parse(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    // DOI: “skaidrs” (doi.org/… vai doi: …) vai “iegults” citas lapas saitē (piem. spoguļvietnes ceļā) — tikai skaidru DOI drīkst saukt par neeksistējošu
+    const ex = t.match(/(?:doi\.org\/|\bdoi:?\s*)(10\.\d{4,9}\/[^\s"<>]+)/i);
+    const em = ex ? null : t.match(/\b(10\.\d{4,9}\/[^\s"<>]+)/);
+    const doi = ((ex || em || [])[1] || '').replace(/[.,;)\]]+$/, '');
+    const doiExplicit = !!ex;
+    const url = (t.match(/https?:\/\/[^\s)>\]]+/) || [''])[0].replace(/[.,;]+$/, '');
+    const years = t.replace(/https?:\/\/\S+/g, '').match(/\b(1[89]\d{2}|20\d{2})\b/g) || [];
+    const ap = t.match(/\(\s*((?:1[89]|20)\d{2})[a-z]?\s*[,)]/);
+    const year = ap ? ap[1] : (years[0] || '');
+    const first = (t.match(/^\s*(?:\[\d+\]|\d+\.)?\s*([\p{L}'’\-]{2,})/u) || [])[1] || '';
+    let title = '';
+    if (ap) title = t.slice(t.indexOf(ap[0]) + ap[0].length).replace(/^[\s.)]+/, '').split(/\.\s|\?\s|!\s/)[0];
+    else { const parts = t.replace(/^\s*(?:\[\d+\]|\d+\.)\s*/, '').split(/\.\s+/); title = (parts.find((p, i) => i > 0 && toks(p).length >= 3 && !/^(in|no|iekļauts|pieejams|retrieved|skatīts)\b/i.test(p)) || parts[1] || '').trim(); }
+    title = title.replace(/\[[^\]]*\]/g, '').replace(/https?:\/\/\S+/g, '').replace(/\S*[&=+%]\S*/g, ' ').replace(/^[\s,.;:]+/, '').replace(/\s+/g, ' ').trim();
+    const journalish = /\b(vol\.?|volume|issue|nr\.|no\.|pp\.|journal|review|proceedings|\d+\s*\(\d+\)\s*,?\s*\d+[-–]\d+)\b/i.test(t);
+    const web = !!url && !doi;
+    const law = /likums|noteikumi|ministru kabinet|saeima|direktīva|regula|likumi\.lv|vestnesis|nolikums|standarts|LVS\b|ISO\s?\d/i.test(t);
+    return { text: t, doi, doiExplicit, url, year, first, title, journalish, web, law };
+  }
+
+  function cache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) { return {}; } }
+  function save(c) { try { const k = Object.keys(c); if (k.length > 800) k.slice(0, k.length - 800).forEach(x => delete c[x]); localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) { } }
+  async function getJson(url, ms = 12000) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
+    try { const r = await fetch(url, { signal: ac.signal, headers: { Accept: 'application/json' } }); if (r.status === 404) return { notFound: true }; if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally { clearTimeout(to); }
+  }
+  const fromCrossref = m => m && ({ src: 'Crossref', title: (m.title || [])[0] || '', authors: (m.author || []).map(a => a.family || a.name || '').filter(Boolean),
+    year: String(((m.issued || m.published || {})['date-parts'] || [[]])[0][0] || ''), venue: (m['container-title'] || [])[0] || m.publisher || '', doi: m.DOI || '', type: m.type || '' });
+  const fromOpenAlex = w => w && ({ src: 'OpenAlex', title: w.display_name || w.title || '', authors: (w.authorships || []).map(a => ((a.author || {}).display_name || '').split(' ').pop()).filter(Boolean),
+    year: String(w.publication_year || ''), venue: ((w.primary_location || {}).source || {}).display_name || '', doi: (w.doi || '').replace(/^https?:\/\/doi\.org\//, ''), type: w.type || '' });
+
+  function score(p, c) {
+    if (!c) return null;
+    const ts = Math.max(sim(p.title, c.title), sim(p.text, c.title) * 0.9);
+    const au = p.first && c.authors.some(a => nrm(a) && (nrm(a) === nrm(p.first) || nrm(a).startsWith(nrm(p.first)) || nrm(p.first).startsWith(nrm(a))));
+    const yr = p.year && c.year ? Math.abs(+p.year - +c.year) : null;
+    return { ts, au: !!au, yr, c };
+  }
+  function verdict(p, best, doiMissing) {
+    if (doiMissing) return { st: 'bad', label: 'DOI neeksistē', why: `DOI ${p.doi} netika atrasts ne Crossref, ne OpenAlex — šāda raksta, visticamāk, nav.` };
+    if (!best || best.ts < 0.5) {
+      if (p.law) return { st: 'na', label: 'Normatīvais akts', why: 'Likumi un noteikumi bibliogrāfiskajās datubāzēs nav — pārbaudi likumi.lv.' };
+      if (p.web) return { st: 'na', label: 'Tīmekļa avots', why: 'Tīmekļa lapas datubāzēs nav — atver saiti.' };
+      return p.journalish
+        ? { st: 'warn', label: 'Nav atrasts', why: 'Izskatās pēc žurnāla raksta, bet datubāzēs tāda nav. Pārbaudi — AI izdomātiem avotiem tieši tā ir.' }
+        : { st: 'na', label: 'Nav atrasts', why: 'Grāmatas un latviešu izdevumi datubāzēs bieži nav — tas nenozīmē, ka avota nav.' };
+    }
+    const c = best.c, d = [];
+    if (p.first && !best.au) d.push(`autors datubāzē: ${c.authors.slice(0, 3).join(', ') || '—'}`);
+    if (best.yr !== null && best.yr > 1) d.push(`gads datubāzē: ${c.year}`);
+    if (best.ts >= 0.8 && !d.length) return { st: 'ok', label: 'Atrasts', why: '' };
+    if (best.ts >= 0.8) return { st: 'warn', label: 'Atrasts, bet dati atšķiras', why: d.join('; ') + '. Nosaukums sakrīt, bet autors vai gads nē — tā bieži izskatās AI sajaukti avoti.' };
+    return { st: d.length ? 'warn' : 'ok', label: d.length ? 'Līdzīgs, bet atšķiras' : 'Atrasts (līdzīgs nosaukums)', why: d.join('; ') };
+  }
+
+  async function check(text) {
+    const p = parse(text), key = nrm(p.text).slice(0, 160), C = cache();
+    if (C[key] && Date.now() - C[key].at < 30 * 864e5) return { ...C[key].res, cached: true };
+    let best = null, doiMissing = false, net = 0;
+    const get = u => getJson(u).catch(() => { net++; return null; });
+    if (p.doi) {
+      // iegultam DOI saitē bieži pielipis lapas ceļš — mēģina arī tikai pirmo segmentu
+      const seg = p.doi.split('/'), tries = [...new Set([p.doi, seg.slice(0, 2).join('/')])];
+      let allMissing = true;
+      for (const d of tries) {
+        const j = await get('https://api.crossref.org/works/' + encodeURIComponent(d));
+        if (j && j.message) { best = score(p, fromCrossref(j.message)); break; }
+        const o = await get('https://api.openalex.org/works/https://doi.org/' + encodeURIComponent(d));
+        if (o && !o.notFound && o.id) { best = score(p, fromOpenAlex(o)); break; }
+        if (!((j && j.notFound) && (o && o.notFound))) allMissing = false;
+      }
+      if (best) best.ts = Math.max(best.ts, 0.8); // DOI atrisinājās — nosaukums var būt citā valodā
+      else if (allMissing && p.doiExplicit) doiMissing = true;
+    }
+    if (!best && !doiMissing && !(p.web && !p.title) && !p.law) {
+      const q = encodeURIComponent((p.title && toks(p.title).length >= 3 ? p.title + ' ' + p.first : p.text).slice(0, 300));
+      const j = await get(`https://api.crossref.org/works?query.bibliographic=${q}&rows=3&select=DOI,title,author,issued,container-title,type,publisher`);
+      const cands = ((j && j.message && j.message.items) || []).map(fromCrossref);
+      if (!cands.length || Math.max(...cands.map(c => score(p, c).ts)) < 0.8) {
+        const o = await get(`https://api.openalex.org/works?search=${encodeURIComponent((p.title || p.text).slice(0, 200))}&per_page=3`);
+        ((o && o.results) || []).forEach(w => cands.push(fromOpenAlex(w)));
+      }
+      best = cands.map(c => score(p, c)).sort((a, b) => (b.ts + (b.au ? .1 : 0)) - (a.ts + (a.au ? .1 : 0)))[0] || null;
+    }
+    if (net && (!best || best.ts < 0.5) && !doiMissing) throw new Error('tīkls'); // nesaglabā kā “nav atrasts”, ja datubāze neatbildēja
+    const v = verdict(p, best, doiMissing);
+    const res = { ...v, match: best && best.ts >= 0.5 ? best.c : null, parsed: { year: p.year, first: p.first, doi: p.doi } };
+    C[key] = { at: Date.now(), res }; save(C);
+    return res;
+  }
+
+  // Vairāku ierakstu pārbaude ar ierobežotu vienlaicīgumu; onEach(i, res) katram
+  async function checkAll(list, onEach, conc = 3) {
+    let i = 0; const out = new Array(list.length);
+    async function worker() { while (i < list.length) { const k = i++; try { out[k] = await check(list[k]); } catch (e) { out[k] = { st: 'err', label: 'Neizdevās', why: 'Datubāze neatbild — mēģini vēlāk.' }; } onEach && onEach(k, out[k]); } }
+    await Promise.all(Array.from({ length: Math.min(conc, list.length) }, worker));
+    return out;
+  }
+
+  const ST = { ok: ['#22a06b', 'Atrasts'], warn: ['#f59e0b', 'Pārbaudi'], bad: ['#e5484d', 'Neeksistē'], na: ['#8b8f98', 'Nav datubāzē'], err: ['#8b8f98', 'Kļūda'] };
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function rowHtml(res) {
+    if (!res) return '<span class="rc-pend">gaida…</span>';
+    const m = res.match;
+    return `<span class="rc-tag" style="background:${ST[res.st][0]}">${e(res.label)}</span>${res.why ? ` <span class="rc-why">${e(res.why)}</span>` : ''}${m ? `<div class="rc-m">${e(m.src)}: ${e(m.authors.slice(0, 3).join(', '))}${m.authors.length > 3 ? ' u.c.' : ''} (${e(m.year)}). <i>${e(m.title)}</i>${m.venue ? '. ' + e(m.venue) : ''}${m.doi ? ` · <a href="https://doi.org/${e(m.doi)}" target="_blank" rel="noopener noreferrer">doi:${e(m.doi)}</a>` : ''}</div>` : ''}`;
+  }
+  function summary(results) {
+    const n = k => results.filter(r => r && r.st === k).length;
+    return { ok: n('ok'), warn: n('warn'), bad: n('bad'), na: n('na'), err: n('err') };
+  }
+  const CSS = `.rc-tag{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;vertical-align:1px}.rc-why{font-size:12.5px;opacity:.85}.rc-m{font-size:12px;opacity:.8;margin-top:2px;overflow-wrap:anywhere}.rc-pend{font-size:12px;opacity:.6}
+.rc-box{margin-top:8px}.rc-row{padding:6px 0;border-top:1px solid rgba(127,127,127,.2);font-size:13px;overflow-wrap:anywhere}.rc-row>.rc-t{margin-bottom:3px}.rc-sum{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}`;
+  let cssDone = false; function ensureCss() { if (cssDone || typeof document === 'undefined') return; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); cssDone = true; }
+
+  /* Gatavs UI bloks: poga + saraksts. refs — [{t, loc?}], host — elements, kurā ielikt. */
+  function mount(host, refs, opt = {}) {
+    ensureCss(); if (!host || !refs || !refs.length) return;
+    const list = refs.slice(0, opt.max || 80);
+    host.innerHTML = `<button type="button" class="rc-run ${opt.btnClass || ''}">${opt.btnLabel || 'Pārbaudīt, vai avoti eksistē'}</button>
+      <span class="rc-why"> ${list.length} ieraksti · Crossref un OpenAlex${refs.length > list.length ? ` (pirmie ${list.length})` : ''}</span><div class="rc-res"></div>`;
+    host.querySelector('.rc-run').onclick = async ev => {
+      const b = ev.currentTarget; b.disabled = true; b.textContent = 'Pārbauda…';
+      const box = host.querySelector('.rc-res');
+      box.innerHTML = `<div class="rc-sum"></div>` + list.map((r, i) => `<div class="rc-row" data-i="${i}"><div class="rc-t">${e(r.t.slice(0, 300))}</div><div class="rc-o">${rowHtml(null)}</div></div>`).join('');
+      const res = await checkAll(list.map(r => r.t), (i, x) => { const el = box.querySelector(`.rc-row[data-i="${i}"] .rc-o`); if (el) el.innerHTML = rowHtml(x); });
+      const s = summary(res);
+      // problemātiskie augšā
+      const rows = [...box.querySelectorAll('.rc-row')]; const rank = { bad: 0, warn: 1, err: 2, na: 3, ok: 4 };
+      rows.sort((a, b2) => rank[(res[+a.dataset.i] || {}).st] - rank[(res[+b2.dataset.i] || {}).st]).forEach(r => box.appendChild(r));
+      box.querySelector('.rc-sum').innerHTML = [['ok', s.ok], ['warn', s.warn], ['bad', s.bad], ['na', s.na]].filter(x => x[1]).map(([k, v]) => `<span class="rc-tag" style="background:${ST[k][0]}">${ST[k][1]}: ${v}</span>`).join('');
+      b.textContent = 'Pārbaudīt vēlreiz'; b.disabled = false;
+      opt.onDone && opt.onDone(res, s);
+    };
+  }
+
+  global.REFCHECK = { VERSION, parse, check, checkAll, mount, summary, rowHtml };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Jautājumi aizstāvēšanai (kopīgs CHEAKER un WriteVibe).
+   Bez AI: no darba paša teksta — mērķis, metodes, skaitļi, biežāk citētais avots, jēdzieni, secinājumi.
+   Katram jautājumam: vieta darbā, citāts un ko ar to pārbauda. */
+(function (global) {
+  const VERSION = '1.0.0';
+  const sents = t => String(t || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-ZĀČĒĢĪĶĻŅŠŪŽ„“"(])/).map(s => s.trim()).filter(s => s.length >= 40 && s.length <= 320);
+  const clip = (s, n = 180) => s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
+  const isIntro = l => /^ievad|introduction/i.test(l), isConc = l => /secinājum|nobeigum|conclusion/i.test(l), isProp = l => /priekšlikum|ieteikum|rekomendāc/i.test(l);
+  const isSkip = l => /^(sākums|saturs|anotācija|annotation|abstract|kopsavilkums|summary|izmantot|literatūr|avot|bibliogr|pielikum|references)/i.test(l);
+
+  function questions(units, acad, opt = {}) {
+    const U = (units || []).map(u => ({ label: String(u.label || '').replace(/\s*\(SLĒPTS\)$/, ''), text: (u.text || '') })).filter(u => u.text.trim());
+    const main = U.filter(u => !isSkip(u.label) && !isIntro(u.label) && !isConc(u.label) && !isProp(u.label));
+    const intro = U.find(u => isIntro(u.label)), conc = U.find(u => isConc(u.label)), prop = U.find(u => isProp(u.label));
+    const all = U.map(u => u.text).join('\n'), out = [], used = new Set();
+    const add = (q, where, quote, aim) => { const k = (quote || q).slice(0, 60); if (used.has(k)) return; used.add(k); out.push({ q, where: where || '', quote: quote || '', aim }); };
+    const pres = opt.kind === 'pptx';
+
+    // 1. Mērķis ↔ rezultāti
+    let goal = (intro ? sents(intro.text) : sents(all).slice(0, 80)).find(s => /\bmērķ(is|i)\b|\baim\b/i.test(s));
+    if (goal) { const i = goal.search(/(darba |pētījuma )?mērķ/i); if (i > 0) goal = goal.slice(i); const g2 = goal.replace(/^(darba |pētījuma )?mērķis( ir)?\s*[:–—-]?\s*/i, ''); goal = (g2.length > 20 ? g2 : goal); goal = goal.charAt(0).toUpperCase() + goal.slice(1); }
+    if (goal) add(`Darba mērķis ir: “${clip(goal, 160)}”. Vai tas ir sasniegts — kurš tavs rezultāts to pierāda?`, intro ? intro.label : '', goal, 'Vai autors redz saikni starp mērķi, rezultātiem un secinājumiem.');
+    else add(pres ? 'Kāds ir tavas prezentācijas galvenais vēstījums vienā teikumā?' : 'Formulē savu darba mērķi vienā teikumā. Kurš rezultāts rāda, ka tas ir sasniegts?', '', '', 'Vai autors pārzina sava darba jēgu bez lapām priekšā.');
+
+    // 2. Metodes
+    const M = [
+      [/aptauj|anket|respondent/i, 'Kā veidoji aptaujas jautājumus, kā atlasīji respondentus un cik no viņiem atbildēja?', 'Vai aptauju autors tiešām veica.'],
+      [/interv(ij|ēt)/i, 'Ar ko un kā tu runāji intervijās? Kurš atbildes fragments tev šķita svarīgākais?', 'Vai intervijas notika un autors atceras saturu.'],
+      [/pedagoģisk\S*\s+eksperiment|eksperimentāl\S*\s+grup|kontrolgrup|eksperimenta\s+(grup|dalībniek|gait|norise)/i, 'Kā noritēja eksperiments: kas bija dalībnieki, cik ilgi tas ilga un kas nesanāca, kā plānots?', 'Praktiskas detaļas, kas zināmas tikai pašam veicējam.'],
+      [/novēroj/i, 'Kā tu fiksēji novērojumus un pēc kādiem kritērijiem tos vērtēji?', 'Vai novērošana bija sistemātiska un paša veikta.'],
+      [/korelāc|statistisk|t-test|spss|excel|ticamīb|p\s*[<=]\s*0[.,]0/i, 'Kāpēc izvēlējies tieši šo statistisko metodi un ko nozīmē tavs galvenais rezultāts?', 'Vai autors saprot paša aprēķinus.'],
+    ];
+    for (const [re, q, aim] of M) { if (re.test(all)) { const u = main.find(x => re.test(x.text)) || intro; const s = u ? sents(u.text).find(x => re.test(x)) : ''; add(q, u ? u.label : '', s || '', aim); } if (out.length >= 3) break; }
+
+    // 3. Skaitļi un dati
+    const nums = [];
+    main.forEach(u => sents(u.text).forEach(s => { if ((s.match(/:/g) || []).length < 2 && s.split(' ').length >= 8 && !nums.some(x => x.u === u) && /\d+[.,]?\d*\s?%|\bn\s?=\s?\d+|(?<![-–\d])\d{2,}\s+(respondent|skolēn|dalībniek|audzēkņ|student|jaunsarg|pedagog)/i.test(s) && !/\(\s*\p{L}+.*\d{4}\s*\)/u.test(s)) nums.push({ u, s }); }));
+    nums.slice(0, 2).forEach(({ u, s }) => add(`Darbā rakstīts: “${clip(s)}”. Kā ieguvi šos datus un ko tie nozīmē?`, u.label, s, 'Vai dati ir paša iegūti un saprasti.'));
+
+    // 4. Biežāk citētais avots
+    const refs = (acad && acad.refList) || [];
+    const INST = /^(valsts|latvijas|ministru|izglītības|rīgas|eiropas|lr|world|national|pasaules|centrālā|nacionālā)$/i;
+    const cnt = refs.map(r => { const m0 = String(r.t).match(/^\s*(?:\[\d+\]|\d+\.)?\s*([\p{Lu}][\p{L}'’\-]{2,}),?\s+\p{Lu}\.?[\s,.]/u); const fam = m0 && m0[1]; if (!fam || INST.test(fam)) return null; const n = (all.match(new RegExp('\\b' + fam.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g')) || []).length; return { fam, n, r }; }).filter(x => x && x.n >= 2).sort((a, b) => b.n - a.n);
+    if (cnt[0]) add(`Visbiežāk atsaucies uz ${cnt[0].fam}${cnt[0].r.year ? ' (' + cnt[0].r.year + ')' : ''}. Kāda ir šī avota galvenā ideja un kā tā ietekmēja tavu darbu?`, '', clip(cnt[0].r.t, 160), 'Vai autors avotu tiešām lasījis.');
+    const c2 = cnt.filter(x => cnt[0] && x.fam !== cnt[0].fam)[1];
+    if (c2) add(`Kāpēc izvēlējies avotu ${c2.fam}${c2.r.year ? ' (' + c2.r.year + ')' : ''}? Vai tas ir aktuāls un uzticams?`, '', clip(c2.r.t, 160), 'Avotu izvēles apzinātība.');
+
+    // 5. Jēdzieni
+    const conf = acad && acad.lang && acad.lang.confusable && acad.lang.confusable[0];
+    if (conf && conf.words && conf.words.length >= 2) add(`Darbā lieto gan “${conf.words[0][0]}”, gan “${conf.words[1][0]}”. Kāda ir atšķirība tavā izpratnē?`, '', '', 'Vai autors pārzina sava darba jēdzienus.');
+    const term = (all.match(/\b(\p{Ll}{6,}(?:\s\p{Ll}{4,})?)\s(?:ir|tiek definēt\p{L}*|nozīmē)\s/u) || [])[1];
+    if (term && out.length < 8) add(`Paskaidro savos vārdos, ko nozīmē “${term}”, un dod piemēru no savas pieredzes.`, '', '', 'Izpratne, ne iegaumēts teksts.');
+
+    // 6. Apgalvojums no pamatdaļas bez atsauces
+    const claim = main.flatMap(u => sents(u.text).map(s => ({ u, s }))).find(({ s }) => /(būtisk|nozīmīg|svarīg|efektīv|pierādīt|galvenais|vislabāk)/i.test(s) && !/\(\s*\p{Lu}[\p{L}\s,&.]+\d{4}/u.test(s) && !/\[\d+\]/.test(s));
+    if (claim) add(`Pamato šo apgalvojumu: “${clip(claim.s)}”. Uz ko tas balstās?`, claim.u.label, claim.s, 'Vai autors spēj argumentēt bez teksta.');
+
+    // 7. Secinājumi un priekšlikumi
+    const cs = conc ? sents(conc.text) : [];
+    if (cs[0]) add(`Kurš no taviem rezultātiem pamato secinājumu: “${clip(cs[0])}”?`, conc.label, cs[0], 'Saikne starp datiem un secinājumiem.');
+    if (cs[2]) add(`Ja darbu darītu vēlreiz, kas ietekmētu secinājumu “${clip(cs[2], 140)}”?`, conc.label, cs[2], 'Kritiska domāšana par paša darbu.');
+    const ps = prop ? sents(prop.text) : [];
+    if (ps[0]) add(`Kam adresēts priekšlikums “${clip(ps[0], 140)}” un kā to praktiski ieviest?`, prop.label, ps[0], 'Vai priekšlikumi ir paša pārdomāti.');
+
+    // 8. Prezentācijas specifika
+    if (pres) { const s = U.find(u => /\d+\s?%|\d{3,}/.test(u.text) && !isSkip(u.label)); if (s) add(`Paskaidro skaitļus ${/^Slaids\s+\d+/i.test(s.label) ? s.label.replace(/^Slaids\s+(\d+).*/i, '$1. slaidā') : 'sadaļā “' + s.label + '”'} — no kurienes tie ir un ko tie parāda?`, s.label, clip(sents(s.text)[0] || s.text.slice(0, 160)), 'Vai autors saprot slaidu saturu.'); }
+
+    (opt.extra || []).forEach(x => add(x.q, x.where, x.quote, x.aim));
+    add('Kas tev darba izstrādē bija visgrūtākais un kā to atrisināji?', '', '', 'Personiskā pieredze — grūti atbildēt, ja darbu nav darījis pats.');
+    return out.slice(0, opt.max || 10);
+  }
+
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function html(list, opt = {}) {
+    return `<ol class="df-list">${list.map(x => `<li><div class="df-q">${e(x.q)}</div>${x.where ? `<div class="df-w"><span class="evl" data-where="${e(x.where)}"><a class="goto">[${e(x.where)}]</a></span></div>` : ''}${opt.aim !== false && x.aim ? `<div class="df-a">${e(opt.aimLabel || 'Pārbauda')}: ${e(x.aim)}</div>` : ''}</li>`).join('')}</ol>`;
+  }
+  const asText = list => list.map((x, i) => `${i + 1}. ${x.q}${x.where ? ` [${x.where}]` : ''}`).join('\n');
+  const CSS = `.df-list{margin:6px 0 6px 18px;padding:0}.df-list li{margin:0 0 9px}.df-q{font-weight:600}.df-w,.df-a{font-size:12.5px;opacity:.8;margin-top:2px}`;
+  let cssDone = false; function ensureCss() { if (cssDone || typeof document === 'undefined') return; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); cssDone = true; }
+  global.DEFENSE = { VERSION, questions, html: (l, o) => { ensureCss(); return html(l, o); }, asText };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 'use strict';
 /* =========================================================
    WriteVibe v5 — akadēmiskā darba panelis
@@ -1467,7 +1708,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 
 /* ---------- Navigācija ---------- */
 const NAV = [
-  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbi', 'Mani darbi', 'swap'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer'], ['riki', 'Rīki', 'sparkle']] },
+  { group: 'Darbs', items: [['parskats', 'Pārskats', 'home'], ['darbi', 'Mani darbi', 'swap'], ['darbs', 'Mans darbs', 'pen'], ['uzdevumi', 'Uzdevumi', 'check'], ['fokuss', 'Fokuss', 'timer'], ['aizstavesana', 'Aizstāvēšana', 'award'], ['riki', 'Rīki', 'sparkle']] },
   { group: 'Avoti', items: [['avoti', 'Avotu bibliotēka', 'book'], ['parbaude', 'Avotu pārbaude', 'shield'], ['datubazes', 'Datu bāzes', 'database']] },
   { group: 'Vadlīnijas', items: [['struktura', 'Struktūras paraugi', 'target'], ['vadlinijas', 'Vadlīniju izvilkums', 'file'], ['prasibas', 'Prasību saraksts', 'list']] },
   { group: 'Sistēma', items: [['iestatijumi', 'Iestatījumi un dati', 'settings'], ['palidziba', 'Palīdzība', 'help'], ['instalet', 'Instalēt lietotni', 'download'], ['par', 'Par rīku', 'info'], ['privatums', 'Privātuma politika', 'shield']] },
@@ -1557,7 +1798,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.19';
+const APP_VERSION = '6.20';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -2081,6 +2322,20 @@ async function fetchDoi(doi) {
     publisher: type === 'article' ? '' : (m.publisher || ''), isbn: (m.ISBN || [])[0] || '', doi: m.DOI || doi, lang: m.language === 'lv' ? 'lv' : 'foreign',
   });
 }
+/* Meklēšana pēc nosaukuma vai ieraksta teksta (Crossref + OpenAlex) */
+async function searchWorks(q) {
+  const out = [], seen = new Set(), push = x => { const k = (x.doi || '').toLowerCase() || norm(x.title); if (!x.title || seen.has(k)) return; seen.add(k); out.push(x); };
+  try {
+    const r = await fetch(`https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(q.slice(0, 300))}&rows=6&select=DOI,title,author,issued,container-title,type,publisher`);
+    if (r.ok) ((await r.json()).message?.items || []).forEach(m => push({ src: 'Crossref', doi: m.DOI, title: stripTags((m.title || [])[0] || ''), authors: (m.author || []).map(a => [a.given, a.family].filter(Boolean).join(' ') || a.name || '').filter(Boolean), year: String(((m.issued || {})['date-parts'] || [[]])[0][0] || ''), venue: stripTags((m['container-title'] || [])[0] || m.publisher || ''), type: m.type }));
+  } catch (e) { }
+  if (out.length < 3) try {
+    const r = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(q.slice(0, 200))}&per_page=5`);
+    if (r.ok) ((await r.json()).results || []).forEach(w => push({ src: 'OpenAlex', doi: (w.doi || '').replace(/^https?:\/\/doi\.org\//, ''), title: w.display_name || '', authors: (w.authorships || []).map(a => a.author?.display_name || '').filter(Boolean), year: String(w.publication_year || ''), venue: w.primary_location?.source?.display_name || '', type: w.type === 'book' ? 'book' : 'article' }));
+  } catch (e) { }
+  if (!out.length) { try { await fetch('https://api.crossref.org/works?rows=0'); } catch (e) { throw new Error('Nav savienojuma ar datubāzi — pārbaudi internetu'); } }
+  return out.slice(0, 8);
+}
 async function fetchIsbn(isbn) {
   const k = 'ISBN:' + isbn.replace(/[-\s]/g, '');
   const r = await fetch(`https://openlibrary.org/api/books?bibkeys=${encodeURIComponent(k)}&format=json&jscmd=data`);
@@ -2169,6 +2424,12 @@ function citationReport() {
   return { cites, notCited, orphan };
 }
 PAGES.parbaude = {
+  mount() {
+    const h = $('#rc-host'); if (!h || typeof REFCHECK === 'undefined') return;
+    const from = WORK?.acad?.refList?.length && (!S.sources.length || (S.ui?.rcFrom || 'work') === 'work') ? 'work' : 'lib';
+    const refs = from === 'work' ? WORK.acad.refList.map(r => ({ t: r.t })) : sortedSources().map(s => ({ t: formatRef(s).plain + (s.doi ? ' https://doi.org/' + cleanDoi(s.doi) : '') }));
+    REFCHECK.mount(h, refs, { btnClass: 'btn primary' });
+  },
   render() {
     const dm = dupMapOf(), cy = new Date().getFullYear(), set = S.settings;
     const all = S.sources.map(s => ({ s, iss: checkSource(s, dm) }));
@@ -2201,6 +2462,10 @@ PAGES.parbaude = {
           <div class="acts"><button class="btn sm" data-act="srcEdit" data-id="${s.id}">Labot</button></div></div>`).join('') : empty(n ? '✓ Šajā līmenī problēmu nav.' : 'Pievieno avotus Avotu bibliotēkā.')}</div>
       </section>
       ${workRefsCard()}
+      ${(WORK?.acad?.refList?.length || S.sources.length) ? `<section class="card"><div class="card-head"><h2>${ico('search')} Vai avoti eksistē</h2></div>
+        <p class="help" style="margin-bottom:8px">Katru avotu meklē atvērtajās datubāzēs Crossref un OpenAlex: vai tāds raksts ir, vai autors un gads sakrīt, vai DOI ir īsts. Grāmatas, likumi un latviešu izdevumi datubāzēs bieži nav — tas nav kļūda.</p>
+        ${WORK?.acad?.refList?.length && S.sources.length ? `<div class="seg" style="margin-bottom:10px">${[['work', 'Darba avotu saraksts'], ['lib', 'Avotu bibliotēka']].map(([k, l]) => `<button class="${(S.ui?.rcFrom || 'work') === k ? 'on' : ''}" data-act="rcFrom" data-k="${k}">${l}</button>`).join('')}</div>` : ''}
+        <div id="rc-host"></div></section>` : ''}
       ${n ? `<section class="card">
         <div class="card-head"><h2>${ico('link')} Atsauces tekstā ↔ avotu bibliotēka</h2><span class="muted small">${rep.cites.length} atsauces tekstā</span></div>
         ${!WORK ? `<div class="empty" style="margin-bottom:10px">Lai salīdzinātu avotu bibliotēku ar atsaucēm tavā darbā, <a href="#darbs" data-go="darbs">ieliec darba failu sadaļā Mans darbs</a>.</div>` : `<p class="muted small" style="margin-bottom:8px">Salīdzināts ar: <b>${esc(lastVersion()?.name || 'darbs')}</b> (${fmtDT(lastVersion()?.at)})</p>`}
@@ -2651,7 +2916,7 @@ PAGES.par = {
         <tr><td>pdf.js 3.11 (Mozilla)</td><td>PDF teksta nolasīšana</td><td>Apache 2.0</td></tr>
         <tr><td>mammoth.js 1.6</td><td>Word (.docx) teksta nolasīšana</td><td>BSD-2-Clause</td></tr>
         <tr><td>academic.js</td><td>Akadēmiskā pārbaude (kopīga ar CHEAKER)</td><td>CADET.LV</td></tr>
-        <tr><td>Crossref REST API, Open Library API</td><td>Avotu dati pēc DOI / ISBN</td><td>Publiski API</td></tr></tbody></table></div>
+        <tr><td>Crossref REST API, OpenAlex API, Open Library API</td><td>Avotu dati pēc DOI / ISBN / nosaukuma, avotu esamības pārbaude</td><td>Publiski API</td></tr><tr><td>refcheck.js, defense.js</td><td>Avotu esamības pārbaude, jautājumi aizstāvēšanai (kopīgi ar CHEAKER)</td><td>CADET.LV</td></tr></tbody></table></div>
         <p class="help" style="margin-top:8px">Bibliotēkas tiek ielādētas no cdnjs.cloudflare.com tikai tad, kad tās vajadzīgas.</p></section>
       <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('alert')} Atbildības ierobežojums</h2></div>
         <p class="small">Rīks tiek nodrošināts “tāds, kāds tas ir”. Automātiskā analīze (vārdu skaits, atsauču salīdzināšana, prasību izvilkums, CHEAKER pazīmes) var būt neprecīza vai nepilnīga. Pirms iesniegšanas pārbaudi darbu pēc savas augstskolas oficiālajām vadlīnijām un vadītāja norādēm. Izstrādātājs neatbild par datu zudumu pārlūkā. Regulāri veido kopiju (<a href="#iestatijumi" data-go="iestatijumi" data-focus="Dati un kopijas">Iestatījumi → Dati</a>).</p></section>
@@ -3051,6 +3316,98 @@ Object.assign(ACT_EXTRA, {
   reanalyzeWork() { toast('Pārbauda darbu vēlreiz…', 'info'); refreshAnalysis(true); },
   async termAdd() { const t = $('#term-t').value.trim(); if (!t) return $('#term-t').focus(); S.terms = [...(S.terms || []), { id: uid(), term: t, variants: $('#term-v').value.split(',').map(x => x.trim()).filter(Boolean) }]; save(); await reanalyze(); refresh(); $('#term-t')?.focus(); },
   async termDel(el) { S.terms = S.terms.filter(t => t.id !== el.dataset.id); save(); await reanalyze(); refresh(); },
+});
+
+/* =========================================================
+   LAPA: Aizstāvēšana — iespējamie jautājumi un prezentācijas plāns
+   ========================================================= */
+let defAI = null;
+function defQuestions() {
+  if (!WORK?.units?.length || typeof DEFENSE === 'undefined') return [];
+  return DEFENSE.questions(WORK.units, WORK.acad, { max: 12 });
+}
+function defSents(t) { return String(t || '').replace(/[ \t]+/g, ' ').split(/(?<=[.!?])\s+|\n(?=\s*(?:Darba |Pētījuma |Uzdevumi|Metodes|Aktualitāte|Hipotēze)\S*)/).map(s => s.trim()).filter(s => s.length > 30 && s.length < 300); }
+function defPlan() {
+  const U = (WORK?.units || []).map(u => ({ l: String(u.label || ''), t: u.text || '' }));
+  const find = re => U.find(u => re.test(u.l));
+  const intro = find(/^ievad/i), conc = find(/secinājum|nobeigum/i), prop = find(/priekšlikum|ieteikum/i);
+  const all = U.map(u => u.t).join('\n');
+  // PDF darbam vienības ir lappuses — tad daļas meklē pēc virsrakstiem pašā tekstā
+  const clean = all.replace(/[^\n]*(\.\s?){5,}[^\n]*\n?/g, '');  // bez satura rādītāja rindām ar punktiem
+  const part = name => { const re = new RegExp('(^|\\n)\\s*' + name + '\\s*(\\n|$)', 'g'); let m, last = -1; while ((m = re.exec(clean))) last = m.index + m[0].length; if (last < 0) return ''; const rest = clean.slice(last); const nx = rest.search(/\n\s*(IZMANTOT|LITERATŪR|PIELIKUM|PRIEKŠLIKUM|SECINĀJUM|KOPSAVILKUM|SUMMARY)/u); return rest.slice(0, nx > 0 ? nx : 6000); };
+  const iS = defSents(intro ? intro.t : part('IEVADS') || clean.slice(0, Math.max(3000, clean.length * 0.12)));
+  const pick = re => iS.find(s => re.test(s)) || '';
+  const chapters = (WORK?.headings || []).filter(h => (h.level || 1) === 1 && !/ievad|secinājum|priekšlikum|saturs|anotāc|literatūr|avot|pielikum|kopsavilk|summary|abstract/i.test(h.text || '')).map(h => h.text).slice(0, 6);
+  const cS = defSents(conc ? conc.t : part('SECINĀJUMI')), pS = defSents(prop ? prop.t : part('PRIEKŠLIKUMI'));
+  const t = S.profile?.title || 'Darba nosaukums';
+  return [
+    ['Titulslaids', [t, 'Autors, darba vadītājs, augstskola, gads'], '10 s — sasveicinies un nosauc tēmu.'],
+    ['Aktualitāte', [pick(/aktual|problēm|nepieciešam/i) || 'Kāpēc šī tēma ir svarīga tieši tagad'], '1 min — viena problēma, viens skaitlis vai fakts.'],
+    ['Mērķis un uzdevumi', [pick(/mērķ/i) || 'Darba mērķis', pick(/(darba |pētījuma )?uzdevumi\s*[:—–-]|uzdevumi ir\b/i) || 'Uzdevumi (3–5)'], '45 s — nolasi mērķi, uzdevumus pārstāsti.'],
+    ['Pētījuma bāze un metodes', [pick(/(pētījuma |izmantotās |darba )metodes|metodes\s*[:—–-]/i) || 'Metodes', pick(/pētījuma bāze|bāze\s*[:—–-]|dalībniek|respondent|izlase/i) || 'Kas piedalījās, kur un kad'], '45 s — kā tu ieguvi datus.'],
+    ...(chapters.length ? [['Teorētiskais pamatojums', chapters.slice(0, 3).map(x => x), '1 min — tikai galvenās atziņas, kas vajadzīgas rezultātu izpratnei.']] : []),
+    ['Rezultāti (2–3 slaidi)', ['Galvenie dati diagrammās — katram slaidam viens secinājums virsrakstā', 'Skaitļi: n, %, salīdzinājums pirms/pēc'], '3–4 min — svarīgākā daļa.'],
+    ['Secinājumi', cS.slice(0, 3).length ? cS.slice(0, 3) : ['Secinājumi pēc uzdevumiem'], '1 min — katram uzdevumam viens secinājums.'],
+    ...(pS.length ? [['Priekšlikumi', pS.slice(0, 2), '30 s — kam un ko darīt.']] : []),
+    ['Paldies', ['Paldies par uzmanību! Gatavs atbildēt uz jautājumiem.'], '5 s.'],
+  ];
+}
+PAGES.aizstavesana = {
+  render() {
+    if (!WORK?.units?.length) return `<div class="page-head"><div><h1>Aizstāvēšana</h1><p>Iespējamie jautājumi un prezentācijas plāns</p></div></div>
+      <section class="card"><div class="empty">Ieliec darba failu sadaļā <a href="#darbs" data-go="darbs">Mans darbs</a> — tad šeit būs jautājumi un prezentācijas plāns no tava darba.</div></section>`;
+    const Q = defQuestions(), P = defPlan(), ans = S.defense?.ans || {}, ready = typeof aiReady === 'function' && aiReady();
+    const done = Q.filter(q => (ans[q.q] || '').trim()).length;
+    return `<div class="page-head"><div><h1>Aizstāvēšana</h1><p>${esc(WORK.name || '')} · ${Q.length} jautājumi · ${P.length} slaidi</p></div>
+      <div class="head-actions"><button class="btn" data-act="defCopy">${ico('copy')} Kopēt visu</button></div></div>
+    <div class="grid cols-2">
+      <section class="card"><div class="card-head"><h2>${ico('help')} Iespējamie jautājumi</h2><span class="chip ${done === Q.length && Q.length ? 'ok' : 'acc'}">${done}/${Q.length} atbildēti</span></div>
+        <p class="help" style="margin-bottom:10px">Jautājumi sastādīti no tava darba — mērķis, metodes, skaitļi, biežāk citētie avoti, secinājumi. Uzraksti īsu atbildi un pārrunā to skaļi.</p>
+        <div class="stack">${Q.map((q, i) => `<div class="def-q"><b>${i + 1}. ${esc(q.q)}</b>${q.where ? ` <a href="#" class="small" data-act="defGo" data-w="${esc(q.where)}">[${esc(q.where)}]</a>` : ''}
+          <textarea rows="2" class="def-ans" data-q="${esc(q.q)}" placeholder="Mana atbilde…">${esc(ans[q.q] || '')}</textarea></div>`).join('')}</div>
+      </section>
+      <section class="card"><div class="card-head"><h2>${ico('award')} Prezentācijas plāns</h2><span class="muted small">7–10 min</span></div>
+        <p class="help" style="margin-bottom:10px">Saturs paņemts no tava ievada un secinājumiem. Pielāgo savām vadlīnijām un laikam.</p>
+        <ol class="def-plan">${P.map(([h, pts, tip]) => `<li><b>${esc(h)}</b><ul>${pts.filter(Boolean).map(p => `<li>${esc(p.length > 220 ? p.slice(0, 218) + '…' : p)}</li>`).join('')}</ul><div class="small muted">${esc(tip)}</div></li>`).join('')}</ol>
+      </section>
+      <section class="card" style="grid-column:1/-1"><div class="card-head"><h2>${ico('sparkle')} Ar AI</h2>${ready ? '' : '<span class="muted small">pieslēdz AI sadaļā Iestatījumi</span>'}</div>
+        <div class="row"><button class="btn ${ready ? 'primary' : ''}" data-act="defAI" data-k="slides" ${ready ? '' : 'disabled'}>${ico('sparkle')} Prezentācijas saturs pa slaidiem</button>
+          <button class="btn" data-act="defAI" data-k="qa" ${ready ? '' : 'disabled'}>${ico('sparkle')} Komisijas jautājumi ar atbilžu ieteikumiem</button>
+          <button class="btn" data-act="defAI" data-k="speech" ${ready ? '' : 'disabled'}>${ico('sparkle')} Runas teksts</button></div>
+        ${ready ? '' : `<p class="help" style="margin-top:8px">Bez AI pieslēguma vari izmantot gatavās uzvednes sadaļā <a href="#riki" data-go="riki">Rīki → Aizstāvēšana</a>.</p>`}
+        ${defAI ? `<div class="ai-out" style="margin-top:12px">${defAI.busy ? `<p class="muted">${ico('refresh')} AI gatavo…</p>` : defAI.error ? `<p class="err-text">${esc(defAI.error)}</p>` : `<div class="row" style="margin-bottom:8px"><b style="flex:1">${esc(defAI.title)}</b><button class="btn sm" data-act="defAICopy">${ico('copy')} Kopēt</button></div><div class="ai-md">${mdLite(defAI.text)}</div>`}</div>` : ''}
+      </section>
+    </div>`;
+  },
+  mount() {
+    document.querySelectorAll('.def-ans').forEach(t => t.addEventListener('input', debounce(() => { S.defense = S.defense || {}; S.defense.ans = S.defense.ans || {}; S.defense.ans[t.dataset.q] = t.value; save(); }, 600)));
+  },
+};
+Object.assign(ACT_EXTRA, {
+  defGo(el, e) { e?.preventDefault?.(); if (typeof openWorkAt === 'function') openWorkAt(el.dataset.w); else location.hash = '#darbs'; },
+  defCopy() {
+    const Q = defQuestions(), ans = S.defense?.ans || {}, P = defPlan();
+    const txt = 'IESPĒJAMIE JAUTĀJUMI\n' + Q.map((q, i) => `${i + 1}. ${q.q}${ans[q.q] ? '\n   Atbilde: ' + ans[q.q] : ''}`).join('\n') + '\n\nPREZENTĀCIJAS PLĀNS\n' + P.map(([h, pts], i) => `${i + 1}. ${h}\n` + pts.filter(Boolean).map(p => '   - ' + p).join('\n')).join('\n');
+    copyText(txt);
+  },
+  async defAI(el) {
+    if (!(typeof aiReady === 'function' && aiReady())) return;
+    if (!S.settings.ai.consent) { if (!confirm(`Darba teksts tiks nosūtīts uz ${AI_PROVIDERS[aiCfg().provider].name}, izmantojot tavu atslēgu. Turpināt?`)) return; S.settings.ai.consent = Date.now(); save(); }
+    if (!WORK?.mainText && lastVersion() && S.work.synced && S.account) await cloudWorkDown();
+    const k = el.dataset.k, T = {
+      slides: ['Prezentācijas saturs', 'Izveido 10–12 slaidu aizstāvēšanas prezentāciju šim darbam (7–10 min). Katram slaidam: virsraksts (kā secinājums), 3–4 īsi punkti, ieteicamā diagramma vai attēls un 2–3 teikumi, ko teikt. Rezultātiem izmanto darba skaitļus.'],
+      qa: ['Komisijas jautājumi', 'Sagatavo 12 jautājumus, ko komisija varētu uzdot par šo darbu (metodes, dati, avoti, secinājumi, vājās vietas). Katram: jautājums, kāpēc to jautās, un īss atbildes ieteikums, balstīts tikai uz darba saturu.'],
+      speech: ['Runas teksts', 'Uzraksti aizstāvēšanas runas tekstu (~7 min, ~900 vārdi) šim darbam, sadalītu pa slaidiem, dabiskā runas valodā, ar pārejām starp daļām. Izmanto tikai darba saturu un skaitļus.'],
+    }[k];
+    defAI = { busy: true }; refresh();
+    try {
+      const ctx = `\n\n=== DARBA KONTEKSTS ===\n${aiContext()}\n${(WORK?.mainText || '').slice(0, 150000)}`;
+      const out = await aiAsk('Tu esi pieredzējis akadēmisko darbu vadītājs Latvijā un palīdzi studentam sagatavoties aizstāvēšanai. Atbildi latviski, strukturēti. Neizdomā datus, kuru darbā nav.', T[1] + ctx);
+      defAI = { title: T[0], text: out }; track('ai_defense', { kind: k });
+    } catch (e) { defAI = { error: e.message }; }
+    if (current === 'aizstavesana') refresh();
+  },
+  defAICopy() { if (defAI?.text) copyText(defAI.text); },
 });
 
 /* =========================================================
@@ -5780,8 +6137,8 @@ const ACT = {
   setStyle(el) { S.settings.style = el.dataset.k; save(); refresh(); },
   setRefLang(el) { S.settings.refLang = el.dataset.k; save(); refresh(); },
   doiImport() {
-    openModal({ narrow: true, title: 'Ielādēt avotu pēc DOI vai ISBN', body: `<label class="f">DOI, doi.org saite vai ISBN<input id="doi-in" placeholder="10.1080/02640414.2019.1234567 vai 978-9934-0-1234-5"></label>
-      <p class="help" style="margin-top:8px">DOI dati nāk no <b>Crossref</b>, ISBN — no <b>Open Library</b>. Pēc ielādes atvērsies forma, kur dati jāpārbauda pret oriģinālu (īpaši autoru vārdi, latviešu burti un lappuses).</p>`,
+    openModal({ narrow: true, title: 'Ielādēt avotu pēc DOI, ISBN vai nosaukuma', body: `<label class="f">DOI, ISBN, raksta nosaukums vai viss avota ieraksts<input id="doi-in" placeholder="10.1080/02640414.2019.1234567 · 978-9934-0-1234-5 · raksta nosaukums"></label><div id="doi-res"></div>
+      <p class="help" style="margin-top:8px">DOI dati nāk no <b>Crossref</b>, ISBN — no <b>Open Library</b>, nosaukumu meklē Crossref un OpenAlex. Pēc ielādes atvērsies forma, kur dati jāpārbauda pret oriģinālu (īpaši autoru vārdi, latviešu burti un lappuses).</p>`,
       foot: `<button class="btn" data-act="closeModal">Atcelt</button><button class="btn primary" data-act="doiFetch" id="doi-btn">${ico('download')} Ielādēt</button>` });
     const i = $('#doi-in'); i.focus(); i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.doiFetch(); });
   },
@@ -5789,12 +6146,27 @@ const ACT = {
     const v = $('#doi-in').value.trim(); if (!v) return; const b = $('#doi-btn'); b.disabled = true; b.textContent = 'Ielādē…';
     try {
       const doi = cleanDoi(v), isbn = v.replace(/[-\s]/g, '');
-      const src = /^10\.\d{4,9}\//.test(doi) ? await fetchDoi(doi) : /^(\d{9}[\dXx]|\d{13})$/.test(isbn) ? await fetchIsbn(isbn) : (() => { throw new Error('Tas neizskatās pēc DOI vai ISBN'); })();
+      if (!/^10\.\d{4,9}\//.test(doi) && !/^(\d{9}[\dXx]|\d{13})$/.test(isbn)) {
+        if (v.length < 8) throw new Error('Ieraksti DOI, ISBN vai vismaz dažus nosaukuma vārdus');
+        const list = await searchWorks(v);
+        $('#doi-res').innerHTML = list.length ? `<div class="small muted" style="margin:10px 0 6px">Atrasti ${list.length} — izvēlies īsto:</div><div class="list">${list.map((x, i) => `<div class="item"><div class="body"><div class="title">${esc(x.title)}</div><div class="meta">${esc(x.authors.slice(0, 3).join(', '))}${x.authors.length > 3 ? ' u.c.' : ''} · ${esc(x.year || '?')}${x.venue ? ' · ' + esc(x.venue) : ''} · ${esc(x.src)}</div></div><div class="acts"><button class="btn sm primary" data-act="doiPick" data-i="${i}">Izvēlēties</button></div></div>`).join('')}</div>` : '<div class="empty" style="margin-top:10px">Nekas netika atrasts. Grāmatām un latviešu izdevumiem pievieno avotu ar roku.</div>';
+        window.__doiList = list; b.disabled = false; b.innerHTML = ico('search') + ' Meklēt vēlreiz'; return;
+      }
+      const src = /^10\.\d{4,9}\//.test(doi) ? await fetchDoi(doi) : await fetchIsbn(isbn);
       if (S.sources.some(s => (src.doi && cleanDoi(s.doi).toLowerCase() === src.doi.toLowerCase()) || norm(s.title) === norm(src.title))) toast('Uzmanību: līdzīgs avots jau ir bibliotēkā', 'err');
       track('doi_import'); srcForm(src, 'Dati ielādēti automātiski. <b>Pārbaudi tos pret oriģinālo avotu</b> — datubāzēs mēdz būt kļūdas (latviešu burti, autoru secība, lappuses). Pēc pārbaudes atzīmē “Pārbaudīts oriģinālā”.');
     } catch (e) { toast(e.message.includes('fetch') ? 'Nav savienojuma ar datubāzi — pārbaudi internetu' : e.message, 'err'); b.disabled = false; b.innerHTML = ico('download') + ' Ielādēt'; }
   },
+  async doiPick(el) {
+    const x = (window.__doiList || [])[+el.dataset.i]; if (!x) return; el.disabled = true; el.textContent = 'Ielādē…';
+    try {
+      const src = x.doi ? await fetchDoi(x.doi) : blankSource({ type: x.type === 'book' ? 'book' : 'article', authors: x.authors.map(n => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p.pop()}, ${p.join(' ')}` : '=' + n; }).join('\n'), year: x.year, title: x.title, container: x.venue || '', lang: 'foreign' });
+      if (S.sources.some(s => (src.doi && cleanDoi(s.doi).toLowerCase() === String(src.doi).toLowerCase()) || norm(s.title) === norm(src.title))) toast('Uzmanību: līdzīgs avots jau ir bibliotēkā', 'err');
+      track('doi_search_pick'); srcForm(src, 'Dati ielādēti automātiski. <b>Pārbaudi tos pret oriģinālo avotu</b> — datubāzēs mēdz būt kļūdas (latviešu burti, autoru secība, lappuses). Pēc pārbaudes atzīmē “Pārbaudīts oriģinālā”.');
+    } catch (e) { toast(e.message, 'err'); el.disabled = false; el.textContent = 'Izvēlēties'; }
+  },
   chkLevel(el) { S.chkLevel = el.dataset.k; save(); refresh(); },
+  rcFrom(el) { S.ui = S.ui || {}; S.ui.rcFrom = el.dataset.k; save(); refresh(); },
 
   /* Datu bāzes */
   dbNew() { dbForm(null); },
