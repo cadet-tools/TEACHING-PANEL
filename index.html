@@ -1822,7 +1822,7 @@ function greet() { const h = new Date().getHours(); return h < 11 ? 'Labrīt' : 
 const PAGES = {};
 const ACT_EXTRA = {};
 const CHANGE_EXTRA = {};
-const APP_VERSION = '6.34';
+const APP_VERSION = '6.35';
 function footerHTML() {
   return `<footer class="app-foot">
     <div class="foot-brand"><span class="foot-logo">${$('.brand-mark')?.innerHTML || 'T'}</span><div><b>WriteVibe</b> <span class="muted">v${APP_VERSION}</span><div class="muted small">Akadēmiskā darba panelis</div></div></div>
@@ -5292,7 +5292,7 @@ async function wordFmtScan() {
 // Satura rādītājs kā Word paša “Automatic Table”: satura vadīkla (Table of Contents), TOC lauks, stili TOC 1–3,
 // punktu līnija līdz labajai malai un lappušu numuri. References → Update Table to atjaunina kā parasti.
 const TOC_STYLES = c => { const f = esc(c.font), sz = (c.size || 12) * 2, sp = Math.round((c.spacing || 1.5) * 240);
-  const st = (n, ind) => `<w:style w:type="paragraph" w:styleId="TOC${n}"><w:name w:val="toc ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/><w:pPr><w:spacing w:after="100" w:line="${sp}" w:lineRule="auto"/><w:ind w:left="${ind}" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  const st = (n, ind) => `<w:style w:type="paragraph" w:styleId="TOC${n}"><w:name w:val="toc ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/><w:pPr><w:spacing w:after="0" w:line="${sp}" w:lineRule="auto"/><w:ind w:left="${ind}" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
   return `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${st(1, 0)}${st(2, 240)}${st(3, 480)}</w:styles>`; };
 const TOC_OOXML = (c, ents = []) => {
   const f = esc(c.font), rpr = `<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/><w:noProof/></w:rPr>`;
@@ -5810,9 +5810,10 @@ function wordGuideStepHTML(g) {
     <div class="wz-opts" style="margin-top:10px"><button class="btn primary" data-act="wfUse">${ico('check')} Lietot šīs prasības</button>${aiReady() && !g?.ai ? `<button class="btn" data-act="wfAI">${ico('sparkle')} Precizēt ar AI</button>` : ''}<button class="btn sm" data-act="wfSkip">Izlaist</button></div>`;
 }
 function wfApplyFound(f) {
-  const c = { ...(S.settings.fmt || {}) };
+  // tikai no norādījumiem: iepriekšējie iestatījumi (slīpraksts, vecā struktūra u. c.) netiek saglabāti; kas nav atrasts — tipiskā vērtība
+  const c = {};
   ['font', 'size', 'spacing', 'indent', 'h1', 'h2', 'h3', 'h2Italic', 'h3Italic', 'introTop', 'titleNoNum', 'tocNoNum', 'hCenter', 'hBefore', 'hAfter', 'h1Caps', 'breaks', 'toc', 'align', 'mLeft', 'mRight', 'mTop', 'mBottom', 'pageNum'].forEach(k => { if (f[k] !== undefined) c[k] = f[k]; });
-  if (f.h1Center !== undefined) c.h1Caps = c.h1Caps && f.h1Center; if (f.pageNum) c.pages = true; if (f.parts) c.parts = f.parts;
+  if (f.h1Center === false) c.h1Caps = false; if (f.pageNum) c.pages = true; if (f.parts) c.parts = f.parts;
   c.fromGuide = true; S.settings.fmt = c; save();
 }
 function wfFormModal() {
@@ -5822,7 +5823,7 @@ function wfFormModal() {
 }
 Object.assign(ACT_EXTRA, {
   wfGuideAdd() { closeModal(); goFocus('vadlinijas', 'Dokumenti'); toast('Ieliec norādījumu failu, tad atgriezies Word panelī un spied “Formatēt”', 'info'); },
-  wfSkip() { const c = { ...(S.settings.fmt || {}) }; c.fromGuide = false; S.settings.fmt = c; save(); wfFormModal(); },
+  wfSkip() { S.settings.fmt = { fromGuide: false }; save(); wfFormModal(); },
   wfUse() { if (gfLast) { $$('[data-gfk]').forEach(s => { const k = s.dataset.gfk, c = gfLast.conflicts[k][+s.value]; if (c) gfLast.found[k] = c.v; }); wfApplyFound(gfLast.found); } wfFormModal(); },
   async wfAI() {
     const b = $('#modal-body'); if (b) b.insertAdjacentHTML('beforeend', `<p class="muted small" id="wf-busy">${ico('refresh')} AI lasa norādījumus…</p>`);
