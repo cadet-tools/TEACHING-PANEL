@@ -20,10 +20,10 @@ function wordInit() {
   Office.onReady(info => {
     if (info.host !== Office.HostType.Word) { wordState = 'nav Word'; return wordPaint(); }
     wordReady = true; wordState = 'savienots';
-    const url = Office.context.document.url || '';
-    wordName = decodeURIComponent(url.split(/[\\/]/).pop() || '').replace(/\?.*$/, '') || 'Word dokuments.docx';
-    if (!/\.docx$/i.test(wordName)) wordName = wordName.replace(/\.[a-z0-9]+$/i, '') + '.docx';
+    wordName = wordDocName();
     // dokuments ↔ WriteVibe darbs: katram Word dokumentam savs darbs
+    // agrāk nesaglabātam dokumentam piesaistīts darbs → tagad saglabātais fails
+    if (S.work.wordDoc === WORD_UNSAVED && wordName !== WORD_UNSAVED) { S.work.wordDoc = wordName; save(); }
     if (S.work.wordDoc === wordName) wordBound = true;
     else {
       const other = PROJ.list.find(p => p.id !== PROJ.current && readJSON(projKey(p.id))?.work?.wordDoc === wordName);
@@ -40,8 +40,26 @@ function wordInit() {
 const wordSchedule = debounce(() => wordCheck(), 2500);
 
 /* --- izmaiņu pārbaude: lēti nolasa tekstu, pilna analīze tikai pēc izmaiņām --- */
+// dokumenta nosaukums no Word (nesaglabātam — “Word dokuments.docx”)
+function wordDocName() {
+  const url = Office.context.document.url || '';
+  let n = decodeURIComponent(url.split(/[\\/]/).pop() || '').replace(/\?.*$/, '') || WORD_UNSAVED;
+  if (!/\.docx$/i.test(n)) n = n.replace(/\.[a-z0-9]+$/i, '') + '.docx';
+  return n;
+}
+const WORD_UNSAVED = 'Word dokuments.docx';
+// Pēc Save As dokumentam ir jauns nosaukums — piesaistītais darbs pāriet uz to
+function wordRenameCheck() {
+  let n; try { n = wordDocName(); } catch (e) { return; }
+  if (!n || n === wordName) return;
+  const old = wordName; wordName = n;
+  if (wordBound && S.work.wordDoc === old) { S.work.wordDoc = n; (S.work.versions || []).forEach(v => { if (v.source === 'word' && v.name === old) v.name = n; }); save(); toast(`Darbs saistīts ar “${n}”`); }
+  else if (!wordBound && S.work.wordDoc === n) { wordBound = true; $('#word-bind')?.remove(); }
+  wordLastSig = ''; wordPaint(); if (['darbs', 'parskats'].includes(current)) refresh();
+}
 async function wordCheck() {
   if (!wordReady || wordBusy) return;
+  wordRenameCheck();
   try {
     const sig = await wordSig();
     if (sig !== wordLastSig && Date.now() - wordLastFull > WORD_FULL_MIN) { wordLastSig = sig; await wordRefresh(false); }
