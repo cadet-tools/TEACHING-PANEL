@@ -13,6 +13,8 @@ const WORD_FULL_MIN = 12000, WORD_VER_MS = 30 * 60000, WORD_UP_MS = 10 * 60000;
 function wordInit() {
   if (!WORD_MODE) return;
   document.documentElement.classList.add('in-word');
+  // Word panelī vienmēr šaurā (telefona) izkārtojums, arī ja paneli izvelk platu
+  try { for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (r.media && /max-width:\s*(760|1024|1180|1380)px/.test(r.media.mediaText)) r.media.mediaText = /min-width:\s*761px/.test(r.media.mediaText) ? 'not all' : /min-width/.test(r.media.mediaText) ? r.media.mediaText : 'all'; } } catch (e) { }
   if (!window.Office) { wordState = 'Office.js nav ielādēts'; return wordPaint(); }
   WORK = null; if (current !== 'darbs') go('darbs'); else refresh();
   Office.onReady(info => {
